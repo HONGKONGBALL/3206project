@@ -8,6 +8,7 @@
 package towerdefense.entity.enemy;
 
 import towerdefense.core.GameConfig;
+import towerdefense.effect.StatusEffect;
 import towerdefense.entity.Sprite;
 import towerdefense.map.PathRoute;
 
@@ -17,5 +18,10 @@ public final class Boss extends Enemy {
     public Boss(PathRoute route, int wave) {
         super(route, wave, GameConfig.BOSS_BASE_HP, GameConfig.BOSS_SPEED,
                 GameConfig.BOSS_REWARD, GameConfig.BOSS_LIVES_COST, Sprite.ENEMY_BOSS);
+    }
+
+    /** Keeps the Boss moving at full speed through an Ice pulse. */
+    @Override
+    public void applyEffect(StatusEffect incoming) {
     }
 }

@@ -19,6 +19,7 @@ import towerdefense.entity.projectile.Projectile;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.InsufficientGoldException;
+import towerdefense.exception.InvalidActionException;
 import towerdefense.exception.InvalidPlacementException;
 import towerdefense.map.GameMap;
 import towerdefense.map.TileType;
@@ -174,6 +175,35 @@ public final class World {
         towers.commit();
         addEffect(Burst.dust(tower.getX(), tower.getY()));
         return tower;
+    }
+
+    /** Pays for the next level and upgrades the selected tower. */
+    public void upgradeTower(Tower tower) throws InvalidActionException, InsufficientGoldException {
+        checkTowerAction(tower);
+        if (tower.isMaxLevel()) {
+            throw new InvalidActionException("This tower is already at its maximum level.");
+        }
+        player.spend(tower.getUpgradeCost());
+        tower.upgrade();
+    }
+
+    /** Removes the selected tower and returns the gold credited to the player. */
+    public int sellTower(Tower tower) throws InvalidActionException {
+        checkTowerAction(tower);
+        int refund = tower.getSellValue();
+        tower.markDead();
+        towers.commit();
+        player.earn(refund);
+        return refund;
+    }
+
+    private void checkTowerAction(Tower tower) throws InvalidActionException {
+        if (state != GameState.BUILD && state != GameState.WAVE) {
+            throw new InvalidActionException("Tower actions require the build phase or an active wave.");
+        }
+        if (!getTowers().contains(tower)) {
+            throw new InvalidActionException("Select a tower on the map.");
+        }
     }
 
     private String placementProblem(int col, int row) {

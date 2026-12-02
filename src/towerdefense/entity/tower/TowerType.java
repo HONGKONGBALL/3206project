@@ -13,7 +13,9 @@ import towerdefense.entity.Sprite;
 
 /** The build choices available to the player. */
 public enum TowerType {
-    ARROW("Arrow", GameConfig.ARROW_COST, GameConfig.ARROW_RANGE, Sprite.TURRET_ARROW, ArrowTower::new);
+    ARROW("Arrow", GameConfig.ARROW_COST, GameConfig.arrowRange(1), Sprite.TURRET_ARROW, ArrowTower::new),
+    CANNON("Cannon", GameConfig.CANNON_COST, GameConfig.cannonRange(1), Sprite.TURRET_CANNON, CannonTower::new),
+    ICE("Ice", GameConfig.ICE_COST, GameConfig.iceRange(1), Sprite.TURRET_ICE, IceTower::new);
 
     private final String displayName;
     private final int cost;

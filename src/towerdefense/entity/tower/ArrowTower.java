@@ -18,18 +18,32 @@ import towerdefense.entity.projectile.Arrow;
 public final class ArrowTower extends Tower {
     /** Builds a level-one Arrow tower at the given tile. */
     public ArrowTower(int col, int row) {
-        super(col, row, TowerType.ARROW.getRange(), GameConfig.ARROW_INTERVAL,
-                TowerType.ARROW.getTurretSprite());
+        super(col, row, TowerType.ARROW, GameConfig.ARROW_INTERVAL);
     }
 
     /** Aims and launches an arrow at the selected target. */
     @Override
     protected void attack(List<Enemy> inRange, World world) {
-        Optional<Enemy> selected = getTargetingStrategy().select(inRange, this);
+        Optional<Enemy> selected = getTargeting().select(inRange, this);
         if (selected.isPresent()) {
             Enemy target = selected.get();
             aimAt(target);
-            world.addProjectile(new Arrow(getX(), getY(), target, GameConfig.ARROW_DAMAGE));
+            world.addProjectile(new Arrow(getX(), getY(), target, getDamage()));
         }
+    }
+
+    /** Returns the damage carried by each new arrow. */
+    public int getDamage() {
+        return GameConfig.arrowDamage(getLevel());
+    }
+
+    @Override
+    protected double rangeAt(int level) {
+        return GameConfig.arrowRange(level);
+    }
+
+    @Override
+    protected int upgradeCostAt(int level) {
+        return GameConfig.arrowUpgradeCost(level);
     }
 }

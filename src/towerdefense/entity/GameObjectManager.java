@@ -8,8 +8,11 @@
 package towerdefense.entity;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import towerdefense.core.World;
 
 /** Manages the ordered objects of one family in a world. */
@@ -20,6 +23,11 @@ public final class GameObjectManager<T extends GameObject> {
 
     /** Creates an empty manager for one family of objects. */
     public GameObjectManager() {
+    }
+
+    /** Returns the nearest item, keeping encounter order for equal distances. */
+    public static <T extends GameObject> Optional<T> nearest(Collection<T> items, double x, double y) {
+        return items.stream().min(Comparator.comparingDouble(item -> Math.hypot(item.getX() - x, item.getY() - y)));
     }
 
     /** Returns a read-only view in insertion order. */

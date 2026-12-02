@@ -1,0 +1,47 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-02
+ * Description: Damages enemies within the blast radius at impact.
+ */
+package towerdefense.entity.projectile;
+
+import java.awt.Graphics2D;
+import towerdefense.core.GameConfig;
+import towerdefense.core.World;
+import towerdefense.entity.Sprite;
+import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.fx.Burst;
+
+/** A cannon projectile that can finish its flight after its target dies. */
+public final class Shell extends Projectile {
+    private final int damage;
+
+    /** Launches a shell with the firing tower's current damage. */
+    public Shell(double x, double y, Enemy target, int damage) {
+        super(x, y, target);
+        this.damage = damage;
+    }
+
+    @Override
+    protected boolean fliesOnWithoutTarget() {
+        return true;
+    }
+
+    @Override
+    protected void onImpact(World world) {
+        for (Enemy enemy : world.getEnemies()) {
+            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= GameConfig.BLAST_RADIUS) {
+                world.damageEnemy(enemy, damage);
+            }
+        }
+        world.addEffect(Burst.blast(getX(), getY(), GameConfig.BLAST_RADIUS));
+    }
+
+    /** Draws the shell along its current flight direction. */
+    @Override
+    public void render(Graphics2D g) {
+        Sprite.SHELL.draw(g, getX(), getY(), getHeading());
+    }
+}

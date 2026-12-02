@@ -12,6 +12,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
+import towerdefense.effect.StatusEffect;
 import towerdefense.entity.GameObject;
 import towerdefense.entity.Sprite;
 import towerdefense.map.PathRoute;
@@ -31,6 +32,7 @@ public abstract class Enemy extends GameObject {
     private final int reward;
     private final int livesCost;
     private double distanceTravelled;
+    private StatusEffect effect;
 
     /** Creates an enemy at the spawn centre and scales its initial HP for the wave. */
     protected Enemy(PathRoute route, int wave, int baseHp, double speed,
@@ -50,7 +52,13 @@ public abstract class Enemy extends GameObject {
     /** Advances along the route and applies the escape cost at its end. */
     @Override
     public void update(double dt, World world) {
-        distanceTravelled += speed * dt;
+        if (effect != null) {
+            effect.tick(dt);
+            if (effect.isExpired()) {
+                effect = null;
+            }
+        }
+        distanceTravelled += getCurrentSpeed() * dt;
         if (distanceTravelled >= route.getLength()) {
             world.enemyEscaped(this);
         }
@@ -104,6 +112,20 @@ public abstract class Enemy extends GameObject {
     /** Returns the walking speed in tiles per second. */
     public double getSpeed() {
         return speed;
+    }
+
+    /** Applies the stronger slow and restarts its timer. */
+    public void applyEffect(StatusEffect incoming) {
+        if (effect != null && !effect.isExpired() && effect.getSpeedFactor() < incoming.getSpeedFactor()) {
+            effect.refreshDuration(incoming.getRemainingDuration());
+        } else {
+            effect = incoming;
+        }
+    }
+
+    /** Returns walking speed after the active effect is applied. */
+    public double getCurrentSpeed() {
+        return effect == null ? speed : speed * effect.getSpeedFactor();
     }
 
     /** Returns the gold awarded for defeating the enemy. */

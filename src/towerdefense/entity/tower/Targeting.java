@@ -8,14 +8,42 @@
 package towerdefense.entity.tower;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
 
 /** Targeting strategies shared by towers. */
-public final class Targeting {
-    /** Chooses the enemy farthest along the route. */
-    public static final TargetingStrategy FIRST = (inRange, tower) ->
-            inRange.stream().max(Comparator.comparingDouble(Enemy::getDistanceTravelled));
+public enum Targeting implements TargetingStrategy {
+    FIRST("First", (enemies, tower) ->
+            enemies.stream().max(Comparator.comparingDouble(Enemy::getDistanceTravelled))),
+    NEAREST("Nearest", (enemies, tower) ->
+            GameObjectManager.nearest(enemies, tower.getX(), tower.getY())),
+    STRONGEST("Strongest", (enemies, tower) ->
+            enemies.stream().max(Comparator.comparingInt(Enemy::getHp)));
 
-    private Targeting() {
+    private final String displayLabel;
+    private final TargetingStrategy strategy;
+
+    Targeting(String displayLabel, TargetingStrategy strategy) {
+        this.displayLabel = displayLabel;
+        this.strategy = strategy;
+    }
+
+    /** Returns the label of this targeting mode. */
+    public String getDisplayLabel() {
+        return displayLabel;
+    }
+
+    /** Selects from the ordered enemies in range. */
+    @Override
+    public Optional<Enemy> select(List<Enemy> inRange, Tower tower) {
+        return strategy.select(inRange, tower);
+    }
+
+    /** Returns the next targeting mode in menu order. */
+    public Targeting next() {
+        Targeting[] modes = values();
+        return modes[(ordinal() + 1) % modes.length];
     }
 }

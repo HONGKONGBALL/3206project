@@ -15,29 +15,25 @@ import towerdefense.entity.enemy.Enemy;
 /** A projectile with an aim point and a flight direction in screen radians. */
 public abstract class Projectile extends GameObject {
     private final Enemy target;
-    private double aimX;
-    private double aimY;
     private double heading;
 
     /** Launches from the given position towards the target's current centre. */
     protected Projectile(double x, double y, Enemy target) {
         super(x, y);
         this.target = target;
-        aimX = target.getX();
-        aimY = target.getY();
-        heading = Math.atan2(aimY - y, aimX - x);
+        heading = Math.atan2(target.getY() - y, target.getX() - x);
     }
 
     /** Tracks the target and resolves impact when this step reaches the aim point. */
     @Override
     public void update(double dt, World world) {
-        if (target.isAlive()) {
-            aimX = target.getX();
-            aimY = target.getY();
-        } else if (!fliesOnWithoutTarget()) {
+        if (!target.isAlive() && !fliesOnWithoutTarget()) {
             markDead();
             return;
         }
+        // A removed enemy retains its final position, which is the shell's destination.
+        double aimX = target.getX();
+        double aimY = target.getY();
         double dx = aimX - getX();
         double dy = aimY - getY();
         double distance = Math.hypot(dx, dy);

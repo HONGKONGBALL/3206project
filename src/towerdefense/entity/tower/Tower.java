@@ -20,24 +20,24 @@ import towerdefense.entity.enemy.Enemy;
 public abstract class Tower extends GameObject {
     private final int col;
     private final int row;
-    private final int level = 1;
-    private final double range;
+    private int level = 1;
+    private int invested;
+    private final TowerType type;
     private final double interval;
-    private final Sprite turretSprite;
-    private final TargetingStrategy targetingStrategy = Targeting.FIRST;
+    private Targeting targeting = Targeting.FIRST;
     private double cooldown;
     private double aimAngle;
     private double buildAge;
     private double recoilLeft;
 
     /** Places a tower with its initial range, firing interval and turret sprite. */
-    protected Tower(int col, int row, double range, double interval, Sprite turretSprite) {
+    protected Tower(int col, int row, TowerType type, double interval) {
         super(col + 0.5, row + 0.5);
         this.col = col;
         this.row = row;
-        this.range = range;
+        this.type = type;
+        invested = type.getCost();
         this.interval = interval;
-        this.turretSprite = turretSprite;
     }
 
     /** Advances the cooldown and attacks if a living enemy is within range. */
@@ -48,7 +48,7 @@ public abstract class Tower extends GameObject {
         recoilLeft = Math.max(0, recoilLeft - dt);
         List<Enemy> inRange = new ArrayList<>();
         for (Enemy enemy : world.getEnemies()) {
-            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= range) {
+            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= getRange()) {
                 inRange.add(enemy);
             }
         }
@@ -58,9 +58,11 @@ public abstract class Tower extends GameObject {
         if (cooldown <= GameConfig.TIME_EPSILON) {
             attack(inRange, world);
             cooldown = interval;
-            recoilLeft = GameConfig.RECOIL_TIME;
-        } else {
-            targetingStrategy.select(inRange, this).ifPresent(this::aimAt);
+            if (aimsAtTargets()) {
+                recoilLeft = GameConfig.RECOIL_TIME;
+            }
+        } else if (aimsAtTargets()) {
+            targeting.select(inRange, this).ifPresent(this::aimAt);
         }
     }
 
@@ -72,9 +74,21 @@ public abstract class Tower extends GameObject {
         aimAngle = Math.atan2(enemy.getY() - getY(), enemy.getX() - getX());
     }
 
-    /** Returns the rule used to choose an attack target. */
-    protected TargetingStrategy getTargetingStrategy() {
-        return targetingStrategy;
+    /** Returns whether the turret tracks targets and recoils when firing. */
+    protected boolean aimsAtTargets() {
+        return true;
+    }
+
+    /** Returns the selected targeting mode. */
+    public Targeting getTargeting() {
+        return targeting;
+    }
+
+    /** Advances the targeting mode of a directional turret. */
+    public void cycleTargeting() {
+        if (aimsAtTargets()) {
+            targeting = targeting.next();
+        }
     }
 
     /** Draws the platform and tracking turret with their build and recoil offsets. */
@@ -83,7 +97,7 @@ public abstract class Tower extends GameObject {
         double scale = buildScale();
         double recoil = GameConfig.RECOIL_DISTANCE * recoilLeft / GameConfig.RECOIL_TIME;
         Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
-        turretSprite.draw(g, getX() - recoil * Math.cos(aimAngle),
+        type.getTurretSprite().draw(g, getX() - recoil * Math.cos(aimAngle),
                 getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
     }
 
@@ -114,6 +128,36 @@ public abstract class Tower extends GameObject {
 
     /** Returns the attack range in tiles. */
     public double getRange() {
-        return range;
+        return rangeAt(level);
+    }
+
+    protected abstract double rangeAt(int level);
+
+    protected abstract int upgradeCostAt(int level);
+
+    /** Returns the price of the next upgrade for a tower below maximum level. */
+    public int getUpgradeCost() {
+        return upgradeCostAt(level);
+    }
+
+    /** Returns whether this tower has reached its final level. */
+    public boolean isMaxLevel() {
+        return level == GameConfig.MAX_TOWER_LEVEL;
+    }
+
+    /** Returns the refund based on purchase and upgrade payments. */
+    public int getSellValue() {
+        return invested * GameConfig.SELL_REFUND_PERCENT / 100;
+    }
+
+    /** Returns the type of this tower. */
+    public TowerType getType() {
+        return type;
+    }
+
+    /** Records an upgrade after World approves it and collects payment. */
+    public void upgrade() {
+        invested += getUpgradeCost();
+        level++;
     }
 }

@@ -48,8 +48,23 @@ public final class GameConfig {
     public static final int BOSS_LIVES_COST = 5;
 
     public static final int ARROW_COST = 50;
-    public static final double ARROW_RANGE = 3.0;
-    public static final int ARROW_DAMAGE = 10;
+    public static final int CANNON_COST = 100;
+    public static final int ICE_COST = 75;
+    public static final double CANNON_INTERVAL = 1.5;
+    public static final double ICE_INTERVAL = 1.5;
+    public static final double BLAST_RADIUS = 1.25;
+    public static final double SLOW_DURATION = 1.5;
+    public static final int MAX_TOWER_LEVEL = 3;
+    public static final int SELL_REFUND_PERCENT = 60;
+    private static final int[] ARROW_DAMAGE = {10, 15, 20};
+    private static final double[] ARROW_RANGE = {3.0, 3.25, 3.5};
+    private static final int[] ARROW_UPGRADE_COST = {40, 60};
+    private static final int[] CANNON_DAMAGE = {40, 60, 80};
+    private static final double[] CANNON_RANGE = {2.5, 2.75, 3.0};
+    private static final int[] CANNON_UPGRADE_COST = {80, 120};
+    private static final double[] ICE_SLOW_FACTOR = {0.7, 0.6, 0.5};
+    private static final double[] ICE_RANGE = {2.0, 2.25, 2.5};
+    private static final int[] ICE_UPGRADE_COST = {60, 90};
     public static final double ARROW_INTERVAL = 0.4;
     public static final double PROJECTILE_SPEED = 10.0;
     public static final int SCORE_PER_REWARD_GOLD = 10;
@@ -59,6 +74,8 @@ public final class GameConfig {
     public static final int VICTORY_SCORE_PER_LIFE = 50;
 
     // Visual feedback (no effect on game rules). Times are in seconds unless marked otherwise.
+    public static final double BLAST_BURST_TIME = 0.30;
+    public static final double FROST_BURST_TIME = 0.35;
     public static final double HIT_BURST_TIME = 0.15;
     public static final double HIT_START_RADIUS = 0.06;
     public static final double HIT_END_RADIUS = 0.32;
@@ -96,5 +113,50 @@ public final class GameConfig {
     public static final double BUILD_SHAKE_PX = 2;
 
     private GameConfig() {
+    }
+
+    /** Returns the arrow damage for the given level. */
+    public static int arrowDamage(int level) {
+        return ARROW_DAMAGE[level - 1];
+    }
+
+    /** Returns the arrow range for the given level. */
+    public static double arrowRange(int level) {
+        return ARROW_RANGE[level - 1];
+    }
+
+    /** Returns the arrow upgrade cost for the given upgradeable level. */
+    public static int arrowUpgradeCost(int level) {
+        return ARROW_UPGRADE_COST[level - 1];
+    }
+
+    /** Returns the cannon damage for the given level. */
+    public static int cannonDamage(int level) {
+        return CANNON_DAMAGE[level - 1];
+    }
+
+    /** Returns the cannon range for the given level. */
+    public static double cannonRange(int level) {
+        return CANNON_RANGE[level - 1];
+    }
+
+    /** Returns the cannon upgrade cost for the given upgradeable level. */
+    public static int cannonUpgradeCost(int level) {
+        return CANNON_UPGRADE_COST[level - 1];
+    }
+
+    /** Returns the ice slow factor for the given level. */
+    public static double iceSlowFactor(int level) {
+        return ICE_SLOW_FACTOR[level - 1];
+    }
+
+    /** Returns the ice range for the given level. */
+    public static double iceRange(int level) {
+        return ICE_RANGE[level - 1];
+    }
+
+    /** Returns the ice upgrade cost for the given upgradeable level. */
+    public static int iceUpgradeCost(int level) {
+        return ICE_UPGRADE_COST[level - 1];
     }
 }

@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Checks map loading, enemy movement, tower placement and Arrow combat.
+ * Description: Checks the level files, game rules and deterministic reference build.
  */
 package towerdefense.test;
 
@@ -20,16 +20,20 @@ import java.util.List;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
+import towerdefense.effect.SlowEffect;
+import towerdefense.entity.enemy.Boss;
 import towerdefense.entity.enemy.Grunt;
 import towerdefense.entity.enemy.EnemyFactory;
 import towerdefense.entity.enemy.EnemyType;
 import towerdefense.entity.enemy.Tank;
 import towerdefense.entity.projectile.Projectile;
+import towerdefense.entity.tower.ArrowTower;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.exception.GameException;
 import towerdefense.exception.InsufficientGoldException;
+import towerdefense.exception.InvalidActionException;
 import towerdefense.exception.InvalidPlacementException;
 import towerdefense.io.MapLoader;
 import towerdefense.io.WaveLoader;
@@ -59,7 +63,11 @@ public final class HeadlessSimulation {
         testTowerPlacement();
         testArrowKill();
         testTankArmor();
+        testSlow();
+        testUpgradesAndSale();
         testWaveHitPoints();
+        World reference = testReferenceBuild();
+        testRepeatability(reference);
         testBadWaves();
         System.out.println("ALL TESTS PASSED");
     }
@@ -249,6 +257,138 @@ public final class HeadlessSimulation {
         assert factory.create(EnemyType.BOSS, 10).getHp() == 4200;
         assert factory.create(EnemyType.TANK, 9).getHp() == 780;
         System.out.println("T10 PASS");
+    }
+
+    private static void testSlow() throws IOException, ConfigFormatException {
+        GameMap map = MapLoader.load(LEVEL);
+        World world = new World(map, Collections.emptyList());
+        Grunt grunt = new Grunt(map.getRoute(), 1);
+        world.addEnemy(grunt);
+        grunt.applyEffect(new SlowEffect(0.7, 1.5));
+        world.update(0.2);
+        assert Math.abs(grunt.getCurrentSpeed() - 1.05) < 1e-9;
+        assert Math.abs(grunt.getDistanceTravelled() - 0.21) < 1e-9;
+        SlowEffect stronger = new SlowEffect(0.5, 1.5);
+        grunt.applyEffect(stronger);
+        world.update(0.5);
+        grunt.applyEffect(new SlowEffect(0.7, 1.5));
+        assert stronger.getRemainingDuration() == 1.5 && grunt.getCurrentSpeed() == 0.75;
+        world.update(1.4);
+        assert grunt.getCurrentSpeed() == 0.75;
+        world.update(0.1);
+        assert grunt.getCurrentSpeed() == grunt.getSpeed();
+        Boss boss = new Boss(map.getRoute(), 1);
+        boss.applyEffect(new SlowEffect(0.5, 1.5));
+        assert boss.getCurrentSpeed() == 0.7;
+        System.out.println("T8 PASS");
+    }
+
+    private static void testUpgradesAndSale() throws IOException, GameException {
+        World world = new World(MapLoader.load(LEVEL), Collections.emptyList());
+        ArrowTower tower = (ArrowTower) world.placeTower(TowerType.ARROW, 6, 4);
+        assert tower.getUpgradeCost() == 40;
+        world.upgradeTower(tower);
+        assert world.getPlayer().getGold() == 60 && tower.getUpgradeCost() == 60;
+        world.upgradeTower(tower);
+        assert tower.isMaxLevel() && tower.getDamage() == 20 && tower.getRange() == 3.5;
+        try {
+            world.upgradeTower(tower);
+            assert false : "Expected the level limit to refuse the upgrade.";
+        } catch (InvalidActionException e) {
+            assert tower.getLevel() == 3 && world.getPlayer().getGold() == 0;
+        }
+        assert tower.getSellValue() == 90;
+        int refund = world.sellTower(tower);
+        assert refund == 90 && world.getPlayer().getGold() == 90;
+        assert world.getTowers().isEmpty() && world.canPlace(6, 4);
+        System.out.println("T9 PASS");
+    }
+
+    private static World testReferenceBuild() throws IOException, GameException {
+        World world = playReference(true);
+        assert world.getState() == GameState.VICTORY && world.getPlayer().getLives() >= 1
+                : "Reference build lost in wave " + world.getCurrentWave();
+        System.out.println("T11 PASS");
+        return world;
+    }
+
+    private static void testRepeatability(World first) throws IOException, GameException {
+        World second = playReference(false);
+        assert second.getState() == first.getState();
+        assert second.getPlayer().getGold() == first.getPlayer().getGold();
+        assert second.getPlayer().getLives() == first.getPlayer().getLives();
+        assert second.getPlayer().getScore() == first.getPlayer().getScore();
+        System.out.println("T12 PASS");
+    }
+
+    private static World playReference(boolean print) throws IOException, GameException {
+        World world = new World(MapLoader.load(LEVEL), WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        while (world.getState() == GameState.BUILD) {
+            int wave = world.getCurrentWave() + 1;
+            prepareReferenceWave(world, wave);
+            world.startNextWave();
+            while (world.getState() == GameState.WAVE) {
+                world.update(GameConfig.STEP);
+            }
+            if (print && world.getStats().getWavesCleared() == wave) {
+                System.out.println("T11 wave " + wave + " cleared, lives " + world.getPlayer().getLives());
+            }
+        }
+        if (print) {
+            System.out.println("T11 final " + world.getState() + ", lives " + world.getPlayer().getLives()
+                    + ", gold " + world.getPlayer().getGold() + ", score " + world.getPlayer().getScore());
+        }
+        return world;
+    }
+
+    private static void prepareReferenceWave(World world, int wave) throws GameException {
+        if (wave == 1) {
+            world.placeTower(TowerType.ARROW, 6, 4);
+            world.placeTower(TowerType.ARROW, 2, 3);
+        } else if (wave == 2) {
+            world.placeTower(TowerType.CANNON, 3, 3);
+        } else if (wave == 3) {
+            world.placeTower(TowerType.ICE, 3, 2);
+        } else if (wave == 4) {
+            upgradeAt(world, 6, 4);
+            upgradeAt(world, 6, 4);
+        } else if (wave == 5) {
+            world.placeTower(TowerType.ARROW, 7, 4);
+            world.placeTower(TowerType.CANNON, 5, 4);
+            upgradeAt(world, 2, 3);
+        } else if (wave == 6) {
+            upgradeAt(world, 2, 3);
+            world.placeTower(TowerType.ARROW, 6, 5);
+        } else if (wave == 7) {
+            world.placeTower(TowerType.ARROW, 7, 5);
+            world.placeTower(TowerType.CANNON, 8, 4);
+            world.placeTower(TowerType.ICE, 10, 4);
+        } else if (wave == 8) {
+            upgradeAt(world, 7, 4);
+            upgradeAt(world, 7, 4);
+            world.placeTower(TowerType.ARROW, 13, 5);
+        } else if (wave == 9) {
+            world.placeTower(TowerType.CANNON, 11, 4);
+            upgradeAt(world, 6, 5);
+            upgradeAt(world, 6, 5);
+            world.placeTower(TowerType.ARROW, 17, 7);
+            world.placeTower(TowerType.ARROW, 13, 4);
+        } else if (wave == 10) {
+            world.placeTower(TowerType.CANNON, 8, 5);
+            world.placeTower(TowerType.ICE, 14, 4);
+            upgradeAt(world, 7, 5);
+            upgradeAt(world, 7, 5);
+        }
+    }
+
+    private static void upgradeAt(World world, int col, int row) throws GameException {
+        for (Tower tower : world.getTowers()) {
+            if (tower.getCol() == col && tower.getRow() == row) {
+                world.upgradeTower(tower);
+                return;
+            }
+        }
+        throw new AssertionError("Missing reference tower at " + col + ", " + row);
     }
 
     private static void testBadWaves() throws IOException {

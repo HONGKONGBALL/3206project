@@ -1,0 +1,47 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-02
+ * Description: Pulses a slow effect onto all enemies within range.
+ */
+package towerdefense.entity.tower;
+
+import java.util.List;
+import towerdefense.core.GameConfig;
+import towerdefense.core.World;
+import towerdefense.effect.SlowEffect;
+import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.fx.Burst;
+
+/** A stationary Ice turret that pulses around its centre. */
+public final class IceTower extends Tower {
+    /** Builds a level-one Ice tower. */
+    public IceTower(int col, int row) {
+        super(col, row, TowerType.ICE, GameConfig.ICE_INTERVAL);
+    }
+
+    @Override
+    protected void attack(List<Enemy> inRange, World world) {
+        double factor = GameConfig.iceSlowFactor(getLevel());
+        for (Enemy enemy : inRange) {
+            enemy.applyEffect(new SlowEffect(factor, GameConfig.SLOW_DURATION));
+        }
+        world.addEffect(Burst.frost(getX(), getY(), getRange()));
+    }
+
+    @Override
+    protected boolean aimsAtTargets() {
+        return false;
+    }
+
+    @Override
+    protected double rangeAt(int level) {
+        return GameConfig.iceRange(level);
+    }
+
+    @Override
+    protected int upgradeCostAt(int level) {
+        return GameConfig.iceUpgradeCost(level);
+    }
+}

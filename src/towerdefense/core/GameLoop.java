@@ -13,7 +13,17 @@ public final class GameLoop implements Runnable {
     private final World world;
     private final Runnable frameCallback;
     private volatile boolean running = true;
-    private double speedMultiplier = 1.0;
+    private volatile int speedMultiplier = 1;
+
+    /** Sets the simulation speed used by the real-time accumulator. */
+    public void setSpeedMultiplier(int multiplier) {
+        speedMultiplier = multiplier;
+    }
+
+    /** Returns the current simulation speed multiplier. */
+    public int getSpeedMultiplier() {
+        return speedMultiplier;
+    }
 
     /** Connects the loop to a world and its frame callback. */
     public GameLoop(World world, Runnable frameCallback) {
