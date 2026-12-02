@@ -21,7 +21,7 @@ import towerdefense.climb.tower.ClimbTowerConfig;
 
 /** Digests computed from the classes actually loaded by this runner. */
 public final class BuildIdentity {
-    static final String RULES = "v2.8";
+    static final String RULES = Boolean.getBoolean("climb.baseline") ? "v2.8" : "v2.9";
     static final String POLICY = digest(FrozenTable.class, FrozenSupport.class, ShopPolicy.class,
             BoardValue.class, WaveValues.class, ShopMove.class, RoadFootprints.class, ScreenPolicy.class);
     static final String NUMBERS = digest(ClimbConfig.class, ClimbConfig.Form.class,

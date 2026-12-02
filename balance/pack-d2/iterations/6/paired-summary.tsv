@@ -1,0 +1,9 @@
+option	pairs	takeRunOnly	holdRunOnly	takeOther	holdOther	takeSpend	holdSpend	takeOpportunities	holdOpportunities	takeUses	holdUses	matched	mismatches	verdict
+BALLISTA	30	2	5	5	13	4	1	0	0	0	0	0	0	PASS
+TESLA_COIL	30	7	3	15	4	0	1	0	0	0	0	0	0	PASS
+VENOM_SPIRE	30	3	6	2	5	5	6	0	0	0	0	0	0	PASS
+STANDARD_BOMBARD	30	0	0	3	3	17	5	0	0	0	0	0	0	PASS
+SIEGE_BOLT	30	0	0	0	0	0	0	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS
+DEEP_FREEZE	30	0	1	6	0	11	11	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS
+NAPALM	30	0	0	1	0	3	2	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS
+CLUSTER	30	0	0	1	0	4	1	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS

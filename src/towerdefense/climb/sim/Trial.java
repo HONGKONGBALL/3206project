@@ -64,7 +64,7 @@ final class Trial {
         while (run.getStage() == RunStage.BATTLE) {
             if (board.getState() == GameState.BUILD && last != board.getCurrentWave()) {
                 last = board.getCurrentWave();
-                shop.countdown(run, probe);
+                if (!probe.prepareSale(run, shop)) shop.countdown(run, probe);
                 if (competent && !probe.deadlinePending() && last > 0 && escaped == board.getStats().getEscaped()) {
                     run.getCommands().enqueue(CommandAction.CALL, Trial::accepted);
                     run.getCommands().drain();

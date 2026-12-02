@@ -10,7 +10,7 @@ package towerdefense.climb.sim;
 import java.util.Set;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.CommandAction;
-import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.run.RunConfig;
 import towerdefense.climb.tower.Mastery;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
@@ -22,6 +22,9 @@ import towerdefense.entity.tower.TowerType;
 final class TransactionProbe {
     private static final Set<String> RELICS = Set.of("QUARTERMASTER", "SCRAP_DEALER", "APPRENTICE",
             "MASTER_SMITH", "EARLY_BIRD", "EMBER_PURSE");
+    private static final int[] BALLISTA_SITE = {132, 96, 134, 87};
+    private static final int[] RESERVE_SITE = {67, 155, 111, 89};
+    private static final int[] TESLA_SITE = {133, 95, 154, 88};
     private final String option;
     private boolean active;
     private int floor;
@@ -76,6 +79,34 @@ final class TransactionProbe {
         record(true, "SETTLE", "SETTLE shards=" + settlement);
     }
 
+    boolean prepareSale(ClimbRun run, ShopPolicy shop) {
+        World world = run.getWorld();
+        if (!active || !option.equals("SCRAP_DEALER") || world.getCurrentWave() != 0) return false;
+        int act = RunConfig.act(floor).ordinal();
+        ShopPolicy.Input input = (action, args) -> {
+            run.getCommands().enqueue(action, reason -> {
+                if (!reason.isEmpty()) throw new IllegalStateException(reason);
+            }, args);
+            run.getCommands().drain();
+        };
+        buy(build(world, TowerType.CHILL_BEACON, TESLA_SITE[act]), input, shop);
+        buy(build(world, TowerType.BALLISTA, BALLISTA_SITE[act]), input, shop);
+        buy(build(world, TowerType.TESLA_COIL, RESERVE_SITE[act]), input, shop);
+        buy(prepare(world, TowerType.TESLA_COIL, RESERVE_SITE[act]), input, shop);
+        int reserve = world.getBuildCost(TowerType.BALLISTA);
+        for (int site : new int[]{RESERVE_SITE[act], TESLA_SITE[act], TESLA_SITE[act]}) {
+            Tower parent = world.getTowerAt(site % RoadFootprints.COLS, site / RoadFootprints.COLS);
+            ShopMove upgrade = prepare(world, parent.getType(), site);
+            if (upgrade != null && upgrade.price() + reserve <= world.getPlayer().getGold()) buy(upgrade, input, shop);
+        }
+        return true;
+    }
+
+    private static void buy(ShopMove move, ShopPolicy.Input input, ShopPolicy shop) {
+        move.apply(input);
+        shop.accepted(move);
+    }
+
     void purchased(ShopMove move) {
         if (active && option.equals("QUARTERMASTER") && move.build()) record(true, move.identity(), move.description());
     }
@@ -91,45 +122,55 @@ final class TransactionProbe {
     boolean spend(World world, BoardValue board, ShopPolicy.Input input, ShopPolicy shop, boolean firstDecision) {
         if (!active) return false;
         wave = world.getCurrentWave() + 1;
+        if (option.equals("QUARTERMASTER")) {
+            ShopMove build = build(world, TowerType.BALLISTA, BALLISTA_SITE[RunConfig.act(floor).ordinal()]);
+            buy(build, input, shop);
+            purchased(build);
+            return true;
+        }
         if (option.equals("SCRAP_DEALER") && firstDecision && wave > 1) {
             return redeploy(world, board, input, shop);
         }
         if (!option.equals("APPRENTICE") && !option.equals("MASTER_SMITH")) return false;
+        int act = RunConfig.act(floor).ordinal();
+        ShopMove purchase = prepare(world, TowerType.BALLISTA, BALLISTA_SITE[act]);
+        if (purchase == null && option.equals("MASTER_SMITH")) {
+            purchase = prepare(world, TowerType.TESLA_COIL, TESLA_SITE[act]);
+        }
+        if (purchase != null) {
+            if (purchase.price() > world.getPlayer().getGold()) return false;
+            buy(purchase, input, shop);
+            return true;
+        }
         ShopMove use = craft(world);
-        if (use == null) return false;
         boolean funded = world.getPlayer().getGold() >= use.price();
         record(funded, use.identity(), (funded ? "purchase " : "hold ") + use.description());
-        if (funded) {
-            use.apply(input);
-            shop.accepted(use);
-        }
+        if (funded) buy(use, input, shop);
         return funded;
     }
 
     private ShopMove craft(World world) {
-        ShopMove first = null;
         TowerActions actions = world.getTowerActions();
-        for (Tower tower : world.getTowers()) {
-            ClimbTower t = (ClimbTower) tower;
-            if (t.isHybrid() || !t.isMaxLevel()) continue;
-            int site = BoardValue.site(tower);
-            if (option.equals("APPRENTICE") && t.getMastery() == null) {
-                for (Mastery m : actions.masteryChoices(t)) {
-                    ShopMove use = new ShopMove(CommandAction.MASTER, t.getType(), m, false,
-                            site, -1, actions.getMasteryCost(m), 0);
-                    if (use.beats(first)) first = use;
-                }
-            }
-            if (option.equals("MASTER_SMITH")) {
-                for (Tower partner : actions.fusionPartners(t)) {
-                    ClimbTower product = ClimbTower.fusionOf(t, (ClimbTower) partner);
-                    ShopMove use = new ShopMove(CommandAction.FUSE, product.getType(), null, product.isStandard(),
-                            site, BoardValue.site(partner), actions.getFusionCost(), 0);
-                    if (use.beats(first)) first = use;
-                }
-            }
+        int act = RunConfig.act(floor).ordinal();
+        int site = BALLISTA_SITE[act];
+        if (option.equals("APPRENTICE")) {
+            return new ShopMove(CommandAction.MASTER, TowerType.BALLISTA, Mastery.SIEGE_BOLT,
+                    false, site, -1, actions.getMasteryCost(Mastery.SIEGE_BOLT), 0);
         }
-        return first;
+        return new ShopMove(CommandAction.FUSE, TowerType.RAILGUN, null, false,
+                site, TESLA_SITE[act], actions.getFusionCost(), 0);
+    }
+
+    private static ShopMove prepare(World world, TowerType type, int site) {
+        Tower parent = world.getTowerAt(site % RoadFootprints.COLS, site / RoadFootprints.COLS);
+        if (parent == null) return build(world, type, site);
+        if (parent.getType() != type) throw new IllegalStateException("Registered parent site occupied.");
+        return parent.isMaxLevel() ? null : new ShopMove(CommandAction.UPGRADE, type, null, false,
+                site, -1, parent.getUpgradeCost(), 0, parent.getLevel() + 1);
+    }
+
+    private static ShopMove build(World world, TowerType type, int site) {
+        return new ShopMove(CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
     }
 
     private boolean redeploy(World world, BoardValue board, ShopPolicy.Input input, ShopPolicy shop) {
@@ -152,15 +193,14 @@ final class TransactionProbe {
             }
         }
         if (site < 0) return false;
-        ShopMove buy = new ShopMove(CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
+        ShopMove replacement = new ShopMove(CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
         int refund = world.getTowerActions().getRefund(sell);
-        boolean funded = world.getPlayer().getGold() + refund >= buy.price();
-        record(funded, "SELL " + sell.getCol() + "," + sell.getRow() + " " + buy.identity(), (funded ? "sell " : "hold sale ") + sell.getCol() + "," + sell.getRow()
-                + " refund=" + refund + " redeploy=" + buy.description());
+        boolean funded = world.getPlayer().getGold() + refund >= replacement.price();
+        record(funded, "SELL " + sell.getCol() + "," + sell.getRow() + " " + replacement.identity(), (funded ? "sell " : "hold sale ") + sell.getCol() + "," + sell.getRow()
+                + " refund=" + refund + " redeploy=" + replacement.description());
         if (funded) {
             input.apply(CommandAction.SELL, Integer.toString(sell.getCol()), Integer.toString(sell.getRow()));
-            buy.apply(input);
-            shop.accepted(buy);
+            buy(replacement, input, shop);
         }
         return funded;
     }

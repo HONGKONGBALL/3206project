@@ -24,6 +24,7 @@ import towerdefense.entity.tower.TowerType;
 
 final class OptionSample {
     static final int TARGET = 30;
+    private static final int LAST_SUPPLEMENTAL_SEED = 4199;
     private final String option;
     private final List<Integer> seeds = new ArrayList<>();
     private final Counts main = new Counts();
@@ -130,11 +131,12 @@ final class OptionSample {
                     throw new IOException("Cohort and fork build differ for seed " + row[seed] + " in " + file);
                 }
                 int id = Integer.parseInt(row[seed]);
-                if (id < (supplemental ? 200 : 0) || id > (supplemental ? 2199 : 199)
+                if (id < (supplemental ? 200 : 0) || id > (supplemental ? LAST_SUPPLEMENTAL_SEED : 199)
                         || sorted.put(id, row) != null) throw new IOException("Unexpected cohort seed " + id);
             }
             collect(sorted, result, offers, picks, supplemental, options);
-            if (supplemental && sorted.size() < 2000 && options.values().stream().anyMatch(s -> !s.sufficient())) {
+            if (supplemental && sorted.size() < LAST_SUPPLEMENTAL_SEED - 199
+                    && options.values().stream().anyMatch(s -> !s.sufficient())) {
                 throw new IOException("Sparse options require more supplemental seeds after " + (199 + sorted.size()));
             }
         }
