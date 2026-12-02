@@ -55,9 +55,13 @@ public final class GameStats implements GameListener {
 
     /** Clears the counters for a fresh game. */
     public void reset() {
-        kills = 0;
-        escaped = 0;
-        wavesCleared = 0;
+        restore(0, 0, 0);
+    }
+
+    void restore(int kills, int escaped, int wavesCleared) {
+        this.kills = kills;
+        this.escaped = escaped;
+        this.wavesCleared = wavesCleared;
     }
 
     /** Receives a shell impact at the given map position. */

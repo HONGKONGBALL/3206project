@@ -19,9 +19,13 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
+import java.io.File;
+import java.io.IOException;
 import java.util.Collection;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import towerdefense.io.SaveData;
+import towerdefense.io.SaveGameStore;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
@@ -36,6 +40,7 @@ public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color MAP_BACKGROUND = new Color(30, 53, 35);
     private final ScreenFeedback feedback = new ScreenFeedback();
+    private final ScoreBoard scores = new ScoreBoard();
     private final World world;
     private final SidePanel sidePanel;
     private final BuildMenu menu = new BuildMenu();
@@ -143,21 +148,31 @@ public final class GamePanel extends JPanel {
             sidePanel.toggleSpeed();
         } else if (key == KeyEvent.VK_SPACE) {
             startWave();
+        } else if (key == KeyEvent.VK_K) {
+            saveGame();
+        } else if (key == KeyEvent.VK_L) {
+            loadGame();
         } else if (key == KeyEvent.VK_R) {
-            synchronized (world) {
-                if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) {
-                    world.restart();
-                    closeMenus();
-                    rejectedTile = null;
-                    sidePanel.showBuildHint();
-                }
-            }
+            restartGame();
         } else {
             synchronized (world) {
                 TowerMenu.Action action = TowerMenu.Action.fromKey(key);
                 if (action != null && buildingAllowed() && getSelectedTower() != null) {
                     useTowerAction(action);
                 }
+            }
+        }
+    }
+
+    private void restartGame() {
+        synchronized (world) {
+            GameState state = world.getState();
+            if (scores.hasFinished() && (state == GameState.VICTORY || state == GameState.GAME_OVER)) {
+                world.restart();
+                scores.reset();
+                closeMenus();
+                rejectedTile = null;
+                sidePanel.showBuildHint();
             }
         }
     }
@@ -231,6 +246,53 @@ public final class GamePanel extends JPanel {
                 sidePanel.showMessage("Targeting: " + tower.getTargeting().getDisplayLabel() + ".");
             }
         } catch (GameException e) {
+            sidePanel.showMessage(e.getMessage());
+        }
+    }
+
+    void recordScore() {
+        int score;
+        int waves;
+        synchronized (world) {
+            score = world.getPlayer().getScore();
+            waves = world.getStats().getWavesCleared();
+        }
+        try {
+            scores.record(this, score, waves);
+        } catch (GameException | IOException e) {
+            sidePanel.showMessage("High scores: " + e.getMessage());
+        }
+    }
+
+    void saveGame() {
+        try {
+            SaveData snapshot;
+            synchronized (world) {
+                snapshot = world.createSaveData();
+            }
+            SaveGameStore.save(new File(GameConfig.SAVE_FILE), snapshot);
+            sidePanel.showMessage("Game saved.");
+        } catch (GameException | IOException e) {
+            sidePanel.showMessage(e.getMessage());
+        }
+    }
+
+    void loadGame() {
+        synchronized (world) {
+            if (world.getState() != GameState.BUILD) {
+                sidePanel.showMessage("Loading requires the build phase.");
+                return;
+            }
+        }
+        try {
+            SaveData snapshot = SaveGameStore.load(new File(GameConfig.SAVE_FILE));
+            synchronized (world) {
+                world.restore(snapshot);
+                closeMenus();
+                rejectedTile = null;
+            }
+            sidePanel.showMessage("Game loaded.");
+        } catch (GameException | IOException e) {
             sidePanel.showMessage(e.getMessage());
         }
     }
@@ -322,12 +384,13 @@ public final class GamePanel extends JPanel {
             drawCentered(g, "PAUSED", middle);
             return;
         }
-        drawCentered(g, state == GameState.VICTORY ? "VICTORY" : "GAME OVER", middle - 45);
+        drawCentered(g, state == GameState.VICTORY ? "VICTORY" : "GAME OVER", 50);
         g.setFont(getFont().deriveFont(18f));
-        drawCentered(g, "Score: " + world.getPlayer().getScore(), middle);
+        drawCentered(g, "Score: " + world.getPlayer().getScore(), 80);
         drawCentered(g, "Waves cleared: " + world.getStats().getWavesCleared()
-                + "    Kills: " + world.getStats().getKills(), middle + 30);
-        drawCentered(g, "Press R to restart", middle + 75);
+                + "    Kills: " + world.getStats().getKills(), 105);
+        scores.draw(g, getWidth() / 2);
+        drawCentered(g, "Press R to restart", getHeight() - 28);
     }
 
     private void drawCentered(Graphics2D g, String text, int baseline) {

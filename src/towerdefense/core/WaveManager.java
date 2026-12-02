@@ -78,7 +78,11 @@ public final class WaveManager {
 
     /** Returns the schedule to its state before the first wave. */
     public void reset() {
-        currentWave = 0;
+        restore(0);
+    }
+
+    void restore(int wave) {
+        currentWave = wave;
         time = 0;
         Arrays.fill(spawned, 0);
     }

@@ -40,6 +40,9 @@ public final class SidePanel extends JPanel implements GameListener {
     private final JLabel selected = new JLabel();
     private final JButton start = new JButton("Start now (Space)");
     private final JButton speed = new JButton();
+    private final JButton save = new JButton("Save (K)");
+    private final JButton load = new JButton("Load (L)");
+    private GamePanel mapPanel;
     private GameLoop loop;
     private final JButton pause = new JButton();
     private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
@@ -65,6 +68,12 @@ public final class SidePanel extends JPanel implements GameListener {
             button.setFocusable(false);
             rows.add(button);
         }
+        JPanel files = new JPanel(new GridLayout(1, 2));
+        save.setFocusable(false);
+        load.setFocusable(false);
+        files.add(save);
+        files.add(load);
+        rows.add(files);
         add(rows, BorderLayout.NORTH);
         message.setLineWrap(true);
         message.setWrapStyleWord(true);
@@ -82,7 +91,10 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void connectControls(GamePanel panel, GameLoop gameLoop) {
+        mapPanel = panel;
         loop = gameLoop;
+        save.addActionListener(event -> panel.saveGame());
+        load.addActionListener(event -> panel.loadGame());
         start.addActionListener(event -> panel.startWave());
         pause.addActionListener(event -> panel.togglePause());
         speed.addActionListener(event -> toggleSpeed());
@@ -115,6 +127,8 @@ public final class SidePanel extends JPanel implements GameListener {
                     ? "Next wave in " + (int) Math.ceil(remaining - GameConfig.TIME_EPSILON) + " s" : "");
             speed.setText("Speed: " + loop.getSpeedMultiplier() + "x (F)");
             showTower(phase == GameState.BUILD || phase == GameState.WAVE ? panel.getSelectedTower() : null);
+            save.setEnabled(phase == GameState.BUILD);
+            load.setEnabled(phase == GameState.BUILD);
             start.setEnabled(phase == GameState.BUILD);
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");
@@ -160,7 +174,10 @@ public final class SidePanel extends JPanel implements GameListener {
     /** Posts the outcome of the game. */
     @Override
     public void onGameEnded(boolean victory) {
-        postMessage(victory ? "All waves cleared." : "The base has fallen.");
+        SwingUtilities.invokeLater(() -> {
+            showMessage(victory ? "All waves cleared." : "The base has fallen.");
+            mapPanel.recordScore();
+        });
     }
 
     /** Receives a shell impact at the given map position. */

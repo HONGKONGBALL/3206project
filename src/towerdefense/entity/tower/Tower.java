@@ -7,6 +7,7 @@
  */
 package towerdefense.entity.tower;
 
+import towerdefense.io.SavedTower;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
@@ -208,6 +209,22 @@ public abstract class Tower extends GameObject {
     /** Returns the type of this tower. */
     public TowerType getType() {
         return type;
+    }
+
+    /** Captures the tower and the remaining time before its next attack. */
+    public SavedTower snapshot() {
+        return new SavedTower(type.name(), col, row, level, targeting.name(), invested, cooldown);
+    }
+
+    /** Rebuilds a tower without charging the player for past purchases. */
+    public static Tower fromSave(SavedTower saved) {
+        Tower tower = TowerType.valueOf(saved.getType()).create(saved.getCol(), saved.getRow());
+        tower.level = saved.getLevel();
+        tower.targeting = Targeting.valueOf(saved.getTargeting());
+        tower.invested = saved.getInvested();
+        tower.cooldown = saved.getCooldown();
+        tower.buildAge = GameConfig.BUILD_POP_TIME;
+        return tower;
     }
 
     /** Records an upgrade after World approves it and collects payment. */

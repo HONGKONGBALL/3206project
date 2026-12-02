@@ -9,6 +9,9 @@ package towerdefense.core;
 
 /** Shared constants for the level and the simulation. */
 public final class GameConfig {
+    public static final String SCORE_FILE = "data/scores.txt";
+    public static final String SAVE_FILE = "data/savegame.dat";
+    public static final int HIGH_SCORE_LIMIT = 10;
     public static final String LEVEL_FILE = "data/maps/level1.txt";
     public static final String WAVE_FILE = "data/waves/level1.txt";
     public static final int SIDE_PANEL_WIDTH = 200;

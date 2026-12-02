@@ -19,6 +19,12 @@ public final class Player {
     public Player() {
     }
 
+    Player(int gold, int lives, int score) {
+        this.gold = gold;
+        this.lives = lives;
+        this.score = score;
+    }
+
     /** Returns the current gold balance. */
     public int getGold() {
         return gold;

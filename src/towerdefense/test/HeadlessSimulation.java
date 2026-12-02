@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +37,9 @@ import towerdefense.exception.GameException;
 import towerdefense.exception.InsufficientGoldException;
 import towerdefense.exception.InvalidActionException;
 import towerdefense.exception.InvalidPlacementException;
+import towerdefense.io.HighScoreStore;
+import towerdefense.io.SaveGameStore;
+import towerdefense.io.ScoreEntry;
 import towerdefense.io.MapLoader;
 import towerdefense.io.WaveLoader;
 import towerdefense.map.GameMap;
@@ -73,6 +77,8 @@ public final class HeadlessSimulation {
         testAutomaticWaveStart();
         testKnockback();
         testFusion();
+        testSaveGame();
+        testHighScores();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -502,6 +508,105 @@ public final class HeadlessSimulation {
         } catch (InvalidActionException e) {
             assert tower.getLevel() == level && world.getPlayer().getGold() == gold;
         }
+    }
+
+    private static void testSaveGame() throws IOException, GameException {
+        GameMap map = MapLoader.load(LEVEL);
+        World original = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        original.getPlayer().earn(1000);
+        Tower arrow = original.placeTower(TowerType.ARROW, 0, 0);
+        Tower partner = original.placeTower(TowerType.ARROW, 1, 0);
+        original.upgradeTower(arrow);
+        original.upgradeTower(arrow);
+        original.upgradeTower(partner);
+        original.upgradeTower(partner);
+        original.fuseTower(arrow);
+        arrow.cycleTargeting();
+        Tower cannon = original.placeTower(TowerType.CANNON, 2, 2);
+        cannon.cycleTargeting();
+        cannon.cycleTargeting();
+        original.upgradeTower(cannon);
+        original.placeTower(TowerType.ICE, 3, 2);
+        original.startNextWave();
+        try {
+            original.createSaveData();
+            assert false : "Expected saving during a wave to be refused.";
+        } catch (InvalidActionException e) {
+            assert original.getState() == GameState.WAVE;
+        }
+        finishWave(original);
+        File file = File.createTempFile("tower-save-", ".dat");
+        file.deleteOnExit();
+        SaveGameStore.save(file, original.createSaveData());
+        World restored = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        restored.enableAutoStart();
+        restored.restore(SaveGameStore.load(file));
+        assert restored.getSecondsToNextWave() == GameConfig.NEXT_WAVE_DELAY;
+        checkSavedWorld(original, restored);
+        original.startNextWave();
+        restored.startNextWave();
+        finishWave(original);
+        finishWave(restored);
+        checkSavedWorld(original, restored);
+        System.out.println("T17 PASS");
+    }
+
+    private static void finishWave(World world) {
+        while (world.getState() == GameState.WAVE) {
+            world.update(GameConfig.STEP);
+        }
+        assert world.getState() == GameState.BUILD;
+    }
+
+    private static void checkSavedWorld(World original, World restored) {
+        assert original.getCurrentWave() == restored.getCurrentWave();
+        assert original.getPlayer().getGold() == restored.getPlayer().getGold();
+        assert original.getPlayer().getLives() == restored.getPlayer().getLives();
+        assert original.getPlayer().getScore() == restored.getPlayer().getScore();
+        assert original.getStats().getKills() == restored.getStats().getKills();
+        assert original.getStats().getEscaped() == restored.getStats().getEscaped();
+        assert original.getStats().getWavesCleared() == restored.getStats().getWavesCleared();
+        assert original.getTowers().size() == restored.getTowers().size();
+        for (int i = 0; i < original.getTowers().size(); i++) {
+            Tower a = original.getTowers().get(i);
+            Tower b = restored.getTowers().get(i);
+            assert a.getType() == b.getType() && a.getLevel() == b.getLevel();
+            assert a.getCol() == b.getCol() && a.getRow() == b.getRow();
+            assert a.getTargeting() == b.getTargeting() && a.getSellValue() == b.getSellValue();
+            assert a.snapshot().getCooldown() == b.snapshot().getCooldown();
+        }
+    }
+
+    private static void testHighScores() throws IOException, ConfigFormatException {
+        File directory = Files.createTempDirectory("tower-scores-").toFile();
+        directory.deleteOnExit();
+        File file = new File(directory, "scores.txt");
+        file.deleteOnExit();
+        HighScoreStore store = new HighScoreStore(file);
+        assert store.load().isEmpty();
+        int[] scores = {30, 90, 20, 100, 50, 70, 90, 10, 60, 40, 80, 90};
+        int[] expected = {3, 1, 6, 11, 10, 5, 8, 4, 9, 0};
+        List<ScoreEntry> best = Collections.emptyList();
+        for (int i = 0; i < scores.length; i++) {
+            best = store.add(new ScoreEntry("Player " + i, scores[i], i, "2026-12-02"));
+        }
+        List<ScoreEntry> reloaded = new HighScoreStore(file).load();
+        assert best.size() == 10 && reloaded.size() == 10;
+        for (int i = 0; i < expected.length; i++) {
+            int index = expected[i];
+            ScoreEntry entry = reloaded.get(i);
+            assert best.get(i).getName().equals("Player " + index);
+            assert entry.getName().equals(best.get(i).getName()) && entry.getScore() == scores[index];
+            assert entry.getWavesCleared() == index && entry.getDate().equals("2026-12-02");
+        }
+        Files.writeString(file.toPath(), "Player, 20, 1, 2026-12-02\nbroken\n");
+        try {
+            store.load();
+            assert false : "Expected a score format error.";
+        } catch (ConfigFormatException e) {
+            assert e.getLine() == 2 && e.getFileName().equals(file.getName());
+        }
+        System.out.println("T18 PASS");
     }
 
     private static void testBadWaves() throws IOException {

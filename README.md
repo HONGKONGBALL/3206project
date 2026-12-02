@@ -67,6 +67,8 @@ You have 20 seconds of game time before the first wave and 10 seconds after each
 | Left-click a road or blocked tile | Closes the menu, flashes the tile red, and explains the placement problem in the side panel. |
 | Right-click the map | Closes either menu and clears the selection. |
 | Click Start now, Pause / Resume, or Speed in the side panel | Starts the next wave during the countdown, toggles pause, or switches game speed. |
+| Click Save or Load in the side panel | Save the current build phase or restore the saved game. |
+| At the end of a game | Enter a name in the score prompt, or choose Cancel to use Player. |
 
 **Keyboard**
 
@@ -80,6 +82,8 @@ You have 20 seconds of game time before the first wave and 10 seconds after each
 | **Space** | Start the next wave during the build phase. |
 | **Esc** | Pause or resume. Pausing closes the map menus. |
 | **F** | Toggle between 1× and 2× game speed. |
+| **K** | Save during the build phase. |
+| **L** | Load during the build phase. |
 | **R** | Restart on the victory or game-over screen. |
 
 ## Towers
@@ -129,6 +133,12 @@ The ten waves come from [data/waves/level1.txt](data/waves/level1.txt). The firs
 | Clear wave `n` | 20 + 5 × n | 100 × n |
 | Win the game | — | 50 × remaining lives, in addition to the final wave bonus |
 
+## High scores and saving
+
+After victory or defeat, enter your name for the leaderboard. A blank name or Cancel uses Player. The end screen shows the ten highest scores from `data/scores.txt`, with earlier entries first on ties. Your new entry is highlighted if it ranks in the top ten.
+
+During the build phase, **K** writes the current game to `data/savegame.dat`, replacing the previous save. **L** restores the wave, resources, score, statistics, and towers, then restarts the build countdown. The side panel reports success or a file error.
+
 ## Tests
 
 After compiling, run the simulation from the project root with assertions enabled:
@@ -157,6 +167,8 @@ It runs without a window. A successful run ends with `ALL TESTS PASSED`.
 | T14 | The first automatic wave starts at the end of its build countdown. |
 | T15 | Knockback distance, a weaker repeat push, Tank resistance, Boss immunity, and the spawn boundary. |
 | T16 | Matching towers fuse, free a tile, and sell for their combined refund. Ineligible fusions and an Elite upgrade are refused. |
+| T17 | Saves and restores a build phase with an Elite tower, compares the following wave, and checks that saving during a wave is refused. |
+| T18 | Keeps the best ten of twelve scores in stable order, reloads them, and reports the line of a malformed entry. |
 
 ## Project layout
 
@@ -200,7 +212,3 @@ Package names below are relative to `src/towerdefense/`.
 ## Art and credits
 
 The pixel-art sprites and painted background were generated with an AI image model. The fallback terrain tiles come from Kenney’s CC0 *Tower Defense (top-down)* pack. [Full art credits](assets/CREDITS.txt)
-
-## Not implemented yet
-
-High-score table (PRD FR-14) and save/load (PRD FR-15).

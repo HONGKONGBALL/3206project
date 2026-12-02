@@ -24,6 +24,8 @@ import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.InsufficientGoldException;
 import towerdefense.exception.InvalidActionException;
 import towerdefense.exception.InvalidPlacementException;
+import towerdefense.io.SaveData;
+import towerdefense.io.SavedTower;
 import towerdefense.map.GameMap;
 import towerdefense.map.TileType;
 
@@ -86,6 +88,8 @@ public final class World {
     /** Starts the next wave during the build phase. */
     public void startNextWave() {
         if (state == GameState.BUILD) {
+            // Start each wave with the same projectile state as a restored build phase.
+            projectiles.clear();
             waves.startNextWave();
             secondsToNextWave = 0;
             state = GameState.WAVE;
@@ -110,16 +114,56 @@ public final class World {
             return;
         }
         player = new Player();
-        enemies.clear();
-        towers.clear();
-        projectiles.clear();
-        effects.clear();
+        clearObjects();
         waves.reset();
         secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
         stats.reset();
         hitVariant = 0;
         beforePause = GameState.BUILD;
         state = GameState.BUILD;
+    }
+
+    private void clearObjects() {
+        enemies.clear();
+        towers.clear();
+        projectiles.clear();
+        effects.clear();
+    }
+
+    private void requireBuildPhase() throws InvalidActionException {
+        if (state != GameState.BUILD) {
+            throw new InvalidActionException("Saving and loading require the build phase.");
+        }
+    }
+
+    /** Captures the build phase in tower placement order. */
+    public SaveData createSaveData() throws InvalidActionException {
+        requireBuildPhase();
+        List<SavedTower> saved = new ArrayList<>();
+        for (Tower tower : getTowers()) {
+            saved.add(tower.snapshot());
+        }
+        return new SaveData(getCurrentWave(), player.getGold(), player.getLives(), player.getScore(),
+                stats.getKills(), stats.getEscaped(), stats.getWavesCleared(), saved);
+    }
+
+    /** Restores a build phase and gives the player a fresh preparation countdown. */
+    public void restore(SaveData data) throws InvalidActionException {
+        requireBuildPhase();
+        List<Tower> rebuilt = new ArrayList<>();
+        for (SavedTower saved : data.getTowers()) {
+            rebuilt.add(Tower.fromSave(saved));
+        }
+        clearObjects();
+        for (Tower tower : rebuilt) {
+            towers.add(tower);
+        }
+        towers.commit();
+        player = new Player(data.getGold(), data.getLives(), data.getScore());
+        stats.restore(data.getKills(), data.getEscaped(), data.getWavesCleared());
+        waves.restore(data.getWave());
+        hitVariant = 0;
+        secondsToNextWave = data.getWave() == 0 ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY;
     }
 
     /** Returns the loaded map. */
