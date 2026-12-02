@@ -189,7 +189,7 @@ public final class SidePanel extends JPanel implements GameListener {
     /** Posts the completed wave number and its gold bonus. */
     @Override
     public void onWaveCleared(int wave) {
-        int bonus = GameConfig.WAVE_GOLD_BASE + GameConfig.WAVE_GOLD_PER_WAVE * wave;
+        int bonus = world.getLastWaveBonus();
         postMessage("Wave " + wave + " cleared: +" + bonus + " gold.");
     }
 

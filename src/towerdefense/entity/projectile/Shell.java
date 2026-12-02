@@ -33,8 +33,9 @@ public final class Shell extends Projectile {
     @Override
     protected void onImpact(World world) {
         world.blast(getX(), getY());
+        double radius = world.getModifier().blastRadius(GameConfig.BLAST_RADIUS);
         for (Enemy enemy : world.getEnemies()) {
-            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= GameConfig.BLAST_RADIUS) {
+            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= radius) {
                 world.damageEnemy(enemy, damage);
                 enemy.knockBack(knockback);
             }

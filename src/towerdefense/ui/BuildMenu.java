@@ -9,19 +9,23 @@ package towerdefense.ui;
 
 import java.awt.Graphics2D;
 import towerdefense.core.GameConfig;
+import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.tower.TowerType;
 
 /** The tower choices for an empty tile. */
 final class BuildMenu extends MapMenu<TowerType> {
-    BuildMenu() {
+    private final World world;
+
+    BuildMenu(World world) {
         super(TowerType.values());
+        this.world = world;
     }
 
     @Override
     void drawRanges(Graphics2D g, TowerType hovered) {
         if (hovered != null) {
-            drawRange(g, hovered.getRange(), false);
+            drawRange(g, world.getBuildRange(hovered), false);
         }
     }
 
@@ -38,11 +42,11 @@ final class BuildMenu extends MapMenu<TowerType> {
 
     @Override
     String caption(TowerType type) {
-        return type.getCost() + "g";
+        return world.getBuildCost(type) + "g";
     }
 
     @Override
     int cost(TowerType type) {
-        return type.getCost();
+        return world.getBuildCost(type);
     }
 }

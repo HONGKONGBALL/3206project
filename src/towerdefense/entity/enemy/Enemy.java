@@ -33,9 +33,9 @@ public abstract class Enemy extends GameObject {
     private double heading;
     private boolean mirrored;
     private double hitPopLeft;
-    private final int maxHp;
+    private int maxHp;
     private int hp;
-    private final double speed;
+    private double speed;
     private final int reward;
     private final int livesCost;
     private double distanceTravelled;
@@ -88,6 +88,13 @@ public abstract class Enemy extends GameObject {
     /** Starts or extends a slide backwards along the route. */
     public void knockBack(double tiles) {
         slideLeft = Math.min(distanceTravelled, Math.max(slideLeft, tiles));
+    }
+
+    /** Scales the health and walking speed of a newly spawned enemy. */
+    public void scale(double hpFactor, double speedFactor) {
+        maxHp = (int) Math.round(maxHp * hpFactor);
+        hp = maxHp;
+        speed *= speedFactor;
     }
 
     private void moveAlongRoute(double dt) {

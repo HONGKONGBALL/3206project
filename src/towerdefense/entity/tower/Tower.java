@@ -14,6 +14,7 @@ import java.awt.Polygon;
 import java.util.ArrayList;
 import java.util.List;
 import towerdefense.core.GameConfig;
+import towerdefense.core.Modifier;
 import towerdefense.core.World;
 import towerdefense.entity.GameObject;
 import towerdefense.entity.Sprite;
@@ -27,6 +28,7 @@ public abstract class Tower extends GameObject {
     private int invested;
     private final TowerType type;
     private final double interval;
+    private final Modifier modifier;
     private Targeting targeting = Targeting.FIRST;
     private double cooldown;
     private double aimAngle;
@@ -34,12 +36,13 @@ public abstract class Tower extends GameObject {
     private double recoilLeft;
 
     /** Places a tower with its initial range, firing interval and turret sprite. */
-    protected Tower(int col, int row, TowerType type, double interval) {
+    protected Tower(int col, int row, TowerType type, double interval, Modifier modifier) {
         super(col + 0.5, row + 0.5);
         this.col = col;
         this.row = row;
         this.type = type;
-        invested = type.getCost();
+        this.modifier = modifier;
+        invested = modifier.buildCost(type, type.getCost());
         this.interval = interval;
     }
 
@@ -60,7 +63,7 @@ public abstract class Tower extends GameObject {
         }
         if (cooldown <= GameConfig.TIME_EPSILON) {
             attack(inRange, world);
-            cooldown = interval;
+            cooldown = getInterval();
             if (aimsAtTargets()) {
                 recoilLeft = GameConfig.RECOIL_TIME;
             }
@@ -160,19 +163,19 @@ public abstract class Tower extends GameObject {
 
     /** Returns the attack range in tiles. */
     public double getRange() {
-        return rangeAt(level);
+        return modifier.towerRange(type, rangeAt(level));
     }
 
     protected abstract double rangeAt(int level);
 
     /** Returns the preview range for an available upgrade. */
     public double getNextRange() {
-        return rangeAt(level + 1);
+        return modifier.towerRange(type, rangeAt(level + 1));
     }
 
     /** Returns the seconds between attacks. */
     public double getInterval() {
-        return interval;
+        return modifier.towerInterval(type, interval);
     }
 
     /** Describes this tower's current attack strength for the HUD. */
@@ -182,7 +185,7 @@ public abstract class Tower extends GameObject {
 
     /** Returns the price of the next upgrade for a tower below maximum level. */
     public int getUpgradeCost() {
-        return upgradeCostAt(level);
+        return modifier.upgradeCost(type, upgradeCostAt(level));
     }
 
     /** Returns whether this tower has reached its final level. */
@@ -203,7 +206,12 @@ public abstract class Tower extends GameObject {
 
     /** Returns the refund based on purchase and upgrade payments. */
     public int getSellValue() {
-        return invested * GameConfig.SELL_REFUND_PERCENT / 100;
+        return invested * modifier.sellPercent(GameConfig.SELL_REFUND_PERCENT) / 100;
+    }
+
+    /** Returns the rules used by this tower. */
+    protected Modifier getModifier() {
+        return modifier;
     }
 
     /** Returns the type of this tower. */
@@ -217,8 +225,8 @@ public abstract class Tower extends GameObject {
     }
 
     /** Rebuilds a tower without charging the player for past purchases. */
-    public static Tower fromSave(SavedTower saved) {
-        Tower tower = TowerType.valueOf(saved.getType()).create(saved.getCol(), saved.getRow());
+    public static Tower fromSave(SavedTower saved, Modifier modifier) {
+        Tower tower = TowerType.valueOf(saved.getType()).create(saved.getCol(), saved.getRow(), modifier);
         tower.level = saved.getLevel();
         tower.targeting = Targeting.valueOf(saved.getTargeting());
         tower.invested = saved.getInvested();

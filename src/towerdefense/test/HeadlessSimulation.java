@@ -19,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
+import towerdefense.core.Modifier;
+import towerdefense.core.ModifierSet;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.effect.SlowEffect;
@@ -80,6 +82,7 @@ public final class HeadlessSimulation {
         testSaveGame();
         testHighScores();
         testMissingMusic();
+        testModifiers();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -613,6 +616,97 @@ public final class HeadlessSimulation {
             assert e.getLine() == 2 && e.getFileName().equals(file.getName());
         }
         System.out.println("T18 PASS");
+    }
+
+    private static final class TestModifier extends Modifier {
+        /** Returns the tower damage under these rules. */
+        @Override
+        public int towerDamage(TowerType type, int damage) {
+            return damage * 2;
+        }
+
+        /** Returns the tower range under these rules. */
+        @Override
+        public double towerRange(TowerType type, double range) {
+            return range + 1;
+        }
+
+        /** Returns the time between attacks under these rules. */
+        @Override
+        public double towerInterval(TowerType type, double interval) {
+            return interval / 2;
+        }
+
+        /** Returns the tower build price under these rules. */
+        @Override
+        public int buildCost(TowerType type, int cost) {
+            return cost - 10;
+        }
+
+        /** Returns the tower upgrade price under these rules. */
+        @Override
+        public int upgradeCost(TowerType type, int cost) {
+            return cost / 2;
+        }
+
+        /** Returns the percentage refunded on sale under these rules. */
+        @Override
+        public int sellPercent(int percent) {
+            return 100;
+        }
+
+        /** Returns the gold for defeating an enemy under these rules. */
+        @Override
+        public int killReward(int reward) {
+            return reward * 2;
+        }
+
+        /** Returns the gold for clearing a wave under these rules. */
+        @Override
+        public int waveBonus(int bonus, int goldBeforeBonus) {
+            return bonus + 7;
+        }
+
+        /** Returns the enemy maximum health multiplier under these rules. */
+        @Override
+        public double enemyHp(double factor) {
+            return factor * 1.5;
+        }
+
+        /** Returns the enemy movement speed multiplier under these rules. */
+        @Override
+        public double enemySpeed(double factor) {
+            return factor * 2;
+        }
+    }
+
+    private static void testModifiers() throws IOException, GameException {
+        GameMap map = MapLoader.load(LEVEL);
+        Modifier modifier = new TestModifier();
+        World world = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)), modifier, 500, 7, 5);
+        TowerType arrow = TowerType.ARROW;
+        assert world.getPlayer().getGold() == 500 && world.getPlayer().getLives() == 7;
+        assert world.getBuildCost(arrow) == 40 && world.getBuildRange(arrow) == 4.0;
+
+        ArrowTower tower = (ArrowTower) world.placeTower(arrow, 0, 0);
+        assert world.getPlayer().getGold() == 460;
+        assert tower.getRange() == 4.0 && tower.getInterval() == 0.2 && tower.getDamage() == 20;
+        assert tower.getUpgradeCost() == 20 && tower.getSellValue() == 40;
+        world.upgradeTower(tower);
+        assert world.getPlayer().getGold() == 440 && tower.getSellValue() == 60;
+
+        Enemy grunt = new EnemyFactory(map.getRoute(), modifier, 5).create(EnemyType.GRUNT, 1);
+        assert grunt.getMaxHp() == 180 && grunt.getSpeed() == 3.0;
+        world.addEnemy(grunt);
+        world.damageEnemy(grunt, grunt.getMaxHp());
+        assert world.getPlayer().getGold() == 450 && world.getPlayer().getScore() == 50;
+
+        ModifierSet pair = new ModifierSet(List.of(new TestModifier(), new TestModifier()));
+        assert pair.towerDamage(arrow, 10) == 40 && pair.buildCost(arrow, 50) == 30;
+        assert Modifier.NONE.towerDamage(arrow, 10) == 10;
+        assert Modifier.NONE.enemySpeed(1.5) == 1.5;
+        assert Modifier.NONE.waveBonus(20, 100) == 20;
+        System.out.println("T20 PASS");
     }
 
     private static void testMissingMusic() {

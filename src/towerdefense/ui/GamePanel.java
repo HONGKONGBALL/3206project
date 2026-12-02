@@ -45,7 +45,7 @@ public final class GamePanel extends JPanel {
     private final ScoreBoard scores = new ScoreBoard();
     private final World world;
     private final SidePanel sidePanel;
-    private final BuildMenu menu = new BuildMenu();
+    private final BuildMenu menu;
     private final TowerMenu towerMenu;
     private Point pointer;
     private Point rejectedTile;
@@ -56,6 +56,7 @@ public final class GamePanel extends JPanel {
     public GamePanel(World world, SidePanel sidePanel) {
         this.world = world;
         this.sidePanel = sidePanel;
+        menu = new BuildMenu(world);
         towerMenu = new TowerMenu(world);
         world.addListener(feedback);
         setBackground(MAP_BACKGROUND);

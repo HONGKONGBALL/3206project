@@ -7,8 +7,8 @@
  */
 package towerdefense.entity.tower;
 
-import java.util.function.BiFunction;
 import towerdefense.core.GameConfig;
+import towerdefense.core.Modifier;
 import towerdefense.entity.Sprite;
 
 /** The build choices available to the player. */
@@ -25,10 +25,10 @@ public enum TowerType {
     private final double range;
     private final Sprite turretSprite;
     private final Sprite eliteTurretSprite;
-    private final BiFunction<Integer, Integer, Tower> constructor;
+    private final TowerFactory constructor;
 
     TowerType(String displayName, int cost, double range, Sprite turretSprite, Sprite eliteTurretSprite,
-              BiFunction<Integer, Integer, Tower> constructor) {
+              TowerFactory constructor) {
         this.displayName = displayName;
         this.cost = cost;
         this.range = range;
@@ -64,6 +64,11 @@ public enum TowerType {
 
     /** Constructs this kind of tower on the chosen tile. */
     public Tower create(int col, int row) {
-        return constructor.apply(col, row);
+        return create(col, row, Modifier.NONE);
+    }
+
+    /** Constructs this kind of tower using the supplied rules. */
+    public Tower create(int col, int row, Modifier modifier) {
+        return constructor.create(col, row, modifier);
     }
 }

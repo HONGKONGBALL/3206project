@@ -34,7 +34,11 @@ public final class World {
     // Neighbours in fusion priority order: north, east, south, west.
     private static final int[][] FUSION_OFFSETS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final GameMap map;
-    private Player player = new Player();
+    private final Modifier modifier;
+    private final int startingGold;
+    private final int startingLives;
+    private int lastWaveBonus;
+    private Player player;
     private final WaveManager waves;
     private final GameStats stats = new GameStats();
     private final List<GameListener> listeners = new ArrayList<>();
@@ -50,8 +54,18 @@ public final class World {
 
     /** Creates an empty world on the supplied map. */
     public World(GameMap map, List<SpawnGroup> groups) {
+        this(map, groups, Modifier.NONE, GameConfig.STARTING_GOLD, GameConfig.STARTING_LIVES, 0);
+    }
+
+    /** Creates a world with the supplied rules, initial resources and enemy level offset. */
+    public World(GameMap map, List<SpawnGroup> groups, Modifier modifier, int startingGold,
+                 int startingLives, int enemyLevelOffset) {
         this.map = map;
-        waves = new WaveManager(groups, new EnemyFactory(map.getRoute()));
+        this.modifier = modifier;
+        this.startingGold = startingGold;
+        this.startingLives = startingLives;
+        player = new Player(startingGold, startingLives, 0);
+        waves = new WaveManager(groups, new EnemyFactory(map.getRoute(), modifier, enemyLevelOffset));
         addListener(stats);
     }
 
@@ -118,7 +132,8 @@ public final class World {
         if (state != GameState.VICTORY && state != GameState.GAME_OVER) {
             return;
         }
-        player = new Player();
+        player = new Player(startingGold, startingLives, 0);
+        lastWaveBonus = 0;
         clearObjects();
         waves.reset();
         secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
@@ -157,7 +172,7 @@ public final class World {
         requireBuildPhase();
         List<Tower> rebuilt = new ArrayList<>();
         for (SavedTower saved : data.getTowers()) {
-            rebuilt.add(Tower.fromSave(saved));
+            rebuilt.add(Tower.fromSave(saved, modifier));
         }
         clearObjects();
         for (Tower tower : rebuilt) {
@@ -169,6 +184,26 @@ public final class World {
         waves.restore(data.getWave());
         hitVariant = 0;
         secondsToNextWave = data.getWave() == 0 ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY;
+    }
+
+    /** Returns the rules active in this world. */
+    public Modifier getModifier() {
+        return modifier;
+    }
+
+    /** Returns the price of placing a tower. */
+    public int getBuildCost(TowerType type) {
+        return modifier.buildCost(type, type.getCost());
+    }
+
+    /** Returns the range of a newly built tower. */
+    public double getBuildRange(TowerType type) {
+        return modifier.towerRange(type, type.getRange());
+    }
+
+    /** Returns the gold bonus paid for the most recently cleared wave. */
+    public int getLastWaveBonus() {
+        return lastWaveBonus;
     }
 
     /** Returns the loaded map. */
@@ -239,8 +274,8 @@ public final class World {
     public Tower placeTower(TowerType type, int col, int row)
             throws InvalidPlacementException, InsufficientGoldException {
         checkPlacement(col, row);
-        player.spend(type.getCost());
-        Tower tower = type.create(col, row);
+        player.spend(getBuildCost(type));
+        Tower tower = type.create(col, row, modifier);
         towers.add(tower);
         towers.commit();
         addEffect(Burst.dust(tower.getX(), tower.getY()));
@@ -350,13 +385,14 @@ public final class World {
         addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         if (enemy.getHp() == 0 && enemy.isAlive()) {
             enemy.markDead();
-            player.earn(enemy.getReward());
+            int gold = modifier.killReward(enemy.getReward());
+            player.earn(gold);
             player.addScore(enemy.getReward() * GameConfig.SCORE_PER_REWARD_GOLD);
             addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(),
                     enemy.getHeading(), enemy.isMirrored()));
             addEffect(Particles.death(enemy.getX(), enemy.getY(), hitVariant));
             addEffect(Burst.death(enemy.getX(), enemy.getY()));
-            addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), enemy.getReward()));
+            addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), gold));
             for (GameListener listener : listeners) {
                 listener.onEnemyKilled(enemy);
             }
@@ -372,7 +408,7 @@ public final class World {
     /** Queues the shell impact effects and announces the blast to listeners. */
     public void blast(double x, double y) {
         addEffect(SpriteEffect.explosion(x, y));
-        addEffect(Burst.blast(x, y, GameConfig.BLAST_RADIUS));
+        addEffect(Burst.blast(x, y, modifier.blastRadius(GameConfig.BLAST_RADIUS)));
         addEffect(Particles.debris(x, y, hitVariant));
         for (GameListener listener : listeners) {
             listener.onBlast(x, y);
@@ -423,7 +459,9 @@ public final class World {
 
     private void clearWave() {
         int wave = waves.getCurrentWave();
-        player.earn(GameConfig.WAVE_GOLD_BASE + GameConfig.WAVE_GOLD_PER_WAVE * wave);
+        int bonus = GameConfig.WAVE_GOLD_BASE + GameConfig.WAVE_GOLD_PER_WAVE * wave;
+        lastWaveBonus = modifier.waveBonus(bonus, player.getGold());
+        player.earn(lastWaveBonus);
         player.addScore(GameConfig.SCORE_PER_WAVE * wave);
         for (GameListener listener : listeners) {
             listener.onWaveCleared(wave);

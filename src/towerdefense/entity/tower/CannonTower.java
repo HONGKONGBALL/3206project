@@ -10,6 +10,7 @@ package towerdefense.entity.tower;
 import java.util.List;
 import java.util.Optional;
 import towerdefense.core.GameConfig;
+import towerdefense.core.Modifier;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.projectile.Shell;
@@ -17,8 +18,8 @@ import towerdefense.entity.projectile.Shell;
 /** A tower that launches an explosive shell at its selected target. */
 public final class CannonTower extends Tower {
     /** Builds a level-one Cannon tower. */
-    public CannonTower(int col, int row) {
-        super(col, row, TowerType.CANNON, GameConfig.CANNON_INTERVAL);
+    public CannonTower(int col, int row, Modifier modifier) {
+        super(col, row, TowerType.CANNON, GameConfig.CANNON_INTERVAL, modifier);
     }
 
     @Override
@@ -33,7 +34,7 @@ public final class CannonTower extends Tower {
 
     /** Returns the damage carried by each new shell. */
     public int getDamage() {
-        return GameConfig.cannonDamage(getLevel());
+        return getModifier().towerDamage(getType(), GameConfig.cannonDamage(getLevel()));
     }
 
     /** Returns the damage per hit at the current level. */
