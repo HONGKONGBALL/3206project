@@ -1,0 +1,36 @@
+# Differences from PRD.md and HANDOFF.md
+
+HANDOFF section 8 asks for a list of every place where the implementation differs from the two documents, with the reason. This is that list as of milestone M4. Neither document has been edited.
+
+## Decided by the project owner after play-testing
+
+| # | What differs | Documents affected | Why |
+|---|---|---|---|
+| 1 | The game draws sprites and a painted level background instead of shapes only. Sprites are AI-generated pixel art; Kenney's CC0 tiles remain as the fallback terrain for maps without a painting. Enemy looks no longer match the "Look" column. | PRD 1 ("no image assets"), PRD 3.3, HANDOFF R10 | The shapes-only map looked cheap. Sources are recorded in `assets/CREDITS.txt`. |
+| 2 | Building starts by clicking a tile, then choosing the tower from a menu on the map. Number keys build on the menu's tile or on the tile under the pointer. | PRD 3.7 (choose a type, then place) | Asked for directly; the menu also shows each tower's range before buying. |
+| 3 | Upgrade, targeting, sell and fuse are chosen from a menu on the selected tower. Options that cannot be used are shown locked with a reason. The side panel shows the selected tower's values but has no buttons for these actions. | PRD 3.7 | Asked for directly. |
+| 4 | Esc pauses and resumes. P does nothing. Right-click, not Esc, closes a menu. | PRD 3.7 | Asked for directly. |
+| 5 | The next wave starts by itself: 20 s after the game starts and 10 s after each cleared wave. Space starts it at once. The countdown is opt-in in `World` and enabled by `Main`, so the headless tests still start waves themselves. | PRD 3.1 | Asked for directly. |
+| 6 | Feedback effects: screen shake, red flash, damage numbers, hit flash, slow tint, particles, explosion, muzzle flash, death pop, build pop, turret tracking and recoil, smooth enemy turning. They are visual only. | PRD 1 and FR-16 (which lists three effects for M5) | Hits did not feel like hits. An Arrow-only reference game gives the same gold, lives, score and kills with and without them. |
+| 7 | New rule: a cannon shell pushes every enemy in its blast back along the path by 0.10 / 0.15 / 0.20 tiles (levels 1 to 3). A Tank takes half, a Boss none. | PRD 3.3, 3.4 | Asked for ("a shockwave that pushes enemies back"). The distances were chosen by measurement: the Appendix A build ends with 13 lives without knockback, 20 with 0.30 / 0.40 / 0.50, and 17 with the values used, close to the PRD's design target of 16. |
+| 8 | New rule: fusion. Two orthogonally adjacent level-3 towers of the same type merge into one Elite tower (level 4, not reachable by upgrading): Arrow 45 damage / range 4.0, Cannon 170 damage / range 3.5 / knockback 0.30, Ice slow factor 0.35 / range 3.0. The partner's tile is freed and both investments count for the sell value. | PRD 3.4 (three levels) | Asked for directly. |
+| 9 | NFR-5's "about 300 lines per class" is treated as a soft guideline. `World` (about 400 lines), `GamePanel` (about 340) and `HeadlessSimulation` (about 530) exceed it. Methods stay under about 40 lines. | PRD NFR-5 | The owner questioned the figure; classes are split when they hold unrelated jobs, not to meet a number. |
+
+## Decided by the lead while implementing
+
+| # | What differs | Documents affected | Why |
+|---|---|---|---|
+| 10 | A wave is not counted as cleared in the frame in which the last life is lost. | HANDOFF 6 (update order: clear check before game-over check) | Test T4 requires GAME_OVER in wave 2 with gold 175 and score 100. With the literal order, the last Grunt of wave 2 would both empty the field and take the last life, and the wave-2 bonus would be paid (gold 205, score 300). |
+| 11 | The number of waves is read from the wave file (10 for level 1) instead of being a constant. | PRD 3.1, 3.5 | "Changing the file changes the level" (PRD 3.2) should also hold for waves. |
+| 12 | A Grunt reaches the base after 22.017 s (1321 steps), not exactly 22.0 s. | HANDOFF test T3 | Floating-point accumulation of `speed * dt`; inside T3's tolerance of 0.1 s. |
+| 13 | A fourth checked exception, `InvalidActionException`, for tower actions that are not available (max level, no fusion partner, wrong game state). | PRD 5.4 (three exceptions) | Upgrade and fusion refusals are not placement errors. |
+| 14 | `GameListener` has a fifth method, `onBlast`. `Enemy.takeDamage` returns the HP actually removed. | PRD 5.1 | The screen shake on an explosion needs an event; damage numbers need the value after armour. |
+| 15 | Classes that are not in HANDOFF section 3: `Sprite`, `EnemyType` holding constructor references, the `entity.fx` package (`VisualEffect`, `Burst`, `FloatingText`, `Particles`, `SpriteEffect`), and in the UI `MapMenu`, `BuildMenu`, `TowerMenu`, `ScreenFeedback`. | HANDOFF 3 and 9 | Needed by items 1 to 8. The hierarchy and the three interfaces of PRD 5.1 are kept. |
+| 16 | Three tests beyond the HANDOFF list: T14 (automatic wave start), T15 (knockback), T16 (fusion). | HANDOFF 7 | They cover the rules added in items 5, 7 and 8. |
+| 17 | `public static final` constants in `GameConfig` and enum constants are not private. | HANDOFF R3 ("every field is private") | R3's stated purpose is no public mutable state; R6 requires named constants in `GameConfig`. Per-level tables are private arrays behind accessor methods. |
+
+## Not done yet
+
+- High scores (FR-14) and save / load (FR-15), which belong to M5.
+- `docs/class-diagram.md`, `docs/oop-mapping.md` and the three-minute demo script from HANDOFF section 8.
+- The name, student ID and section in every file header are still `TODO`, as HANDOFF requires.
