@@ -1,0 +1,5 @@
+bin/
+sources.txt
+.DS_Store
+data/scores.txt
+data/savegame.dat

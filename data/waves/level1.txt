@@ -1,0 +1,21 @@
+# wave, enemyType, count, intervalSeconds, startDelaySeconds
+1, GRUNT, 8, 1.0, 0
+2, GRUNT, 12, 0.8, 0
+3, GRUNT, 8, 0.8, 0
+3, RUNNER, 6, 0.5, 7
+4, GRUNT, 14, 0.6, 0
+4, RUNNER, 8, 0.5, 9
+5, GRUNT, 10, 0.6, 0
+5, TANK, 3, 2.5, 4
+6, RUNNER, 16, 0.4, 0
+6, GRUNT, 10, 0.5, 3
+7, TANK, 6, 2.0, 0
+7, GRUNT, 12, 0.5, 2
+8, GRUNT, 20, 0.4, 0
+8, RUNNER, 12, 0.4, 5
+8, TANK, 4, 2.0, 8
+9, TANK, 8, 1.5, 0
+9, RUNNER, 16, 0.35, 4
+10, BOSS, 1, 0, 0
+10, GRUNT, 20, 0.5, 2
+10, TANK, 6, 2.0, 6
