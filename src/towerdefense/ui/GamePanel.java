@@ -18,6 +18,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.AffineTransform;
 import java.util.Collection;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -32,6 +33,8 @@ import towerdefense.exception.InvalidPlacementException;
 /** The Swing drawing surface for the map area. */
 public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
+    private static final Color MAP_BACKGROUND = new Color(30, 53, 35);
+    private final ScreenFeedback feedback = new ScreenFeedback();
     private final World world;
     private final SidePanel sidePanel;
     private final BuildMenu menu = new BuildMenu();
@@ -44,6 +47,8 @@ public final class GamePanel extends JPanel {
     public GamePanel(World world, SidePanel sidePanel) {
         this.world = world;
         this.sidePanel = sidePanel;
+        world.addListener(feedback);
+        setBackground(MAP_BACKGROUND);
         setFocusable(true);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
                 GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
@@ -164,6 +169,7 @@ public final class GamePanel extends JPanel {
         Point tile = menu.getTile();
         try {
             world.placeTower(type, tile.x, tile.y);
+            feedback.shake(GameConfig.BUILD_SHAKE_PX);
             sidePanel.showMessage(type.getDisplayName() + " tower built.");
             menu.close();
         } catch (GameException e) {
@@ -195,10 +201,15 @@ public final class GamePanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         synchronized (world) {
+            AffineTransform original = g.getTransform();
+            feedback.applyShake(g);
             world.getMap().render(g);
             renderAll(g, world.getTowers());
             renderAll(g, world.getEnemies());
             renderAll(g, world.getProjectiles());
+            renderAll(g, world.getEffects());
+            g.setTransform(original);
+            feedback.drawFlash(g, getWidth(), getHeight());
             drawBuildControls(g);
             drawStateOverlay(g);
         }

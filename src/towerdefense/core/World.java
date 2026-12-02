@@ -12,6 +12,9 @@ import java.util.List;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.EnemyFactory;
+import towerdefense.entity.fx.Burst;
+import towerdefense.entity.fx.FloatingText;
+import towerdefense.entity.fx.VisualEffect;
 import towerdefense.entity.projectile.Projectile;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
@@ -31,6 +34,7 @@ public final class World {
     private final GameObjectManager<Enemy> enemies = new GameObjectManager<>();
     private final GameObjectManager<Tower> towers = new GameObjectManager<>();
     private final GameObjectManager<Projectile> projectiles = new GameObjectManager<>();
+    private final GameObjectManager<VisualEffect> effects = new GameObjectManager<>();
     private GameState state = GameState.BUILD;
 
     /** Creates an empty world on the supplied map. */
@@ -65,6 +69,8 @@ public final class World {
         if (state == GameState.BUILD) {
             waves.startNextWave();
             state = GameState.WAVE;
+            addEffect(FloatingText.banner(GameConfig.MAP_COLS / 2.0, GameConfig.MAP_ROWS / 2.0,
+                    "Wave " + getCurrentWave()));
         }
     }
 
@@ -87,6 +93,7 @@ public final class World {
         enemies.clear();
         towers.clear();
         projectiles.clear();
+        effects.clear();
         waves.reset();
         stats.reset();
         beforePause = GameState.BUILD;
@@ -134,6 +141,16 @@ public final class World {
         projectiles.add(projectile);
     }
 
+    /** Queues an effect for the end of the simulation step. */
+    public void addEffect(VisualEffect effect) {
+        effects.add(effect);
+    }
+
+    /** Returns a read-only view of active effects in drawing order. */
+    public List<VisualEffect> getEffects() {
+        return effects.getObjects();
+    }
+
     /** Returns whether the tile is buildable and unoccupied. */
     public boolean canPlace(int col, int row) {
         return placementProblem(col, row) == null;
@@ -155,6 +172,7 @@ public final class World {
         Tower tower = type.create(col, row);
         towers.add(tower);
         towers.commit();
+        addEffect(Burst.dust(tower.getX(), tower.getY()));
         return tower;
     }
 
@@ -186,10 +204,13 @@ public final class World {
     /** Applies damage and credits the player once when a living enemy is defeated. */
     public void damageEnemy(Enemy enemy, int amount) {
         enemy.takeDamage(amount);
+        addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         if (enemy.getHp() == 0 && enemy.isAlive()) {
             enemy.markDead();
             player.earn(enemy.getReward());
             player.addScore(enemy.getReward() * GameConfig.SCORE_PER_REWARD_GOLD);
+            addEffect(Burst.death(enemy.getX(), enemy.getY()));
+            addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), enemy.getReward()));
             for (GameListener listener : listeners) {
                 listener.onEnemyKilled(enemy);
             }
@@ -200,6 +221,8 @@ public final class World {
     public void enemyEscaped(Enemy enemy) {
         player.loseLives(enemy.getLivesCost());
         enemy.markDead();
+        addEffect(Burst.baseHit(enemy.getX(), enemy.getY()));
+        addEffect(FloatingText.livesLost(enemy.getX(), enemy.getY(), enemy.getLivesCost()));
         for (GameListener listener : listeners) {
             listener.onEnemyEscaped(enemy);
         }
@@ -216,9 +239,11 @@ public final class World {
         enemies.updateAll(dt, this);
         towers.updateAll(dt, this);
         projectiles.updateAll(dt, this);
+        effects.updateAll(dt, this);
         enemies.commit();
         towers.commit();
         projectiles.commit();
+        effects.commit();
         if (state == GameState.WAVE && player.getLives() > 0
                 && waves.isSpawningFinished() && getEnemies().isEmpty()) {
             clearWave();

@@ -24,6 +24,7 @@ public abstract class Enemy extends GameObject {
     private final PathRoute route;
     private final Sprite sprite;
     private double heading;
+    private double hitPopLeft;
     private final int maxHp;
     private int hp;
     private final double speed;
@@ -55,13 +56,22 @@ public abstract class Enemy extends GameObject {
         }
         Point2D.Double position = route.positionAt(distanceTravelled);
         setPosition(position.x, position.y);
-        heading = route.headingAt(distanceTravelled);
+        turnTowards(route.headingAt(distanceTravelled), dt);
+        hitPopLeft = Math.max(0, hitPopLeft - dt);
+    }
+
+    private void turnTowards(double targetHeading, double dt) {
+        double difference = targetHeading - heading;
+        double shortestArc = Math.atan2(Math.sin(difference), Math.cos(difference));
+        double maxTurn = GameConfig.ENEMY_TURN_RATE * dt;
+        heading += Math.copySign(Math.min(Math.abs(shortestArc), maxTurn), shortestArc);
     }
 
     /** Draws the facing sprite with a health bar above it. */
     @Override
     public void render(Graphics2D g) {
-        sprite.draw(g, getX(), getY(), heading);
+        double scale = 1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME;
+        sprite.draw(g, getX(), getY(), heading, scale);
         int left = (int) Math.round(getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
         int top = (int) Math.round(getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
         g.setColor(Color.DARK_GRAY);
@@ -73,6 +83,7 @@ public abstract class Enemy extends GameObject {
     /** Reduces current hit points, stopping at zero. */
     public void takeDamage(int amount) {
         hp = Math.max(0, hp - amount);
+        hitPopLeft = GameConfig.HIT_POP_TIME;
     }
 
     /** Returns the distance travelled from spawn in tiles. */

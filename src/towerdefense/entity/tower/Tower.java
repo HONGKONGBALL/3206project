@@ -27,6 +27,8 @@ public abstract class Tower extends GameObject {
     private final TargetingStrategy targetingStrategy = Targeting.FIRST;
     private double cooldown;
     private double aimAngle;
+    private double buildAge;
+    private double recoilLeft;
 
     /** Places a tower with its initial range, firing interval and turret sprite. */
     protected Tower(int col, int row, double range, double interval, Sprite turretSprite) {
@@ -42,6 +44,8 @@ public abstract class Tower extends GameObject {
     @Override
     public final void update(double dt, World world) {
         cooldown = Math.max(0, cooldown - dt);
+        buildAge = Math.min(GameConfig.BUILD_POP_TIME, buildAge + dt);
+        recoilLeft = Math.max(0, recoilLeft - dt);
         List<Enemy> inRange = new ArrayList<>();
         for (Enemy enemy : world.getEnemies()) {
             if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= range) {
@@ -54,13 +58,16 @@ public abstract class Tower extends GameObject {
         if (cooldown <= GameConfig.TIME_EPSILON) {
             attack(inRange, world);
             cooldown = interval;
+            recoilLeft = GameConfig.RECOIL_TIME;
+        } else {
+            targetingStrategy.select(inRange, this).ifPresent(this::aimAt);
         }
     }
 
     /** Performs the tower's attack on the enemies currently in range. */
     protected abstract void attack(List<Enemy> inRange, World world);
 
-    /** Turns the turret towards the chosen enemy when firing. */
+    /** Turns the turret towards the selected enemy. */
     protected void aimAt(Enemy enemy) {
         aimAngle = Math.atan2(enemy.getY() - getY(), enemy.getX() - getX());
     }
@@ -70,11 +77,24 @@ public abstract class Tower extends GameObject {
         return targetingStrategy;
     }
 
-    /** Draws the platform and the turret pointing along its latest shot. */
+    /** Draws the platform and tracking turret with their build and recoil offsets. */
     @Override
     public void render(Graphics2D g) {
-        Sprite.TOWER_BASE.draw(g, getX(), getY(), 0);
-        turretSprite.draw(g, getX(), getY(), aimAngle);
+        double scale = buildScale();
+        double recoil = GameConfig.RECOIL_DISTANCE * recoilLeft / GameConfig.RECOIL_TIME;
+        Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
+        turretSprite.draw(g, getX() - recoil * Math.cos(aimAngle),
+                getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
+    }
+
+    private double buildScale() {
+        if (buildAge < GameConfig.BUILD_POP_PEAK_TIME) {
+            double progress = buildAge / GameConfig.BUILD_POP_PEAK_TIME;
+            return GameConfig.BUILD_START_SCALE + progress * (GameConfig.BUILD_PEAK_SCALE - GameConfig.BUILD_START_SCALE);
+        }
+        double remaining = (GameConfig.BUILD_POP_TIME - buildAge)
+                / (GameConfig.BUILD_POP_TIME - GameConfig.BUILD_POP_PEAK_TIME);
+        return 1 + remaining * (GameConfig.BUILD_PEAK_SCALE - 1);
     }
 
     /** Returns the occupied column. */

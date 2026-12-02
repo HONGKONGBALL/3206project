@@ -58,6 +58,43 @@ public final class GameConfig {
     public static final int SCORE_PER_WAVE = 100;
     public static final int VICTORY_SCORE_PER_LIFE = 50;
 
+    // Visual feedback (no effect on game rules). Times are in seconds unless marked otherwise.
+    public static final double HIT_BURST_TIME = 0.15;
+    public static final double HIT_START_RADIUS = 0.06;
+    public static final double HIT_END_RADIUS = 0.32;
+    public static final double DEATH_BURST_TIME = 0.35;
+    public static final double DEATH_START_RADIUS = 0.18;
+    public static final double DEATH_END_RADIUS = 0.65;
+    public static final double DUST_BURST_TIME = 0.30;
+    public static final double DUST_START_RADIUS = 0.32;
+    public static final double DUST_END_RADIUS = 0.72;
+    public static final double BASE_BURST_TIME = 0.40;
+    public static final double BASE_START_RADIUS = 0.18;
+    public static final double BASE_END_RADIUS = 0.82;
+    public static final float RING_START_WIDTH_PX = 3f;
+    public static final float RING_END_WIDTH_PX = 1f;
+    public static final double FLOAT_TEXT_TIME = 0.8;
+    public static final double FLOAT_TEXT_RISE = 0.85;
+    public static final double BANNER_TIME = 1.2;
+    public static final double BANNER_RISE = 0.45;
+    public static final int TEXT_SHADOW_OFFSET_PX = 1;
+    public static final double BUILD_POP_PEAK_TIME = 0.12;
+    public static final double BUILD_POP_TIME = 0.2;
+    public static final double BUILD_START_SCALE = 0.6;
+    public static final double BUILD_PEAK_SCALE = 1.1;
+    public static final double RECOIL_TIME = 0.12;
+    public static final double RECOIL_DISTANCE = 0.12;
+    public static final double HIT_POP_TIME = 0.14;
+    public static final double HIT_POP_GROWTH = 0.20;
+    public static final double ENEMY_TURN_RATE = 4 * Math.PI; // radians per second
+    public static final long SCREEN_FEEDBACK_NANOS = 350_000_000L;
+    public static final double SHAKE_X_CYCLES = 5;
+    public static final double SHAKE_Y_CYCLES = 7;
+    public static final double ESCAPE_SHAKE_PX = 4;
+    public static final double SHAKE_PER_LIFE_PX = 2;
+    public static final double DEFEAT_SHAKE_PX = 12;
+    public static final double BUILD_SHAKE_PX = 2;
+
     private GameConfig() {
     }
 }
