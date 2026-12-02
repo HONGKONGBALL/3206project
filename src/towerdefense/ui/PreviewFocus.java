@@ -98,7 +98,7 @@ final class PreviewFocus {
                 index = step > 0 ? 0 : groups.size() - 1;
                 wave = world.getCurrentWave();
                 previewWave = preview.waveNumber();
-                preview.requestFocusInWindow();
+                if (preview.isShowing()) preview.requestFocusInWindow();
             } else {
                 index += step;
             }
@@ -135,6 +135,6 @@ final class PreviewFocus {
         Component target = origin != null && origin.isShowing() && origin.isEnabled()
                 && SwingUtilities.isDescendingFrom(origin, battle) ? origin : map;
         cancel();
-        target.requestFocusInWindow();
+        if (target.isShowing()) target.requestFocusInWindow();
     }
 }

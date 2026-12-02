@@ -80,7 +80,7 @@ final class ResultLayout {
     }
 
     static void paint(Graphics2D g, int width, int height, ClimbRun run, List<ClimbScore> scores,
-            boolean entering, String error) {
+            boolean entering, String error, String hoverText) {
         HudStyle.climbBackground(g, width, height);
         g.setColor(HudStyle.light());
         g.setFont(HudStyle.labelFont().deriveFont(GameConfig.CLIMB_HEADER_SIZE));
@@ -94,6 +94,11 @@ final class ResultLayout {
         if (entering) {
             HudStyle.value(g);
             g.drawString("Name for the high-score table", TEXT_LEFT, PROMPT_BASELINE);
+        }
+        if (hoverText != null) {
+            HudStyle.value(g);
+            HudStyle.centered(g, fit(g.getFontMetrics(), hoverText, width - ERROR_PADDING), width,
+                    height - g.getFontMetrics().getDescent());
         }
         if (!error.isEmpty()) {
             HudStyle.value(g);

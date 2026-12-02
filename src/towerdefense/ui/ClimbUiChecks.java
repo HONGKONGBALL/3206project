@@ -68,6 +68,7 @@ public final class ClimbUiChecks {
                 throw new AssertionError(e);
             }
         });
+        ClimbPointerChecks.run();
         System.out.println("C91 PASS");
     }
 

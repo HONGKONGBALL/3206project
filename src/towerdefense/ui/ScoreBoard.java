@@ -29,6 +29,7 @@ final class ScoreBoard {
     private ScoreEntry current;
 
     void record(Component parent, int score, int waves) throws IOException, ConfigFormatException {
+        if (!parent.isShowing()) return;
         String answer = JOptionPane.showInputDialog(parent, "Name for the high-score table:", "Player");
         String name = answer == null ? "" : answer.replace(',', ' ').strip();
         current = new ScoreEntry(name.isEmpty() ? "Player" : name, score, waves, LocalDate.now().toString());

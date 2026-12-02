@@ -8,6 +8,8 @@
 package towerdefense.ui;
 
 import java.awt.Dimension;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.Graphics;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -102,7 +104,13 @@ public final class SidePanel extends JPanel implements GameListener {
         layout.context(selected);
         inventory.setVisible(false);
         if (run != null) layout.context(inventory);
-        musicButton.setToolTipText("Music (B)");
+        musicButton.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) { inspect("Music (B)"); }
+
+            @Override
+            public void mouseExited(MouseEvent event) { inspect(null); }
+        });
         musicButton.getAccessibleContext().setAccessibleName("Music");
         layout.message(message);
     }
@@ -159,7 +167,7 @@ public final class SidePanel extends JPanel implements GameListener {
         inventory.setVisible(false);
         selected.setVisible(true);
         inventoryButton.setText("Run inventory (I)");
-        if (returnFocus) mapPanel.requestFocusInWindow();
+        if (returnFocus && mapPanel.isShowing()) mapPanel.requestFocusInWindow();
         updateMessage();
     }
 

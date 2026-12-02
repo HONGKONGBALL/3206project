@@ -82,7 +82,7 @@ final class BattleUiFixture implements AutoCloseable {
 
     void mouse(Component target, int event, int x, int y) {
         int button = event == MouseEvent.MOUSE_MOVED ? MouseEvent.NOBUTTON : MouseEvent.BUTTON1;
-        target.dispatchEvent(new MouseEvent(target, event, 0, 0, x, y, 1, false, button));
+        target.dispatchEvent(new MouseEvent(target, event, 0, 0, x, y, x, y, 1, false, button));
     }
 
     JButton musicButton() {

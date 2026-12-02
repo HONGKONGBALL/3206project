@@ -52,7 +52,7 @@ final class RunInventoryCard extends JComponent {
             public void mousePressed(MouseEvent event) {
                 int slot = slotAt(event);
                 if (slot >= 0) select(slot);
-                requestFocusInWindow();
+                if (isShowing()) requestFocusInWindow();
             }
 
             @Override
@@ -89,7 +89,7 @@ final class RunInventoryCard extends JComponent {
         blueprints = List.copyOf(types);
         relics = List.copyOf(collected);
         select(0);
-        requestFocusInWindow();
+        if (isShowing()) requestFocusInWindow();
     }
 
     private void step(int dx, int dy) {

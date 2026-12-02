@@ -96,7 +96,7 @@ final class GameContent extends JPanel implements ClimbScreens {
         game.add(side, BorderLayout.EAST);
         if (run != null) side.connectPreview(game);
         showCard(game, "game");
-        panel.requestFocusInWindow();
+        if (panel.isShowing()) panel.requestFocusInWindow();
         if (realtime) {
             gameThread = new Thread(loop, "Game Loop");
             gameThread.start();
@@ -125,22 +125,27 @@ final class GameContent extends JPanel implements ClimbScreens {
     @Override
     public void showMapError(String message) {
         if (java.awt.GraphicsEnvironment.isHeadless()) throw new IllegalStateException(message);
-        javax.swing.JOptionPane.showMessageDialog(this, message, "Map loading error",
+        javax.swing.JOptionPane.showMessageDialog(isShowing() ? this : null, message, "Map loading error",
                 javax.swing.JOptionPane.ERROR_MESSAGE);
     }
 
     void showTitle() {
         music.play(GameConfig.BATTLE_TRACK);
         clearCurrent();
-        cards.show(this, "title");
+        selectCard(title, "title");
     }
 
     private void showCard(JPanel card, String name) {
         current = card;
         add(card, name);
+        selectCard(card, name);
+    }
+
+    private void selectCard(JPanel card, String name) {
         cards.show(this, name);
         revalidate();
         repaint();
+        ScreenRefresh.refresh(card);
     }
 
     private void toggleMusic() {

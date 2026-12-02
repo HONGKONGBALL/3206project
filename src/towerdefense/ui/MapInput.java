@@ -30,7 +30,7 @@ final class MapInput extends MouseAdapter {
     /** Focuses the map and selects the tile beneath the pointer. */
     @Override
     public void mousePressed(MouseEvent event) {
-        panel.requestFocusInWindow();
+        if (panel.isShowing()) panel.requestFocusInWindow();
         panel.pointer(event.getPoint());
         panel.handlePress(event);
     }

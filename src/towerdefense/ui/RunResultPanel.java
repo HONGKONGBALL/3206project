@@ -10,6 +10,7 @@ package towerdefense.ui;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -35,13 +36,25 @@ final class RunResultPanel extends JPanel {
     private List<ClimbScore> scores = List.of();
     private String error = "";
     private boolean entering;
+    private String hoverText;
 
     RunResultPanel(ClimbRun run, File scoreFile, Runnable showTitle) {
         this.run = run;
         store = new ClimbHighScoreStore(scoreFile);
         setLayout(null);
         setFocusable(true);
-        setToolTipText("Climb high scores");
+        MouseAdapter hover = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent event) {
+                hoverText = ResultLayout.tooltip(event, run.getRelics(), scores);
+                repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) { hoverText = null; repaint(); }
+        };
+        addMouseListener(hover);
+        addMouseMotionListener(hover);
         loadRanking();
         configureControls(showTitle);
         refreshResult(false);
@@ -82,7 +95,9 @@ final class RunResultPanel extends JPanel {
     JComponent entryFocus() { return entering ? name : back; }
 
     void focusName() {
-        entryFocus().requestFocusInWindow();
+        JComponent target = entryFocus();
+        if (!target.isShowing()) return;
+        target.requestFocusInWindow();
         if (entering) name.selectAll();
     }
 
@@ -97,8 +112,8 @@ final class RunResultPanel extends JPanel {
         } catch (IOException | ConfigFormatException e) {
             error = e.getMessage();
         }
-        refreshResult(!entering);
         if (!entering) focusName();
+        refreshResult(!entering);
         return !entering;
     }
 
@@ -106,9 +121,8 @@ final class RunResultPanel extends JPanel {
         name.setVisible(entering);
         submit.setVisible(entering);
         confirmation.setVisible(recorded);
-        revalidate();
-        repaint();
-        if (isShowing()) paintImmediately(0, 0, getWidth(), getHeight());
+        hoverText = null;
+        ScreenRefresh.refresh(this);
     }
 
     /** Positions the name editor and result actions inside the battle viewport. */
@@ -121,12 +135,6 @@ final class RunResultPanel extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        ResultLayout.paint((Graphics2D) graphics, getWidth(), getHeight(), run, scores, entering, error);
-    }
-
-    /** Identifies the relic or leaderboard name under the pointer. */
-    @Override
-    public String getToolTipText(MouseEvent event) {
-        return ResultLayout.tooltip(event, run.getRelics(), scores);
+        ResultLayout.paint((Graphics2D) graphics, getWidth(), getHeight(), run, scores, entering, error, hoverText);
     }
 }
