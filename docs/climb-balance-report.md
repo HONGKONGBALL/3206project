@@ -2,28 +2,39 @@
 
 ## Release decision · 3 December 2026
 
-**Five of six mandatory checks passed. Shipment is blocked pending the real-browser progression check.** The selected D2 trial-6 build at `621fafb` (tag `climb-fallback-2`) qualifies for the combat checkpoint and passes the difficulty ladder. Neither the integrated build nor a fallback currently has six documented passes on one bundle. Of 52 individual options, 34 passed, 8 failed and 10 have insufficient evidence. Human Knight timing is a separate balance test with insufficient evidence.
+**Five of six mandatory checks passed. Shipment is blocked pending the real-browser progression check.** The D4 browser bundle uses the D2 trial-6 numbers and qualifies for the combat checkpoint and passes the difficulty ladder. Of 52 individual options, 34 passed, 8 failed and 10 have insufficient evidence. The separate human Knight timing test has insufficient evidence, with zero attempts.
 
 | §9 mandatory check | Status | Bundle SHA-256 prefix | Evidence on this bundle |
 | --- | --- | --- | --- |
-| Swing game loop and headless input replay | passed | `03063ad285bd` | Seed 0, Mill Stream through spoils. Both clocks reproduced all 928 events and all 15 accepted inputs. The four 2× boundary comparisons also matched. [Full-floor record](../balance/pack-d3/release/mill-replay.tsv) · [Boundary ledger checksums](../balance/pack-d3/release/fixture-rerun.tsv) |
-| Warden terminal outcomes | passed | `03063ad285bd` | Same-tick kill and lethal crossing gave victory. A living Warden crossing gave defeat. [Terminal events](../balance/pack-d3/fixtures/terminal.tsv) |
-| Exactly-once settlement | passed | `03063ad285bd` | The Treant floor and Warlord summit retained their settled wallets and scores after 30 more seconds. [Settlement events](../balance/pack-d3/fixtures/settlement.tsv) |
-| Affordable six-wave summit | passed | `03063ad285bd` | Knight/Calm, no relics, legal purchases, route-0 Warden killed, 535 gold and one final settlement. The input replay matched. [Cash ledger](../balance/pack-d3/fixtures/summit-summary.tsv) |
-| Shipping-interface progression | **insufficient evidence** | `03063ad285bd` | **0 documented real-browser attempts.** The off-screen Swing journey reached all ten floors and restored the score on restart. [Attempt status](../balance/pack-d3/release/attempt-status.tsv) · [Supporting Swing output](../balance/pack-d3/release/assertions/ClimbJourney.log) |
-| Difficulty ladder | passed | `03063ad285bd` | All 1,200 rows reproduced. Naive Knight won 2/200 with median floor 4. Competent wins were 175/129/55. [Rerun output](../balance/pack-d3/release/main.log) · [Seed rows](../balance/pack-d3/main.tsv.gz) |
+| Swing game loop and headless input replay | passed | `3a8b3c56067a` | Seed 0, Mill Stream through spoils. Both clocks reproduced all 928 events and all 15 accepted inputs. The four 2× boundary comparisons also matched. [Full-floor record](../balance/pack-d3/release/mill-replay.tsv) · [Boundary ledger checksums](../balance/pack-d4/fixture-rerun.tsv) |
+| Warden terminal outcomes | passed | `3a8b3c56067a` | Same-tick kill and lethal crossing gave victory. A living Warden crossing gave defeat. [Terminal events](../balance/pack-d3/fixtures/terminal.tsv) |
+| Exactly-once settlement | passed | `3a8b3c56067a` | The Treant floor and Warlord summit retained their settled wallets and scores after 30 more seconds. [Settlement events](../balance/pack-d3/fixtures/settlement.tsv) |
+| Affordable six-wave summit | passed | `3a8b3c56067a` | Knight/Calm, no relics, legal purchases, route-0 Warden killed, 535 gold and one final settlement. The input replay matched. [Cash ledger](../balance/pack-d3/fixtures/summit-summary.tsv) |
+| Shipping-interface progression | **insufficient evidence** | `3a8b3c56067a` | **0 documented real-browser attempts.** The off-screen Swing journey reached all ten floors and restored the score on restart. [Attempt status](../balance/pack-d4/attempt-status.tsv) · [Supporting Swing output](../balance/pack-d4/assertions/ClimbJourney.log) |
+| Difficulty ladder | passed | `3a8b3c56067a` | All 1,200 rows reproduced. Naive Knight won 2/200 with median floor 4. Competent wins were 175/129/55. [Rerun output](../balance/pack-d4/main.log) · [Seed rows](../balance/pack-d3/main.tsv.gz) |
 
-The full served-bundle SHA-256 is `03063ad285bd245bb5d07d099beb5457d2d7f6b8670c9ffad82f7925816a6d4b`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `4f2062b38d6fda4f629a2eb0fe482675639c84215248c69e0b4b424bd833ab10`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 221 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-d3/release/gates.tsv) · [Retained bundle](../balance/pack-d3/release/served-bundle.zip) · [Per-file checksums](../balance/pack-d3/release/web-files.sha256) · [Difficulty bytecode](../balance/pack-d3/release/difficulty-bytecode.txt)
+The full served-bundle SHA-256 is `3a8b3c56067a58703dd3c2a517b6331a5d4b55cdb2c48c4ca2d7712193fff182`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `4f2062b38d6fda4f629a2eb0fe482675639c84215248c69e0b4b424bd833ab10`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 221 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-d4/gates.tsv) · [Retained bundle](../balance/pack-d4/served-bundle.zip) · [Per-file checksums](../balance/pack-d4/web-files.sha256) · [Difficulty bytecode](../balance/pack-d3/release/difficulty-bytecode.txt)
+
+## Evidence index
+
+| Question | Retained evidence |
+| --- | --- |
+| Which build and simulator ran? | [Bundle hash](../balance/pack-d4/bundle.sha256), [served files](../balance/pack-d4/web-files.sha256), [simulator sources](../balance/pack-d4/source-files.sha256) |
+| What was fixed before the D4 forks ran? | [Plan](../balance/pack-d4/fork-plan.md), [42 options](../balance/pack-d4/suspects.txt), [registration hashes](../balance/pack-d4/registration.sha256) |
+| Which decisions changed? | [Seed-level comparison](../balance/pack-d4/pair-changes.tsv), [all receipts](../balance/pack-d4/pairs.tsv.gz), [53-row summary](../balance/pack-d4/paired-summary.tsv) |
+| Which screens referred each option? | [Acceptance](../balance/pack-d4/acceptance-screen.tsv), [extended screen](../balance/pack-d4/extended-screen.tsv) |
+| What reproduced in the clean clone? | [Execution log](../balance/pack-d4/clean-reproduction.log), [timed cohorts and forks](../balance/pack-d4/run-timings.tsv), [suite transcripts](../balance/pack-d4/assertions.tsv), [ledger hashes](../balance/pack-d4/fixture-rerun.tsv) |
+| What evidence supports browser qualification? | [Launcher argument checks](../balance/pack-d4/launcher.tsv), [six gate records](../balance/pack-d4/gates.tsv), [attempt register](../balance/pack-d4/attempt-status.tsv) |
 
 ## Method
 
 **Acceptance uses design v2.10**, SHA-256 `4bce7c024063dd05a60f1fa10ef4773699ad86585057866425fe184fec5c15de`. The tuning input was v2.9 at `621fafb:docs/climb-design.md`, SHA-256 `1b56e5f29a645904901d46ef11d22bdb0645dcf0a8cb2dba55c84ae8a31e77c0`. The lead synchronized the design with the selected numbers after collection in commit `01df4ce`. The game source tree is identical in both commits. The historical and reproduced run rows retain the runner’s `v2.9` label. Both players use seeds 0–199 on each difficulty and advance at 60 ticks/s. The compiled numbers digest is `932dd235c46e404d05cda8ba3aa4f9c18201dae211612e06ad04980f9b4b3d0e`. [Acceptance specification](climb-design.md) · [Candidate manifest](../balance/pack-d3/stat-manifests/release-candidate.tsv)
 
-**Frozen simulator identity.** SHA-256 `96c8f69eea82156758933e880a86652fc76259749838a47934c6375cd02a7c1a` identifies the sorted checksum manifest for **every file under `src/`**, including the inner decision classes, `Trial`, the game engine and both scripted players. The corresponding Git source tree is `3bc0f85efc7835e0a37066a1e2064f124e326617`. The component policy digest in the rows is `37cb756b00ce09264a70c399eaef81af28d99b2222e297d28395aafa0ada09ca`. The frozen 650-cell action-value table is `6bf17baa9abb7dd8aa4db94e3f65ccc22669adb1897cf42617bc0c7863bd8055`. [Complete simulator checksums](../balance/pack-d3/release/source-files.sha256) · [Action values](../balance/pack-d/reference.tsv) · [Support calibration](../balance/pack-d/support.tsv)
+**D4 simulator identity.** SHA-256 `03af7421c1c8def6a6a9833d5e153a69ac08eb2d7a40fb0c468f8de4a7a1cff4` identifies the sorted checksum manifest for **every file under `src/`**, including the inner decision classes, `Trial`, the game engine and both scripted players. The reproducible source is review commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6` plus the two-file [simulator patch](../balance/pack-d4/simulator.patch). The component policy digest in the rows is `37cb756b00ce09264a70c399eaef81af28d99b2222e297d28395aafa0ada09ca`. The frozen 650-cell action-value table is `6bf17baa9abb7dd8aa4db94e3f65ccc22669adb1897cf42617bc0c7863bd8055`. [Complete simulator checksums](../balance/pack-d4/source-files.sha256) · [Action values](../balance/pack-d/reference.tsv) · [Support calibration](../balance/pack-d/support.tsv)
 
 The naive player takes Calm, buys the cheapest affordable attacker, maximizes road coverage and lets countdowns expire. At the selected prices it builds Ballistas. The competent player queues a Ballista per lane, adds a Beacon per lane from floor 2, then compares legal actions by positive marginal gain per gold. It weights a boss at 50% on boss waves, credits support through the affected road centres and receivers, and calls immediately after a leak-free wave on the same floor. The main cohort uses the frozen door and reward choices in §11.1.
 
-For each disputed option, use the first 30 distinct eligible seeds, in ascending order. Reach the first legal affordable opportunity by replaying the same policy, seed and choices in both branches. Force the option in one branch. In the other, choose the highest-ranked legal alternative and hold the declined option at every equivalent site and parent order through the next wave, separately for each Standard carrier. Rank placements by estimated gain per gold, then by the frozen normal action, roster, row and column tie breaks. A reward fork takes the card or chooses the next card in normal priority order. With no alternative, skip a free pick or retain the shop funds. Resume the reference policy.
+For each disputed option, use the first 30 distinct eligible seeds, in ascending order. Reach the first legal affordable opportunity by replaying the same policy, seed and choices in both branches. Force the option in one branch. In the other, choose the highest-ranked legal alternative and hold the declined option at every equivalent site and parent order through the next wave, separately for each Standard carrier. During the opening, buy the next legal queued type at its lane’s maximum-road-coverage tile, breaking ties by row then column. If the hold blocks that type, keep its entry pending and use the ranked alternative. For general purchases use positive marginal gain per gold and the frozen action, roster, row and column tie breaks. A reward fork takes the card or chooses the next card in normal priority order. With no alternative, skip a free pick or retain the shop funds. Resume the reference policy.
 
 Compare win, floor, waves cleared, fewer leaks, then lives. Combat ties stay tied. For an economic tie use lower net shards, then lower net gold after the scripted refunds, income and settlement. Each branch needs three decisions in its favour in 30 distinct pairs. A difference of seven or more whole-run wins fails. Tithe compares the plain and mastered Banner on the original tile through the floor and credits the tested Banner’s fee and income once. Each Standard holds its carrier board-wide in either parent order.
 
@@ -31,15 +42,17 @@ The [reproduction sequence](#reproducing-the-evidence) builds the simulator and 
 
 ## Paired-use registration
 
-The first 30 eligible seeds and both alternatives remain fixed. D2 extended the seed budget through 4199. D3 extended it through 6199 before collecting the new samples. The acceptance screen keeps the §11.2 ceiling of 2199. The later seeds measure additional coverage.
+**Historical preregistration is unverified.** The retained D, D2 and D3 commits contain the plans alongside their results. They establish the methods and seed ceilings, but do not establish that the suspect lists, economic use actions or extensions were registered before their outcomes. D2 used seeds through 4199 and D3 through 6199. D2 selected Ballista, Tesla Coil, Venom Spire, Standard Bombard, Siege Bolt, Deep Freeze, Napalm and Cluster after the D option results, and refined Scrap Dealer after its pilot. D3 selected the four unresolved masteries and Frostbite Spire after the D2 results. D3 assembled its common comparison list after screening the ladder-qualified candidates. Repeater was the addition to the 41 exercised D2 rows. The selected build’s main or combined acceptance screen referred 39 options. War Drums, Tithe and Lingering Venom came from earlier comparisons. The grounds column below identifies each selection and the machine-readable screen lists its trial origins.
 
-On the first floor after the economic fork, Quartermaster uses a Ballista on the first registered tile. Apprentice funds the same Ballista through level 3, then attempts Siege Bolt at its actual price. Master Smith prepares that Ballista and an adjacent level-3 Tesla Coil, then attempts Railgun with the Ballista as the destination. The pairs of sites (Ballista first) are Greenwood (12,6)/(13,6), Frostpass (16,4)/(15,4), Cinderlands (14,6)/(14,7), and Summit (7,4)/(8,4). These sites cover the two maps in each of Greenwood, Frostpass and Cinderlands, plus Spire Gate on the summit, for seven maps in total. Selection maximized minimum road coverage across the two weapons and the act maps, then summed coverage, then preferred the earliest row and column. Funding uses the actual opening wallet. The purchase ledger distinguishes preparation, a funded use and a hold at the quoted fee. The ordinary recorded policy resumes after the intervention. Scrap Dealer keeps the original first eligible paid attacker, refund check, maximum footprint and row/column ties. Both branches retain their ordinary door choices.
+D4 fixed the published 42-option list, first eligible seeds, alternate actions and outcome order before executing the corrected comparator. The collection host recorded the plan and its checksums at 04:38:30 UTC+8, and opened the first result files at 04:38:52. The run set is every paired verdict on the shipping numbers. This includes reward and economic controls, since the archived verdict alone cannot establish whether the fork had an outstanding queue entry. D and D2/D3 tuning tables describe the experiments as originally run with their respective simulators. [D4 plan](../balance/pack-d4/fork-plan.md) · [Plan and suspect-list hashes](../balance/pack-d4/registration.sha256) · [Local collection order](../balance/pack-d4/registration-order.tsv) · [Referral origins](../balance/pack-d4/acceptance-screen.tsv) The acceptance screen keeps the §11.2 ceiling of 2199. The later seeds measure additional coverage.
 
-For the Scrap Dealer matched-use run, reserve the first countdown to establish the sale inventory. Build a Chill Beacon on the second registered tile, a fully paid Ballista on the first and a Tesla Coil on the act’s reserve tile, then upgrade the Coil to level 2. The reserve tiles are (7,3), (15,7), (11,5) and (9,4), chosen for Tesla coverage across the act maps. Reserve the full Ballista replacement price. Spend surplus on the Coil’s last upgrade, then Beacon upgrades in level order, and bank the balance for the first later countdown. The Ballista is the only fully paid level-1 attacker. Use the normal footprint ranking for its replacement at the time of sale, then resume ordinary purchases. This measures one funded redeployment independently of the alternative relic’s effect on the opening shopping list.
+On the first floor after the economic fork, Quartermaster uses a Ballista on the first specified tile. Apprentice funds the same Ballista through level 3, then attempts Siege Bolt at its actual price. Master Smith prepares that Ballista and an adjacent level-3 Tesla Coil, then attempts Railgun with the Ballista as the destination. The pairs of sites (Ballista first) are Greenwood (12,6)/(13,6), Frostpass (16,4)/(15,4), Cinderlands (14,6)/(14,7), and Summit (7,4)/(8,4). These sites cover the two maps in each of Greenwood, Frostpass and Cinderlands, plus Spire Gate on the summit, for seven maps in total. Selection maximized minimum road coverage across the two weapons and the act maps, then summed coverage, then preferred the earliest row and column. Funding uses the actual opening wallet. The purchase ledger distinguishes preparation, a funded use and a hold at the quoted fee. The ordinary recorded policy resumes after the intervention. Scrap Dealer keeps the original first eligible paid attacker, refund check, maximum footprint and row/column ties. Both branches retain their ordinary door choices.
 
-The prescribed purchase preparations are exclusive to the economic forks. Each uses normal prices, funds and recorded commands. The frozen opening queue resumes with its next unconsumed item. In the D2 Scrap Dealer pilot on trial 3, banking all remaining gold left 28 matched uses and one mismatched pair. The registered reserve and defensive upgrades preceded the final forks. The main and supplemental players ran the ordinary opening.
+For the Scrap Dealer matched-use run, reserve the first countdown to establish the sale inventory. Build a Chill Beacon on the second specified tile, a fully paid Ballista on the first and a Tesla Coil on the act’s reserve tile, then upgrade the Coil to level 2. The reserve tiles are (7,3), (15,7), (11,5) and (9,4), chosen for Tesla coverage across the act maps. Reserve the full Ballista replacement price. Spend surplus on the Coil’s last upgrade, then Beacon upgrades in level order, and bank the balance for the first later countdown. The Ballista is the only fully paid level-1 attacker. Use the normal footprint ranking for its replacement at the time of sale, then resume ordinary purchases. This measures one funded redeployment independently of the alternative relic’s effect on the opening shopping list.
 
-For each option, stop at the first ascending prefix with 30 eligible wins, 30 takers and 30 decliners, or at the specified ceiling. Use 2199 for acceptance and 6199 for the extension. Either main or combined screen can refer an option to the paired test. The comparison also includes every option paired in D2 or referred on any ladder-qualified D3 configuration, using the same suspect list across these candidates. [Supplemental runs](../balance/pack-d3/supplemental.tsv.gz) · [Both branches and commands](../balance/pack-d3/pairs.tsv.gz)
+The prescribed purchase preparations are exclusive to the economic forks. Each uses normal prices, funds and recorded commands. The frozen opening queue resumes with its next unconsumed item. In the D2 Scrap Dealer pilot on trial 3, banking all remaining gold left 28 matched uses and one mismatched pair. The final D2 fork uses the reserve and defensive upgrades. The main and supplemental players ran the ordinary opening.
+
+For each option, stop at the first ascending prefix with 30 eligible wins, 30 takers and 30 decliners, or at the specified ceiling. Use 2199 for acceptance and 6199 for the extension. Either main or combined screen can refer an option to the paired test. The comparison also includes every option paired in D2 or referred on any ladder-qualified D3 configuration, using the same suspect list across these candidates. [Supplemental runs](../balance/pack-d3/supplemental.tsv.gz) · [Both branches and commands](../balance/pack-d4/pairs.tsv.gz)
 
 ## Main cohort
 
@@ -52,9 +65,9 @@ For each option, stop at the first ascending prefix with 30 eligible wins, 30 ta
 | competent | Knight | 129/200 (64.5%) | 10.0 | 40–65% | passed | 19.12 |
 | competent | Warlord | 55/200 (27.5%) | 5.0 | 10–30% | passed | 20.33 |
 
-The final checkout ran all 1,200 cases with eight workers in **34.374 seconds**. Its ordered TSV matched the D2 trial-6 batch (145.926 s) and a four-worker D3 reproduction that shared the host with tuning jobs (1,209.007 s), byte for byte. On 3 December the served JAR reproduced the 1,200 main rows in **109.852 s** (four workers), the 6,000 supplemental rows in **522.148 s** (eight workers, 3,823 Knight wins) and the 1,260 fork rows in **477.946 s** (four workers). All three ordered outputs and the 53-row paired summary matched their archives byte for byte. The jobs shared the host. [Elapsed logs and output hashes](../balance/pack-d3/release/run-timings.tsv) · [Historical batch timings](../balance/pack-d3/batch-timings.tsv)
+The D4 clean clone reproduced all 1,200 main rows byte for byte in **58.490 seconds** with eight workers. The ordered file’s SHA-256 is `3f49490136232b6578d840c37679c2f7e583c8e702b653fe676a47f5218631c6`. The seed-200–6199 supplemental cohort reproduced all 6,000 rows in **397.192 seconds**, with 3,823 competent Knight wins. The independent clean run matched all 1,260 corrected pairs in **256.09 seconds**. [D4 batch timings](../balance/pack-d4/run-timings.tsv) · [Historical timings](../balance/pack-d3/release/run-timings.tsv)
 
-The competent Knight median of 19.12 active minutes per win passes the 30-minute ceiling. Human Knight timings have insufficient evidence for the 25–35 minute total and 8–12 minute choice targets. [Attempt status](../balance/pack-d3/release/attempt-status.tsv)
+The competent Knight median of 19.12 active minutes per win passes the 30-minute ceiling. Human Knight timings have insufficient evidence for the 25–35 minute total and 8–12 minute choice targets. [Attempt status](../balance/pack-d4/attempt-status.tsv)
 
 ### Median active combat seconds per entered floor
 
@@ -111,14 +124,14 @@ D2 trials 1 and 2 tested affordability and damage at different levels. Trial 4 t
 
 Trial 1 missed both competent Squire (115/200, 57.5%, below 75%) and Knight (61/200, 30.5%, below 40%). Trial 4 missed Knight (70/200, 35%). Trial 2 exceeded the Warlord ceiling by two wins. Trials 3 and 5 exceeded the Squire and Warlord ceilings by one and three wins respectively. Trial 6 won 175/129/55, but its 1.25 Warlord multiplier gives 185.625% HP and shield with Giant’s Rime and Thick Hides. D2 retained v2.9 after its hard-coded quote check failed. The production door already used the live modifiers. D3 corrected the test expectation, which had fixed the Warlord/Rime value at 178.2%, to derive the expected quote from the difficulty multiplier. The product is 1.25 × 1.10 × 135% = 185.625%.
 
-The original Knight forks identify three directional problems in **exclusive whole-run wins**: Ballista 1 take / 9 hold, Tesla 11/1 and Venom 1/8. The selected candidate gives 2/5, 7/3 and 3/6, respectively. Those changes brought all three inside the six-win cap. Each row below gives the reason for retaining a numerical change and the comparison that bears on it. Trial 3 bundled the tower changes. Trial 6 varied difficulty factors from that same parent. [v2.9 fork counts](../balance/pack-d2/paired-summary.tsv) · [Trial 3](../balance/pack-d2/iterations/3/paired-summary.tsv) · [Selected fork counts](../balance/pack-d3/paired-summary.tsv)
+The original Knight forks identify three directional problems in **exclusive whole-run wins**: Ballista 1 take / 9 hold, Tesla 11/1 and Venom 1/8. With the corrected hold, the selected candidate gives 2/5, 8/3 and 3/6, respectively. Those changes brought all three inside the six-win cap. Each row below gives the reason for retaining a numerical change and the comparison that bears on it. Trial 3 bundled the tower changes. Trial 6 varied difficulty factors from that same parent. [v2.9 fork counts](../balance/pack-d2/paired-summary.tsv) · [Trial 3](../balance/pack-d2/iterations/3/paired-summary.tsv) · [Selected fork counts](../balance/pack-d4/paired-summary.tsv)
 
 | Retained change from v2.9 | Problem and intended mechanism | Measured comparison |
 | --- | --- | --- |
 | Squire HP/shield .85→.88 | Trial 3 exceeded the Squire ceiling by one win. Increase durability only on this difficulty. | Competent Squire 181→175/200. |
 | Warlord HP/shield 1.20→1.25 | Trial 3 exceeded the Warlord ceiling by three wins. Increase the HP/shield load per wave. | Warlord 63→55/200. Knight stayed at 129. |
 | Ballista L2 damage 76→80 | The build fork favored holding. Raise the value of the first upgrade while preserving the L1 price, footprint and pierce count. | Ballista passed in trial 3 and the selected candidate. |
-| Tesla interval .38→.40 s | Its take branch exceeded the win-gap cap. Reduce shot and chain frequency while keeping its jump rules. | The take-only win margin fell from ten to four across the package. |
+| Tesla interval .38→.40 s | Its take branch exceeded the win-gap cap. Reduce shot and chain frequency while keeping its jump rules. | The take-only win margin fell from ten in the historical comparison to five on the corrected fork. |
 | Venom dose 8/12/17→12/16/22 HP/s | Its take branch lost too often. Increase HP pressure against armor and shields while keeping poison duration and targeting. | The seven-win hold advantage became three. The selected L3 dose inside Brittle is 30.8 HP/s. |
 | Siege Bolt interval 1.40→1.05 s | Late Ballista masteries produced little gameplay separation. More high-damage piercing shots should shorten armored engagements. | Warden kill 111 ticks earlier in the lane comparison below. Siege Bolt’s selected run fork still has 0/30 gameplay decisions either way. |
 | Ballista mastery fees 90→45 | Let either mastery compete against ordinary purchases at an earlier countdown. | The selected forks still yield 0–0 gameplay for both Siege Bolt and Repeater. Price accessibility alone establishes no run-level advantage. |
@@ -131,6 +144,8 @@ The original Knight forks identify three directional problems in **exclusive who
 The act-II price hypothesis remains open. D3 trial 1 as a whole changed Ballista prices, Bombard price, pulse duration, Frostbite, Cluster and Napalm. Its Knight result fell from 129 to 69 wins. A trial changing only Bombard’s build price would isolate that contribution.
 
 ## Pack D3 tuning history
+
+The candidate rankings and paired counts in this section are the historical D3 measurements. The D4 rerun below supplies the release verdicts.
 
 | Trial | Numerical change and parent | Naive S/K/W | Competent S/K/W | 30-pair passes in focused main screen | Batch seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -149,7 +164,7 @@ Trial 1 shows how the Bombard fork can matter on act II. On seed 9, buying Clust
 
 On the adopted trial-6 control, Frostbite was occasionally the better purchase. The first 30 forks gave it one exclusive run win and one other gameplay decision. Holding likewise won one run and one other decision. Both branches therefore fell one seed short. This differs from the earlier v2.9 result, where taking never won a gameplay comparison.
 
-**Selected D2 trial 6.** Trial 2 closed War Banner but reopened Bombard Standard, Plague, Corrosion and Glass Spire. Trial 4 closed Deep Freeze but reopened Bombard Standard, Brittle and Plague. Trial 3 reproduced the same set of 34 individual passes as the control with seven additional changes. The saved cohorts establish ladder passes for trials 2, 3 and 4. Their four-suite assertion status is **insufficient evidence** because their individual test outputs were not retained. The selected candidate’s four fresh assertion transcripts are available in the [suite index](../balance/pack-d3/release/assertions.tsv). The control keeps the Ballista, Tesla Coil, Venom Spire and Bombard Standard passes. The records identify each comparison by cohort hash and stat manifest. [Candidate-by-candidate evidence](../balance/pack-d3/release/candidate-comparison.tsv)
+**Selected D2 trial 6.** Trial 2 closed War Banner but reopened Bombard Standard, Plague, Corrosion and Glass Spire. Trial 4 closed Deep Freeze but reopened Bombard Standard, Brittle and Plague. Trial 3 reproduced the same set of 34 individual passes as the control with seven additional changes. The saved cohorts establish ladder passes for trials 2, 3 and 4. Their four-suite assertion status is **insufficient evidence** because their individual test outputs were not retained. The selected candidate’s four fresh assertion transcripts are available in the [suite index](../balance/pack-d4/assertions.tsv). The control keeps the Ballista, Tesla Coil, Venom Spire and Bombard Standard passes. The records identify each comparison by cohort hash and stat manifest. [Candidate-by-candidate evidence](../balance/pack-d3/release/candidate-comparison.tsv)
 
 | Ladder-qualified candidate | Passed options | Failed options | Insufficient evidence | Named D3 debts passing | Paired seeds across rows |
 | --- | --- | --- | --- | --- | --- |
@@ -178,7 +193,7 @@ The prices determine when these roles can first appear in a run. The 30-pair Kni
 
 Each main or supplemental cell gives **wins/takers · wins/decliners** among distinct eligible competent Knight runs. Winning picks count takers among all eligible wins in that row’s prefix. Screen eligibility requires a legal, affordable opportunity. More builds or offers in the same run add no observations.
 
-With at least 30 eligible wins, winning adoption **below 10% or above 80%** refers the option. Both endpoints are inside the band. Independently, with **at least 30 takers and 30 decliners**, an absolute group win-rate gap **≥20 percentage points** refers it. Apply both rules first to the main cohort and again to the combined prefix. For Tesla Coil, all 144 eligible winners took it and none of the 30 decliners won. Either combined screen triggers a fork. [All counts, stopping seeds and triggers](../balance/pack-d3/release/acceptance-screen.tsv)
+With at least 30 eligible wins, winning adoption **below 10% or above 80%** refers the option. Both endpoints are inside the band. Independently, with **at least 30 takers and 30 decliners**, an absolute group win-rate gap **≥20 percentage points** refers it. Apply both rules first to the main cohort and again to the combined prefix. For Tesla Coil, all 144 eligible winners took it and none of the 30 decliners won. Either combined screen triggers a fork. [All counts, stopping seeds and triggers](../balance/pack-d4/acceptance-screen.tsv)
 
 | Option | Main | Supplemental prefix | Winning picks | Adoption screen | Rate-gap screen |
 | --- | --- | --- | --- | --- | --- |
@@ -238,7 +253,7 @@ With at least 30 eligible wins, winning adoption **below 10% or above 80%** refe
 
 ### Extended screen through seed 6199
 
-Including the aggregate, the acceptance table has 10 short winning-adoption screens and 23 short rate-gap screens. In the extension those counts are 10 and 16. The same stopping rule and fixed player give the following rows additional observations after seed 2199. For every other row the acceptance counts also give the extended result. Six individual rate-gap screens reach their minimum only in this extension: Standard Bombard, Deep Freeze, Brittle, Corrosion, Treant Heart and Giant’s Rime. Aggregate Standard reaches it here as well. The last seed used in any selected paired verdict was **1361**. All 42 exercised options therefore have their 30 distinct pairs within the acceptance budget. [Complete extended screen](../balance/pack-d3/release/extended-screen.tsv) · [Supplemental seed rows](../balance/pack-d3/supplemental.tsv.gz)
+Including the aggregate, the acceptance table has 10 short winning-adoption screens and 23 short rate-gap screens. In the extension those counts are 10 and 16. The same stopping rule and fixed player give the following rows additional observations after seed 2199. For every other row the acceptance counts also give the extended result. Six individual rate-gap screens reach their minimum only in this extension: Standard Bombard, Deep Freeze, Brittle, Corrosion, Treant Heart and Giant’s Rime. Aggregate Standard reaches it here as well. The last seed used in any selected paired verdict was **1361**. All 42 exercised options therefore have their 30 distinct pairs within the acceptance budget. [Complete extended screen](../balance/pack-d4/extended-screen.tsv) · [Supplemental seed rows](../balance/pack-d3/supplemental.tsv.gz)
 
 | Option | Main | Supplemental prefix | Winning picks | Adoption screen | Rate-gap screen |
 | --- | --- | --- | --- | --- | --- |
@@ -262,18 +277,32 @@ Including the aggregate, the acceptance table has 10 short winning-adoption scre
 | Treant Heart | 128/141 · 1/4 | 1943/2211 · 6/26 | 2071/2078 | refer | refer |
 | Giant’s Rime | 129/161 · 0/0 | 2775/3326 · 15/30 | 2904/2919 | refer | refer |
 
+### Corrected opening comparison
+
+On Knight seed 0, the ordinary first build is Ballista at (13,8). The D3 Chill Beacon hold bought Tesla at (13,6), and the Tesla hold bought Ballista at (8,4). Both corrected branches now match the ordinary opening. All 30 Chill Beacon holds open with Ballista, up from 20. Their final gameplay and spend decisions are identical to D3 despite the changed commands.
+
+Of 1,260 pairs, 88 hold receipts changed, 27 had a different final gameplay tuple and 33 changed decision category. All take receipts reproduced. The remaining 37 paired options also reproduced on the hold side. All 52 individual verdicts held, including the eight failures. D4 kept the selected numbers. [Per-option changes and seed IDs](../balance/pack-d4/pair-changes.tsv) · [Full corrected receipts](../balance/pack-d4/pairs.tsv.gz)
+
+| Option | Changed holds / 30 | Changed final gameplay | Changed decision |
+| --- | ---: | ---: | ---: |
+| Tesla Coil | 10 | 6 | 2 |
+| Chill Beacon | 10 | 0 | 0 |
+| Bombard | 25 | 6 | 10 |
+| Venom Spire | 19 | 5 | 9 |
+| War Banner | 24 | 10 | 12 |
+
 ### Referral and paired decision by option
 
-The grounds column names the triggers in the acceptance data. “Both” means the main and combined screens triggered the same rule. All 42 exercised rows also belonged to the common registered suspect list used for candidate comparison. Where neither acceptance statistic triggered a fork, the specific prior comparison is shown. Aggregate Standard summarizes its five carriers. The TSVs above give main, combined and extended grounds independently. [Registered list](../balance/pack-d3/suspects.txt) · [Per-pair commands and outcomes](../balance/pack-d3/pairs.tsv.gz)
+The grounds column names the triggers in the acceptance data. “Both” means the main and combined screens triggered the same rule. All 42 exercised rows are in the D4 plan. Where neither acceptance statistic triggered a fork, the specific prior comparison is shown. Aggregate Standard summarizes its five carriers. The TSVs above give main, combined and extended grounds independently. [D4 suspect list](../balance/pack-d4/suspects.txt) · [Per-pair commands and outcomes](../balance/pack-d4/pairs.tsv.gz)
 
 | Option | Grounds for fork | Pairs | Exclusive run wins T/H | Other gameplay T/H | Spend only T/H | Verdict |
 | --- | --- | ---: | --- | --- | --- | --- |
 | Ballista | both adoption | 30 | 2/5 | 5/13 | 4/1 | passed |
-| Tesla Coil | both adoption, combined rate gap | 30 | 7/3 | 15/4 | 0/1 | passed |
+| Tesla Coil | both adoption, combined rate gap | 30 | 8/3 | 16/2 | 0/1 | passed |
 | Chill Beacon | both adoption, combined rate gap | 30 | 4/3 | 8/3 | 7/5 | passed |
-| Bombard | both adoption, combined rate gap | 30 | 3/1 | 3/4 | 9/7 | passed |
-| Venom Spire | both adoption | 30 | 3/6 | 2/5 | 5/6 | passed |
-| War Banner | both adoption, combined rate gap | 30 | 0/6 | 0/4 | 8/6 | failed · branch decisions |
+| Bombard | both adoption, combined rate gap | 30 | 2/1 | 2/4 | 14/4 | passed |
+| Venom Spire | both adoption | 30 | 3/6 | 3/4 | 6/6 | passed |
+| War Banner | both adoption, combined rate gap | 30 | 0/5 | 0/7 | 7/7 | failed · branch decisions |
 | Railgun | — | 0 | — | — | — | insufficient evidence |
 | Siege Engine | — | 0 | — | — | — | insufficient evidence |
 | Arc Blight | — | 0 | — | — | — | insufficient evidence |
@@ -295,8 +324,8 @@ The grounds column names the triggers in the acceptance data. “Both” means t
 | Cluster | both adoption | 30 | 0/0 | 1/0 | 4/1 | failed · branch decisions |
 | Plague | both adoption | 30 | 0/1 | 3/4 | 9/11 | passed |
 | Corrosion | both adoption | 30 | 1/1 | 3/3 | 10/11 | passed |
-| War Drums | registered · D2 paired | 30 | 0/0 | 2/5 | 19/3 | failed · branch decisions |
-| Tithe | registered · D2 paired, D3 trial 2 | 30 | 0/0 | 0/4 | 24/2 | passed |
+| War Drums | historical D2 pair | 30 | 0/0 | 2/5 | 19/3 | failed · branch decisions |
+| Tithe | historical D2 pair, D3 trial 2 | 30 | 0/0 | 0/4 | 24/2 | passed |
 | Whetstone | both adoption, combined rate gap | 30 | 3/2 | 14/5 | 4/0 | passed |
 | Lone Watch | both adoption, combined rate gap | 30 | 1/2 | 11/8 | 3/2 | passed |
 | Tight Ranks | both adoption, combined rate gap | 30 | 3/4 | 10/5 | 2/1 | passed |
@@ -309,7 +338,7 @@ The grounds column names the triggers in the acceptance data. “Both” means t
 | Conductor | both rate gap | 30 | 2/5 | 7/13 | 0/0 | passed |
 | Wide Beacon | both rate gap | 30 | 3/5 | 7/9 | 2/4 | passed |
 | Heavy Powder | both rate gap | 30 | 2/2 | 5/7 | 7/5 | passed |
-| Lingering Venom | registered · D2 paired | 30 | 2/1 | 6/7 | 5/6 | passed |
+| Lingering Venom | historical D2 pair | 30 | 2/1 | 6/7 | 5/6 | passed |
 | Gilded Banner | both rate gap | 30 | 1/3 | 6/5 | 7/7 | passed |
 | Apprentice | both adoption, combined rate gap | 30 | 2/2 | 7/9 | 4/6 | passed |
 | Master Smith | both adoption, combined rate gap | 30 | 6/2 | 13/2 | 4/2 | passed |
@@ -390,23 +419,42 @@ The first victorious main competent Knight seed was 0. It entered Spire Gate thr
 
 ## Open work before the 5 December delivery
 
-**1. Qualify the served build first.** The four assertion-enabled programs passed on the selected JAR. At M3 the lead should serve the retained bundle, begin with a fresh score table and record one real-browser journey from title and difficulty selection through doors, battle, spoils, camp, every act transition and summit victory. For the browser session start with Knight seed 0, then successive seeds if another attempt is needed. The owner or group member should record the tester, browser/version, seed, date, bundle and candidate hashes, checkpoints reached, input and music observations, final result, entered name and the score seen after restart. Exercise mouse and keyboard, verify the browser music fallback, enter a qualifying name, return to title, restart and verify the saved score. Retain every attempt and link the completed journey to the shipping-interface gate. If a different bundle is selected, apply §9 to that hash and rerun its shipping journey. Until six passes are recorded on the same hash, shipment remains blocked. [Current gate records](../balance/pack-d3/release/gates.tsv) · [Four suite transcripts](../balance/pack-d3/release/assertions.tsv)
+**1. Qualify the served build first.** The four assertion-enabled programs passed on the selected JAR. At M3 the lead should serve the retained bundle, begin with a fresh score table and record one real-browser journey from title and difficulty selection through doors, battle, spoils, camp, every act transition and summit victory. Start a normal browser session and record the effective seed displayed by the game for each attempt. The owner or group member should record the tester, browser/version, seed, date, bundle and candidate hashes, checkpoints reached, input and music observations, final result, entered name and the score seen after restart. Exercise mouse and keyboard, verify the browser music fallback, enter a qualifying name, return to title, restart and verify the saved score. Retain every attempt and link the completed journey to the shipping-interface gate. If a different bundle is selected, apply §9 to that hash and rerun its shipping journey. Until six passes are recorded on the same hash, shipment remains blocked. [Current gate records](../balance/pack-d4/gates.tsv) · [Four suite transcripts](../balance/pack-d4/assertions.tsv)
 
-**2. Time human Knight attempts before M4 content lock.** Status **insufficient evidence**, with **0 documented attempts and 0 documented winning seeds**. The testers are the project owner and one group member. A proposed booking is **4 December, 14:00–16:00 China Standard Time (UTC+8)**. The lead must confirm the booking and content-lock time. Use seeds **0, 1, then 2, 3, …** in order across testers. Keep every attempt until there are wins on at least two distinct seeds or the reserved window closes. Let the testers use 2× freely. [Attempt register status](../balance/pack-d3/release/attempt-status.tsv)
+**2. Time human Knight attempts before M4 content lock.** Status **insufficient evidence**, with **0 documented attempts and 0 documented winning seeds**. The testers are the project owner and one group member. A proposed booking is **4 December, 14:00–16:00 China Standard Time (UTC+8)**. The lead must confirm the booking and content-lock time. Open the retained launcher with **`?seed=0`, `?seed=1`, then `?seed=2`, `?seed=3`, …** in order across testers. Record the effective seed alongside the URL. Keep every attempt until there are wins on at least two distinct seeds or the reserved window closes. Let the testers use 2× freely. [Attempt register status](../balance/pack-d4/attempt-status.tsv)
 
 For each attempt record the tester, seed, bundle hash, result, floor reached and wall-clock entry into difficulty selection and the result screen. Per floor record disjoint countdown/build, active combat, choice and pause durations, timestamp each speed change and assign each transition to its incoming screen. Sum difficulty, door, spoils, blueprint and camp time per run. Report losses separately. Across **all wins** take the median total including pauses (target **25–35 min**) and the median of the per-run choice sums (**8–12 min**). For an even count use the mean of the middle two. At window close, fewer than two winning seeds leaves the human test at insufficient evidence. [Timing protocol](climb-design.md#112-balance-report-acceptance)
 
-**3. Bound retuning by the rules cutoff.** Use the earlier of M3 close (4 December midday) and M4 content lock minus the confirmed human window and the measured main, supplemental and paired rerun allowance. The measured durations sum to **1,109.946 seconds (18 min 30 s)** for scheduling the three jobs in sequence. Allow time for build, fixture verification and host contention. The precise cutoff depends on the lead’s confirmed clock times. Keep the selected candidate available for the two outstanding play sessions. [Rerun timings](../balance/pack-d3/release/run-timings.tsv)
+**3. Bound retuning by the rules cutoff.** Use the earlier of M3 close (4 December midday) and M4 content lock minus the confirmed human window and the measured main, supplemental and paired rerun allowance. Use the linked D4 batch times when scheduling the three jobs in sequence. Allow time for build, fixture verification and host contention. The precise cutoff depends on the lead’s confirmed clock times. Keep the selected candidate available for the two outstanding play sessions. [Rerun timings](../balance/pack-d4/run-timings.tsv)
 
 | Priority for a numerical pass within that window | First measurement | Change and retest decision |
 | --- | --- | --- |
-| War Banner and War Drums | Replay the first affordable fork. Count adjacent eligible receivers, overlapping speed auras, extra road centres reached by Drums and shots landing before the first leak. Banner currently has 0/10 take/hold gameplay decisions and Drums 2/5. | If the Banner is affordable before it has receivers, test a build-price change alone. If receivers exist but Drums gains no usable centres, test its range increment alone. |
+| War Banner and War Drums | Replay the first affordable fork. Count adjacent eligible receivers, overlapping speed auras, extra road centres reached by Drums and shots landing before the first leak. Banner currently has 0/12 take/hold gameplay decisions and Drums 2/5. | If the Banner is affordable before it has receivers, test a build-price change alone. If receivers exist but Drums gains no usable centres, test its range increment alone. |
 | Siege Bolt and Repeater | Inspect first leaks, armor, targets per bolt and shots before exit on the 30 ties. | Test one cadence or pierce value with the original alternative and sites. |
 | Napalm and Cluster | In trial 1, act-II forks found two-sided mortar decisions. The whole trial took Knight from 129 to 69 wins. | Try a Bombard-only build-price change against the selected control. Check entry wave and funded mastery opportunities. |
 | Deep Freeze and Frostbite Spire | Count enemies in the pulse at the first leak. For Frostbite compare both parent positions and enemy time inside each fusion disk. | Change one pulse or range value only if the first divergent wave supports the hypothesis. |
 | Sparse options | Count funded adjacent level-3 parent pairs by carrier and recipe. For Storm Coil and Overload count funded L3 Tesla opportunities. | Use the specified acceptance seed budget. Publish additional scenarios separately as diagnostic evidence. |
 
 Repeat the affected 30 distinct pairs and apply the three-decisions-per-side and six-win cap, then rerun the six main cohorts, both acceptance referrals and any resulting forks. Any change to the shipping build needs new bundle identity and the six §9 gate records. At cutoff retain the eight measured failures (War Banner, Frostbite Spire, Siege Bolt, Repeater, Deep Freeze, Napalm, Cluster and War Drums) and the ten insufficient-evidence rows (Railgun, Siege Engine, Arc Blight, Cryo Mortar, Standard Ballista, Standard Tesla Coil, Standard Chill Beacon, Standard Venom Spire, Storm Coil and Overload) unless new evidence changes their status. The lead’s 5 December shipment decision follows the six mandatory gates.
+
+## Reproducing the evidence
+
+Use Temurin 21.0.13.1, Python 3, Node.js and Git with `clone --revision`. Start from a local repository containing review commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6` and the retained D4 evidence directory. The base commit supplies the D3 archives and the older sources. The D4 package supplies the exact launcher, simulator patch, plan and corrected comparison files.
+
+```sh
+set -eu
+repo=$PWD
+package="$repo/balance/pack-d4"
+scratch=$(mktemp -d)
+git clone --quiet --revision=d20acb67a74a46913911dae2270ecb1cb9efa5f6 "$repo" "$scratch/tree"
+(cd "$scratch/tree" && sh "$package/reproduce.sh" "$package" "$scratch/results")
+```
+
+The script verifies the retained ZIP hash, restores its complete `web/` directory and checks the individual files. It then applies the comparator and regression patch, compiles every source, rebuilds the browser bundle and checks its bytes. It runs all four assertion suites, both ordinary cohorts, both branches for every registered D4 fork, both observation windows, the Mill replay and both versions of the mastery encounters.
+
+`FixedMapChecks` writes the four map ledgers and their independent replays. `WinnerSummit` selects the lowest winning competent Knight seed from the freshly generated main cohort and replays its summit. `ChampionDoorCheck` supplies both door traces. The verifier appends the published `fixtureLabel` and `statManifest` columns to the raw TSVs, preserving row order, tabs and LF endings. For each event stream it checks the original, the independent replay, the decompressed published archive and the two published SHA-256 values. It also checks the 18 existing fixtures and four supporting summaries or command lists. [Executable recipe](../balance/pack-d4/reproduce.sh) · [Archive conversion and checks](../balance/pack-d4/verify-ledgers.py) · [Published replay digests](../balance/pack-d3/fixtures/replay-digests.tsv)
+
+The clean clone completed the recipe successfully. The 18 fixture payloads, four map ledgers, two door ledgers, winning summit and four supporting files all matched. The two versions of the mastery encounters, Mill command and loop traces, four suite transcripts, both cohort files, corrected receipts, option summary and screen audits also matched. [Clean execution record](../balance/pack-d4/clean-reproduction.log) · [29 payload comparisons](../balance/pack-d4/fixture-rerun.tsv)
 
 ## Numbers changed since design v2.9
 
@@ -429,82 +477,3 @@ Repeat the affected 30 distinct pairs and apply the three-decisions-per-side and
 | Squire | 25 | 0.85 → 0.88 | 1.00 | 0.80 |
 | Knight | 20 | 1.00 | 1.00 | 1.00 |
 | Warlord | 15 | 1.20 → 1.25 | 1.25 | 1.30 |
-
-## Reproducing the evidence
-
-From the repository root, use Temurin **21.0.13.1** and Python 3. The block compiles a fresh simulator, verifies the released assets and classes, runs the suites and both cohorts, then reproduces the paired and observational tables. `PairedRuns` emits the detailed file at its output argument and writes `summary.tsv` beside it. The comparisons use the uncompressed TSV bytes.
-
-```sh
-(
-set -eu
-work=$(mktemp -d)
-mkdir "$work/classes" "$work/helpers" "$work/forks"
-r=balance/pack-d3/release
-git show 621fafb:docs/climb-design.md > "$work/design-v2.9.md"
-shasum -a 256 -c <<HASHES
-1b56e5f29a645904901d46ef11d22bdb0645dcf0a8cb2dba55c84ae8a31e77c0  $work/design-v2.9.md
-4bce7c024063dd05a60f1fa10ef4773699ad86585057866425fe184fec5c15de  docs/climb-design.md
-94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123  balance/pack-d3/stat-manifests/release-candidate.tsv
-4f2062b38d6fda4f629a2eb0fe482675639c84215248c69e0b4b424bd833ab10  web/game.jar
-03063ad285bd245bb5d07d099beb5457d2d7f6b8670c9ffad82f7925816a6d4b  $r/served-bundle.zip
-HASHES
-find src -name '*.java' | LC_ALL=C sort > "$work/sources"
-javac --release 21 -d "$work/classes" @"$work/sources"
-cp_run="web/game.jar:$work/classes"
-shasum -a 256 -c "$r/source-files.sha256" > "$work/source-check.log"
-python3 "$r/bundle.py" "$work/identity" "$work/classes"
-cmp "$work/identity/served-bundle.zip" "$r/served-bundle.zip"
-cmp "$work/identity/source-files.sha256" "$r/source-files.sha256"
-javap -cp web/game.jar -c -p towerdefense.climb.run.Difficulty > "$work/difficulty.txt"
-cmp "$work/difficulty.txt" "$r/difficulty-bytecode.txt"
-
-for suite in HeadlessSimulation ClimbSimulation ClimbUiChecks ClimbJourney; do
-  java -ea -Djava.awt.headless=true -cp "$cp_run" "towerdefense.test.$suite" > "$work/$suite.log" 2>&1
-done
-java -ea -cp "$cp_run" towerdefense.climb.sim.BalanceRun all all 0 199 4 > "$work/main.tsv"
-java -ea -cp "$cp_run" towerdefense.climb.sim.BalanceRun competent knight 200 6199 8 > "$work/supplemental.tsv"
-suspects=$(cat balance/pack-d3/suspects.txt)
-java -ea -cp "$cp_run" towerdefense.climb.sim.PairedRuns "$work/main.tsv" "$work/supplemental.tsv" "$work/forks/pairs.tsv" 4 "$suspects"
-gzip -dc balance/pack-d3/main.tsv.gz | cmp - "$work/main.tsv"
-gzip -dc balance/pack-d3/supplemental.tsv.gz | cmp - "$work/supplemental.tsv"
-gzip -dc balance/pack-d3/pairs.tsv.gz | cmp - "$work/forks/pairs.tsv"
-cmp balance/pack-d3/paired-summary.tsv "$work/forks/summary.tsv"
-python3 "$r/screens.py" "$work/main.tsv" "$work/supplemental.tsv" "$work/screens"
-for screen in acceptance-screen extended-screen; do
-  cmp "$r/$screen.tsv" "$work/screens/$screen.tsv"
-done
-
-javac --release 21 -cp "$work/classes" -d "$work/helpers" "$r/MillReplay.java" "$r/MasteryEncounters.java"
-cp_fixture="$cp_run:$work/helpers"
-java -ea -cp "$cp_fixture" towerdefense.climb.sim.MillReplay "$work/mill"
-for name in mill-commands mill-headless mill-game-loop mill-replay; do
-  cmp "$work/mill/$name.tsv" "$r/$name.tsv"
-done
-mkdir "$work/combat"
-for driver in ReplayChecks BoundaryEvidence SummitReplay; do
-  java -ea -Djava.awt.headless=true -cp "$cp_run" "towerdefense.test.$driver" "$work/combat"
-done
-python3 - "$work/combat" "$r/fixture-rerun.tsv" <<'PYTHON'
-import csv, gzip, hashlib, pathlib, sys
-root = pathlib.Path(sys.argv[1])
-with open(sys.argv[2]) as index:
-    for entry in csv.DictReader(index, delimiter="\t"):
-        path = root / entry["archiveFile"]
-        data = path.read_bytes()
-        if path.suffix == ".gz":
-            data = gzip.decompress(data)
-        assert hashlib.sha256(data).hexdigest() == entry["uncompressedSha256"], path
-PYTHON
-java -ea -cp "$cp_fixture" towerdefense.climb.sim.MasteryEncounters "$work/roles"
-cmp "$work/roles/role-events.tsv" "$r/selected/role-events.tsv"
-cmp "$work/roles/role-scores.tsv" "$r/selected/role-scores.tsv"
-mkdir -p "$work/v29/classes"
-git archive 8b39739 src | tar -xf - -C "$work/v29"
-find "$work/v29/src" -name '*.java' | LC_ALL=C sort > "$work/v29/sources"
-javac --release 21 -d "$work/v29/classes" @"$work/v29/sources"
-java -ea -cp "$work/v29/classes:$work/helpers" towerdefense.climb.sim.MasteryEncounters "$work/v29/roles"
-cmp "$work/v29/roles/role-events.tsv" "$r/v2.9/role-events.tsv"
-cmp "$work/v29/roles/role-scores.tsv" "$r/v2.9/role-scores.tsv"
-printf 'Verified outputs in %s\n' "$work"
-)
-```

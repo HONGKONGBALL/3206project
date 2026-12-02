@@ -34,8 +34,22 @@ public final class ShopHoldChecks {
 
     /** Runs each decline through the first wave and into its next countdown. */
     public static void run() throws Exception {
+        openingHolds();
         fixture(false);
         fixture(true);
+    }
+
+    private static void openingHolds() throws Exception {
+        for (String option : List.of("", "CHILL_BEACON", "TESLA_COIL")) {
+            ClimbRun run = ClimbRun.simulation(Difficulty.KNIGHT, 0);
+            ShopPolicy shop = new ShopPolicy(true, option, false);
+            run.enterDoor(new ScreenPolicy(true, shop, option, false).door(run));
+            shop.countdown(run);
+            var builds = run.getCommands().getHistory().stream()
+                    .filter(record -> record.getAction() == BUILD).toList();
+            check(builds.getFirst().getArguments().equals(List.of("BALLISTA", "13", "8")));
+            check(builds.stream().noneMatch(record -> record.getArguments().getFirst().equals(option)));
+        }
     }
 
     private static void fixture(boolean standard) throws Exception {

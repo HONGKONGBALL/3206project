@@ -1,5 +1,7 @@
 # Balance report review resolution
 
+This index records the D3 review at commit `d20acb6`. The [D4 evidence index](../../../docs/climb-balance-report.md#evidence-index) identifies the corrected forks, clean-clone reproduction, updated browser bundle and current gate records.
+
 The [revised report][report] records five mandatory passes on the retained bundle. The real-browser progression gate and the separate human timing test each have zero documented attempts and insufficient evidence.
 
 | Review dimension | Resolution in the report and evidence |

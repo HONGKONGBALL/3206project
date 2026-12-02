@@ -53,7 +53,15 @@
       const base = "/app" + location.pathname.replace(/[^/]*$/, "");
       await cheerpjInit({ version: 21 });
       cheerpjCreateDisplay(1016, 540, document.getElementById("game"));
-      await cheerpjRunJar(base + "game.jar", base);
+      const args = [base];
+      const seed = new URLSearchParams(location.search).get("seed");
+      if (seed !== null && /^[+-]?[0-9]+$/.test(seed)) {
+        const value = BigInt(seed);
+        if (value >= -(1n << 63n) && value < (1n << 63n)) {
+          args.push("--climb-seed", value.toString());
+        }
+      }
+      await cheerpjRunJar(base + "game.jar", ...args);
       status.textContent = "The game was closed. Reload the page to play again.";
     } catch (error) {
       status.textContent = String(error);

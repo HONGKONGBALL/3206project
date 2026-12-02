@@ -229,13 +229,21 @@ final class ShopPolicy {
                         testedTithe = (ClimbTower) world.getTowerAt(titheSite % RoadFootprints.COLS, titheSite / RoadFootprints.COLS);
                     }
                 }
-                ShopMove decision = take ? forced : titheSite >= 0 ? null : alternative;
+                ShopMove decision;
+                if (take) {
+                    decision = forced;
+                    if (queued != null && decision.build() && decision.type() == queuedType()) opening++;
+                } else {
+                    decision = titheSite >= 0 ? null : normalChoice(true);
+                }
                 forkAction = "floor=" + floor + " wave=" + wave + " candidate=" + forced.description()
                         + " decision=" + (decision == null ? "hold" : decision.description());
-                if (queued != null && decision != null && decision.build() && decision.type() == queuedType()) opening++;
                 return decision;
             }
-            boolean hold = !take && forkFloor == floor && forkWave == wave;
+            return normalChoice(!take && forkFloor == floor && forkWave == wave);
+        }
+
+        private ShopMove normalChoice(boolean hold) {
             if (inOpening()) {
                 if (!free) opening = lanes * 2;
                 else if (hold && queuedType().name().equals(forkOption)) return alternative;
