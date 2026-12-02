@@ -8,6 +8,7 @@
 package towerdefense.ui;
 
 import java.awt.Graphics2D;
+import java.util.function.LongSupplier;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
@@ -18,7 +19,11 @@ final class BuildMenu extends MapMenu<TowerType> {
     private final World world;
 
     BuildMenu(World world) {
-        super(world.getBuildTypes().toArray(new TowerType[0]), 3);
+        this(world, System::nanoTime);
+    }
+
+    BuildMenu(World world, LongSupplier clock) {
+        super(world.getBuildTypes().toArray(new TowerType[0]), ClimbMapLayout.buildColumns(), clock);
         this.world = world;
     }
 

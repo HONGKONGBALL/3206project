@@ -11,37 +11,28 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import javax.swing.JComponent;
 import towerdefense.entity.Sprite;
-import towerdefense.climb.tower.ClimbTower;
 import towerdefense.entity.tower.Tower;
 
-final class TowerCard extends JComponent {
+class TowerCard extends JComponent {
     private static final long serialVersionUID = 1L;
     private Sprite turret;
     private String name;
     private String level;
     private final String[] details = new String[5];
 
-    void showTower(Tower tower) {
+    void showTower(Tower tower, int refund) {
         if (tower == null) {
             turret = null;
         } else {
             turret = tower.isElite() ? tower.getType().getEliteTurretSprite() : tower.getType().getTurretSprite();
             name = tower.getType().getDisplayName();
             level = tower.isElite() ? "Elite" : "Level " + tower.getLevel();
-            if (tower instanceof ClimbTower) {
-                ClimbTower climb = (ClimbTower) tower;
-                name = climb.getDisplayName();
-                if (climb.getMastery() != null) {
-                    level = climb.getMastery().toString();
-                    turret = tower.getType().getEliteTurretSprite();
-                }
-            }
             details[0] = tower.getStatsLine();
             details[1] = "Range: " + tower.getRange() + " tiles";
             details[2] = "Interval: " + tower.getInterval() + " s";
             details[3] = "Targeting: " + (tower.hasTargetModes() ? tower.getTargeting().getDisplayLabel()
                     : tower.aimsAtTargets() ? "Automatic" : "All in range");
-            details[4] = "Sell: " + tower.getSellValue() + " gold";
+            details[4] = "Sell: " + refund + " gold";
         }
         repaint();
     }

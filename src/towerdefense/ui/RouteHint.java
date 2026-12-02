@@ -12,6 +12,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
+import java.util.function.LongSupplier;
 import towerdefense.core.GameConfig;
 import towerdefense.map.GameMap;
 import towerdefense.map.PathRoute;
@@ -21,7 +22,13 @@ final class RouteHint {
     private static final Color SHADOW = new Color(0, 0, 0, 70);
     private static final BasicStroke LINE = new BasicStroke(2);
     private static final BasicStroke SHADOW_LINE = new BasicStroke(1);
-    private final long start = System.nanoTime();
+    private final LongSupplier clock;
+    private final long start;
+
+    RouteHint(LongSupplier clock) {
+        this.clock = clock;
+        start = clock.getAsLong();
+    }
 
     void draw(Graphics2D g, GameMap map) {
         for (PathRoute route : map.getLanes()) {
@@ -56,7 +63,7 @@ final class RouteHint {
     }
 
     private void drawArrows(Graphics2D graphics, PathRoute route) {
-        double phase = ((System.nanoTime() - start) / 1_000_000_000.0 * 1.5) % 1;
+        double phase = ((clock.getAsLong() - start) / 1_000_000_000.0 * 1.5) % 1;
         Graphics2D g = (Graphics2D) graphics.create();
         AffineTransform original = g.getTransform();
         for (double d = 1 + phase; d <= route.getLength() - 1; d++) {

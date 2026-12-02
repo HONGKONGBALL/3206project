@@ -28,9 +28,16 @@ import towerdefense.exception.ConfigFormatException;
 final class ClimbController {
     private final ClimbScreens frame;
     private final File root;
+    private final DoorThumbnails thumbnails;
     private ClimbRun run;
 
     ClimbController(ClimbScreens frame, File root) {
+        this(frame, root, null);
+    }
+
+    ClimbController(ClimbScreens frame, File root, ClimbRun run) {
+        this.run = run;
+        this.thumbnails = new DoorThumbnails(root);
         this.frame = frame;
         this.root = root;
     }
@@ -38,8 +45,8 @@ final class ClimbController {
     void showDifficulty() {
         List<RunCard> cards = new ArrayList<>();
         for (Difficulty level : Difficulty.values()) {
-            String text = level.getLives() + " lives · " + Math.round(100 * level.getHpFactor())
-                    + "% enemy HP · " + Math.round(100 * level.getShardFactor()) + "% shards · "
+            String text = level.getLives() + " lives\n" + Math.round(100 * level.getHpFactor())
+                    + "% enemy HP\n" + Math.round(100 * level.getShardFactor()) + "% shards\n"
                     + Math.round(100 * level.getScoreFactor()) + "% score";
             cards.add(new RunCard(Sprite.ICON_LIVES, level.getTitle(), text, true, () -> {
                 run = new ClimbRun(level, System.nanoTime(), root);
@@ -50,16 +57,25 @@ final class ClimbController {
     }
 
     private String status() {
-        return run.getDifficulty().getTitle() + "   ·   " + run.getLives() + " lives   ·   "
-                + run.getShards() + " shards";
+        int lives = run.getLives();
+        int shards = run.getShards();
+        return run.getDifficulty().getTitle() + "   ·   " + lives + (lives == 1 ? " life" : " lives")
+                + "   ·   " + shards + (shards == 1 ? " shard" : " shards");
     }
 
     private void showDoors() {
         List<RunCard> cards = new ArrayList<>();
-        for (Door door : run.getDoors()) {
-            int index = cards.size();
-            cards.add(new RunCard(door.getOmen().getIcon(), door.getMapName(),
-                    door.getOmen().getTitle() + " · " + door.getDescription(), true, () -> startBattle(index)));
+        try {
+            for (Door door : run.getDoors()) {
+                int index = cards.size();
+                cards.add(new RunCard(door.getOmen().getIcon(), thumbnails.get(door.getMapName()),
+                        door.getMapName(), door.getOmen().getTitle() + " · +" + door.getOmen().getBonus() + " shards",
+                        door.getBattleStats() + "\n" + door.getOmen().getDescription(),
+                        true, () -> startBattle(index)));
+            }
+        } catch (IOException | ConfigFormatException e) {
+            frame.showMapError(e.getMessage());
+            return;
         }
         frame.showChoice(new ChoicePanel("Floor " + run.getFloor() + " · Choose a door", status(), cards));
     }
@@ -73,7 +89,7 @@ final class ClimbController {
         }
     }
 
-    private void showStage() {
+    void showStage() {
         switch (run.getStage()) {
             case DOORS -> showDoors();
             case SPOILS -> showSpoils();
@@ -100,7 +116,7 @@ final class ClimbController {
         List<RunCard> cards = new ArrayList<>();
         for (TowerType type : run.getBlueprints()) {
             int index = cards.size();
-            cards.add(new RunCard(type.getTurretSprite(), type.getDisplayName(), "Unlock this tower for the run.",
+            cards.add(new RunCard(type.getTurretSprite(), type.getDisplayName(), blueprintText(type),
                     true, () -> advance(() -> run.takeBlueprint(index))));
         }
         frame.showChoice(new ChoicePanel("Choose a blueprint", status(), cards));
@@ -128,8 +144,12 @@ final class ClimbController {
         TowerType tower = offer.getBlueprint();
         String title = relic == null ? tower.getDisplayName() : relic.getTitle();
         return new RunCard(relic == null ? tower.getTurretSprite() : relic.getIcon(),
-                title + " · " + offer.getPrice(), relic == null ? "Tower blueprint" : relic.getDescription(),
+                title + " · " + offer.getPrice(), relic == null ? blueprintText(tower) : relic.getDescription(),
                 camp.canBuy(index), () -> advance(() -> run.buy(index)));
+    }
+
+    private String blueprintText(TowerType type) {
+        return "Unlock for this run. Build for " + type.getCost() + " gold.";
     }
 
     private void advance(Runnable action) {

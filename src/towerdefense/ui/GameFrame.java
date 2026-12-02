@@ -72,6 +72,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
     }
 
     private void play() {
+        music.play(GameConfig.BATTLE_TRACK);
         showBattle(new World(map, groups), null, null);
     }
 
@@ -111,6 +112,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
     /** Shows the current climb choices. */
     @Override
     public void showChoice(ChoicePanel panel) {
+        music.play(ClimbMusic.camp());
         clearCurrent();
         showCard(panel, "choice");
     }
@@ -118,6 +120,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
     /** Displays the settled run result. */
     @Override
     public void showResult(ClimbRun run, File root) {
+        music.play(ClimbMusic.camp());
         clearCurrent();
         RunResultPanel panel = new RunResultPanel(run, root, this::showTitle);
         showCard(panel, "result");
@@ -132,6 +135,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
     }
 
     void showTitle() {
+        music.play(GameConfig.BATTLE_TRACK);
         clearCurrent();
         cards.show(content, "title");
     }

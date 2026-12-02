@@ -65,6 +65,13 @@ public final class Door {
                 + " · +" + omen.getBonus() + " shards. " + omen.getDescription();
     }
 
+    /** Returns two lines of effective battle quantities for the door preview. */
+    public String getBattleStats() {
+        String health = percent(rules.enemyHp(1));
+        return gold + " gold · Speed " + percent(rules.enemySpeed(1))
+                + "\nHP " + health + " · Shield " + health;
+    }
+
     private String percent(double factor) {
         return BigDecimal.valueOf(factor).movePointRight(2).setScale(3, RoundingMode.HALF_UP)
                 .stripTrailingZeros().toPlainString() + "%";

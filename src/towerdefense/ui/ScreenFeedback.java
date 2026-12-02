@@ -10,6 +10,7 @@ package towerdefense.ui;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.function.LongSupplier;
 import javax.swing.SwingUtilities;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameListener;
@@ -18,18 +19,23 @@ import towerdefense.entity.enemy.Enemy;
 /** Uses elapsed UI time to draw short responses to game events. */
 final class ScreenFeedback implements GameListener {
     private static final Color FLASH = new Color(215, 32, 30, 88);
+    private final LongSupplier clock;
     private long shakeStart;
     private double strength;
     private boolean flashing;
     private long flashStart;
 
+    ScreenFeedback(LongSupplier clock) {
+        this.clock = clock;
+    }
+
     void shake(double strengthPixels) {
-        shakeStart = System.nanoTime();
+        shakeStart = clock.getAsLong();
         strength = strengthPixels;
     }
 
     void applyShake(Graphics2D g) {
-        double progress = (System.nanoTime() - shakeStart) / (double) GameConfig.SCREEN_FEEDBACK_NANOS;
+        double progress = (clock.getAsLong() - shakeStart) / (double) GameConfig.SCREEN_FEEDBACK_NANOS;
         if (strength > 0 && progress < 1) {
             double amplitude = strength * (1 - progress);
             double phase = 2 * Math.PI * progress;
@@ -40,7 +46,7 @@ final class ScreenFeedback implements GameListener {
 
     void drawFlash(Graphics2D graphics, int width, int height) {
         if (flashing) {
-            double progress = (System.nanoTime() - flashStart) / (double) GameConfig.SCREEN_FEEDBACK_NANOS;
+            double progress = (clock.getAsLong() - flashStart) / (double) GameConfig.SCREEN_FEEDBACK_NANOS;
             if (progress >= 1) {
                 flashing = false;
                 return;
@@ -68,7 +74,7 @@ final class ScreenFeedback implements GameListener {
         double pixels = GameConfig.ESCAPE_SHAKE_PX + GameConfig.SHAKE_PER_LIFE_PX * enemy.getLivesCost();
         SwingUtilities.invokeLater(() -> {
             shake(pixels);
-            flashStart = System.nanoTime();
+            flashStart = clock.getAsLong();
             flashing = true;
         });
     }

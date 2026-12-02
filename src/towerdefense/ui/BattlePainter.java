@@ -14,19 +14,22 @@ import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.util.Collection;
+import java.util.function.LongSupplier;
 import javax.swing.JPanel;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Renderable;
+import towerdefense.entity.enemy.Enemy;
 
 /** Paints the current battle and its interaction and outcome overlays. */
 final class BattlePainter {
     private static final long REJECTION_NANOS = 300_000_000L;
-    private final Ambience ambience = new Ambience();
-    private final RouteHint routeHint = new RouteHint();
-    private final ScreenFeedback feedback = new ScreenFeedback();
+    private final Ambience ambience;
+    private final RouteHint routeHint;
+    private final ScreenFeedback feedback;
     private final World world;
+    private final LongSupplier clock;
     private final BuildMenu menu;
     private final TowerMenu towerMenu;
     private final ScoreBoard scores;
@@ -34,7 +37,11 @@ final class BattlePainter {
     private Point rejectedTile;
     private long rejectedAt;
 
-    BattlePainter(World world, BuildMenu menu, TowerMenu towerMenu, ScoreBoard scores, boolean climb) {
+    BattlePainter(World world, BuildMenu menu, TowerMenu towerMenu, ScoreBoard scores, boolean climb, LongSupplier clock) {
+        this.clock = clock;
+        ambience = new Ambience(clock);
+        routeHint = new RouteHint(clock);
+        feedback = new ScreenFeedback(clock);
         this.world = world;
         this.menu = menu;
         this.towerMenu = towerMenu;
@@ -47,7 +54,7 @@ final class BattlePainter {
 
     void reject(Point tile) {
         rejectedTile = tile;
-        rejectedAt = System.nanoTime();
+        rejectedAt = clock.getAsLong();
     }
 
     void clearRejection() {
@@ -69,7 +76,11 @@ final class BattlePainter {
                 routeHint.draw(g, world.getMap());
             }
             renderAll(g, world.getTowers());
-            renderAll(g, world.getEnemies());
+            if (climb) {
+                for (Enemy enemy : world.getEnemies()) ClimbActorMarks.draw(g, enemy);
+            } else {
+                renderAll(g, world.getEnemies());
+            }
             world.getMap().renderForeground(g);
             renderAll(g, world.getProjectiles());
             renderAll(g, world.getEffects());
@@ -105,7 +116,7 @@ final class BattlePainter {
             }
         }
         if (rejectedTile != null) {
-            double remaining = 1 - (System.nanoTime() - rejectedAt) / (double) REJECTION_NANOS;
+            double remaining = 1 - (clock.getAsLong() - rejectedAt) / (double) REJECTION_NANOS;
             if (remaining > 0) {
                 g.setColor(new Color(220, 35, 45, (int) (150 * remaining)));
                 g.fillRect(rejectedTile.x * size, rejectedTile.y * size, size, size);

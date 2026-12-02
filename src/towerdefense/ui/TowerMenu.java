@@ -11,9 +11,12 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.util.Optional;
+import java.util.function.Consumer;
+import towerdefense.exception.GameException;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
+import towerdefense.entity.tower.TowerType;
 
 /** Actions and range previews for the selected tower. */
 class TowerMenu extends MapMenu<TowerMenu.Action> {
@@ -86,6 +89,30 @@ class TowerMenu extends MapMenu<TowerMenu.Action> {
     @Override
     int cost(Action action) {
         return action == Action.UPGRADE && !selected.isMaxLevel() ? selected.getUpgradeCost() : 0;
+    }
+
+    void handle(Action action, FusionPicker fusion, BattleOrders orders, Consumer<String> message)
+            throws GameException {
+        Tower tower = getSelected();
+        String name = tower.getType().getDisplayName() + " tower";
+        if (action == TowerMenu.Action.MASTERY_A || action == TowerMenu.Action.MASTERY_B) return;
+        if (action == TowerMenu.Action.UPGRADE) {
+            world.upgradeTower(tower);
+            message.accept(name + " upgraded to level " + tower.getLevel() + ".");
+        } else if (action == TowerMenu.Action.FUSE) {
+            world.fuseTower(tower);
+            message.accept(tower.getType().getDisplayName() + " towers fused into an Elite tower.");
+        } else if (action == TowerMenu.Action.SELL) {
+            int refund = world.sellTower(tower);
+            close();
+            message.accept(name + " sold for " + refund + " gold.");
+        } else if (isLocked(action)) {
+            message.accept(tower.getType() == TowerType.ICE ? "Ice towers affect every enemy in range."
+                : "This tower uses automatic targeting.");
+        } else {
+            tower.cycleTargeting();
+            message.accept("Targeting: " + tower.getTargeting().getDisplayLabel() + ".");
+        }
     }
 
     @Override

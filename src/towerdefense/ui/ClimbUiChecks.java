@@ -27,6 +27,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.climb.ClimbConfig.Form;
+import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Difficulty;
 import towerdefense.core.GameConfig;
@@ -54,6 +55,7 @@ public final class ClimbUiChecks {
             try {
                 ClimbStageChecks.run();
                 keyboardFusion();
+                musicTransitions();
                 previewTraversal();
                 edgeBuilds();
                 choices();
@@ -93,6 +95,28 @@ public final class ClimbUiChecks {
         assert world.getPlayer().getGold() == 0 && world.getTowerAt(1, 2) == null;
         assert world.getTowerAt(0, 2).getType() == TowerType.RAILGUN;
         assert panel.cursorTile().equals(new Point(0, 2));
+    }
+
+    private static void musicTransitions() throws Exception {
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/mill_stream.txt"));
+        World world = World.climb(map, List.of(group(Form.ELDER_TREANT)), Modifier.NONE, 3, 20, false, SIX);
+        synchronized (world) {
+            assert ClimbMusic.track(Act.GREENWOOD, world).equals("greenwood");
+            assert ClimbMusic.track(Act.FROSTPASS, world).equals("frostpass");
+            assert ClimbMusic.track(Act.CINDERLANDS, world).equals("cinder");
+            assert ClimbMusic.track(Act.SUMMIT, world).equals("boss");
+            world.startNextWave();
+            assert ClimbMusic.track(Act.GREENWOOD, world).equals("boss");
+            world.togglePause();
+            assert ClimbMusic.track(Act.GREENWOOD, world).equals("boss");
+            world.togglePause();
+            world.update(GameConfig.STEP);
+            world.damageEnemy(world.getEnemies().get(0), Integer.MAX_VALUE);
+            world.update(GameConfig.STEP);
+            assert world.getState() == GameState.VICTORY;
+            assert ClimbMusic.track(Act.GREENWOOD, world).equals(ClimbMusic.camp());
+            assert ClimbMusic.track(Act.SUMMIT, world).equals(ClimbMusic.camp());
+        }
     }
 
     private static void press(GamePanel panel, int... keys) {
@@ -144,8 +168,15 @@ public final class ClimbUiChecks {
     }
 
     private static void edgeBuilds() throws Exception {
-        GameMap map = MapLoader.load(new File("data/maps/climb/mill_stream.txt"));
-        World world = World.climb(map, List.of(), Modifier.NONE, 1, 20, false, SIX);
+        for (String name : List.of("mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
+                "lava_switchback", "caldera_fork", "spire_gate")) {
+            GameMap map = MapLoader.loadClimb(new File("data/maps/climb/" + name + ".txt"));
+            World world = World.climb(map, List.of(), Modifier.NONE, 1, 20, false, SIX);
+            synchronized (world) { checkCorners(world); }
+        }
+    }
+
+    private static void checkCorners(World world) {
         BuildMenu menu = new BuildMenu(world);
         for (int x : List.of(0, 19)) {
             for (int y : List.of(0, 11)) {
