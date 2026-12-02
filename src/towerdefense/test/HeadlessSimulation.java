@@ -15,10 +15,15 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import towerdefense.core.GameConfig;
+import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Grunt;
+import towerdefense.entity.enemy.EnemyFactory;
+import towerdefense.entity.enemy.EnemyType;
+import towerdefense.entity.enemy.Tank;
 import towerdefense.entity.projectile.Projectile;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
@@ -27,6 +32,7 @@ import towerdefense.exception.GameException;
 import towerdefense.exception.InsufficientGoldException;
 import towerdefense.exception.InvalidPlacementException;
 import towerdefense.io.MapLoader;
+import towerdefense.io.WaveLoader;
 import towerdefense.map.GameMap;
 import towerdefense.map.PathRoute;
 import towerdefense.map.TileType;
@@ -49,8 +55,12 @@ public final class HeadlessSimulation {
         testLevelGeometry();
         testBadMaps();
         testGruntEscape();
+        testUndefendedGame();
         testTowerPlacement();
         testArrowKill();
+        testTankArmor();
+        testWaveHitPoints();
+        testBadWaves();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -117,7 +127,7 @@ public final class HeadlessSimulation {
 
     private static void testGruntEscape() throws IOException, ConfigFormatException {
         GameMap map = MapLoader.load(LEVEL);
-        World world = new World(map);
+        World world = new World(map, Collections.emptyList());
         Grunt grunt = new Grunt(map.getRoute(), GameConfig.FIRST_WAVE);
         world.addEnemy(grunt);
         assert grunt.getX() == 0.5 && grunt.getY() == 1.5;
@@ -146,7 +156,7 @@ public final class HeadlessSimulation {
     }
 
     private static void testTowerPlacement() throws IOException, GameException {
-        World world = new World(MapLoader.load(LEVEL));
+        World world = new World(MapLoader.load(LEVEL), Collections.emptyList());
         checkInvalidPlacement(world, -1, 0);
         checkInvalidPlacement(world, 1, 1);
         checkInvalidPlacement(world, 10, 0);
@@ -183,7 +193,7 @@ public final class HeadlessSimulation {
 
     private static void testArrowKill() throws IOException, GameException {
         GameMap map = MapLoader.load(LEVEL);
-        World world = new World(map);
+        World world = new World(map, Collections.emptyList());
         Tower tower = world.placeTower(TowerType.ARROW, 2, 2);
         Grunt grunt = new Grunt(map.getRoute(), GameConfig.FIRST_WAVE);
         world.addEnemy(grunt);
@@ -207,5 +217,57 @@ public final class HeadlessSimulation {
         assert world.getEnemies().isEmpty() && world.getProjectiles().isEmpty();
         assert world.getPlayer().getGold() == 105 && world.getPlayer().getScore() == 50;
         System.out.println("T6 PASS");
+    }
+
+    private static void testUndefendedGame() throws IOException, ConfigFormatException {
+        World world = new World(MapLoader.load(LEVEL), WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        assert world.getCurrentWave() == 0 && world.getTotalWaves() == 10;
+        for (int step = 0; step < 6000 && world.getState() != GameState.GAME_OVER; step++) {
+            if (world.getState() == GameState.BUILD) {
+                world.startNextWave();
+            }
+            world.update(GameConfig.STEP);
+        }
+        assert world.getState() == GameState.GAME_OVER && world.getCurrentWave() == 2;
+        assert world.getPlayer().getLives() == 0 && world.getPlayer().getGold() == 175;
+        assert world.getPlayer().getScore() == 100;
+        assert world.getStats().getWavesCleared() == 1 && world.getStats().getEscaped() == 20;
+        System.out.println("T4 PASS");
+    }
+
+    private static void testTankArmor() throws IOException, ConfigFormatException {
+        Tank tank = new Tank(MapLoader.load(LEVEL).getRoute(), 1);
+        tank.takeDamage(10);
+        assert tank.getHp() == 296;
+        tank.takeDamage(3);
+        assert tank.getHp() == 295;
+        System.out.println("T7 PASS");
+    }
+
+    private static void testWaveHitPoints() throws IOException, ConfigFormatException {
+        EnemyFactory factory = new EnemyFactory(MapLoader.load(LEVEL).getRoute());
+        assert factory.create(EnemyType.BOSS, 10).getHp() == 4200;
+        assert factory.create(EnemyType.TANK, 9).getHp() == 780;
+        System.out.println("T10 PASS");
+    }
+
+    private static void testBadWaves() throws IOException {
+        checkBadWave("# group\n1, DRAGON, 1, 0, 0", 2);
+        checkBadWave("# group\n1, GRUNT, 1, 0, 0\n\n2, TANK, many, 1, 0", 4);
+        System.out.println("T13 PASS");
+    }
+
+    private static void checkBadWave(String contents, int expectedLine) throws IOException {
+        File file = File.createTempFile("bad-wave-", ".txt");
+        file.deleteOnExit();
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write(contents);
+        }
+        try {
+            WaveLoader.load(file);
+            assert false : "Expected a wave format error.";
+        } catch (ConfigFormatException e) {
+            assert e.getLine() == expectedLine && e.getFileName().equals(file.getName()) : e.getMessage();
+        }
     }
 }

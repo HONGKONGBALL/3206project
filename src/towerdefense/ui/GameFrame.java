@@ -7,6 +7,7 @@
  */
 package towerdefense.ui;
 
+import java.awt.BorderLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
@@ -22,10 +23,13 @@ public final class GameFrame extends JFrame {
     /** Creates the packed game window on the event dispatch thread. */
     public GameFrame(World world) {
         super("Tower Defense");
-        GamePanel panel = new GamePanel(world);
+        SidePanel sidePanel = new SidePanel(world);
+        GamePanel panel = new GamePanel(world, sidePanel);
+        sidePanel.connectControls(panel);
         loop = new GameLoop(world, panel::repaint);
         gameThread = new Thread(loop, "Game Loop");
-        setContentPane(panel);
+        add(panel, BorderLayout.CENTER);
+        add(sidePanel, BorderLayout.EAST);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             /** Gives the map keyboard focus when the window opens. */

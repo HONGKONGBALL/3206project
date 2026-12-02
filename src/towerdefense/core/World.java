@@ -7,9 +7,11 @@
  */
 package towerdefense.core;
 
+import java.util.ArrayList;
 import java.util.List;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.enemy.EnemyFactory;
 import towerdefense.entity.projectile.Projectile;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
@@ -21,15 +23,74 @@ import towerdefense.map.TileType;
 /** The simulation shared by the game thread and the display. */
 public final class World {
     private final GameMap map;
-    private final Player player = new Player();
+    private Player player = new Player();
+    private final WaveManager waves;
+    private final GameStats stats = new GameStats();
+    private final List<GameListener> listeners = new ArrayList<>();
+    private GameState beforePause = GameState.BUILD;
     private final GameObjectManager<Enemy> enemies = new GameObjectManager<>();
     private final GameObjectManager<Tower> towers = new GameObjectManager<>();
     private final GameObjectManager<Projectile> projectiles = new GameObjectManager<>();
     private GameState state = GameState.BUILD;
 
     /** Creates an empty world on the supplied map. */
-    public World(GameMap map) {
+    public World(GameMap map, List<SpawnGroup> groups) {
         this.map = map;
+        waves = new WaveManager(groups, new EnemyFactory(map.getRoute()));
+        addListener(stats);
+    }
+
+    /** Registers a listener after all previously registered listeners. */
+    public void addListener(GameListener listener) {
+        listeners.add(listener);
+    }
+
+    /** Returns the game's event counters. */
+    public GameStats getStats() {
+        return stats;
+    }
+
+    /** Returns the most recently started wave number. */
+    public int getCurrentWave() {
+        return waves.getCurrentWave();
+    }
+
+    /** Returns the number of waves in the level. */
+    public int getTotalWaves() {
+        return waves.getTotalWaves();
+    }
+
+    /** Starts the next wave during the build phase. */
+    public void startNextWave() {
+        if (state == GameState.BUILD) {
+            waves.startNextWave();
+            state = GameState.WAVE;
+        }
+    }
+
+    /** Pauses active play or resumes the phase that was paused. */
+    public void togglePause() {
+        if (state == GameState.PAUSED) {
+            state = beforePause;
+        } else if (state == GameState.BUILD || state == GameState.WAVE) {
+            beforePause = state;
+            state = GameState.PAUSED;
+        }
+    }
+
+    /** Starts a fresh game on the same level after victory or defeat. */
+    public void restart() {
+        if (state != GameState.VICTORY && state != GameState.GAME_OVER) {
+            return;
+        }
+        player = new Player();
+        enemies.clear();
+        towers.clear();
+        projectiles.clear();
+        waves.reset();
+        stats.reset();
+        beforePause = GameState.BUILD;
+        state = GameState.BUILD;
     }
 
     /** Returns the loaded map. */
@@ -93,6 +154,12 @@ public final class World {
     }
 
     private String placementProblem(int col, int row) {
+        if (state == GameState.PAUSED) {
+            return "Resume the game to build.";
+        }
+        if (state == GameState.VICTORY || state == GameState.GAME_OVER) {
+            return "Restart the game to build.";
+        }
         if (col < 0 || row < 0 || col >= GameConfig.MAP_COLS || row >= GameConfig.MAP_ROWS) {
             return "Choose a tile inside the map.";
         }
@@ -118,6 +185,18 @@ public final class World {
             enemy.markDead();
             player.earn(enemy.getReward());
             player.addScore(enemy.getReward() * GameConfig.SCORE_PER_REWARD_GOLD);
+            for (GameListener listener : listeners) {
+                listener.onEnemyKilled(enemy);
+            }
+        }
+    }
+
+    /** Charges the escape cost and marks the enemy for removal. */
+    public void enemyEscaped(Enemy enemy) {
+        player.loseLives(enemy.getLivesCost());
+        enemy.markDead();
+        for (GameListener listener : listeners) {
+            listener.onEnemyEscaped(enemy);
         }
     }
 
@@ -126,14 +205,43 @@ public final class World {
         if (state != GameState.BUILD && state != GameState.WAVE) {
             return;
         }
+        if (state == GameState.WAVE) {
+            waves.update(dt, this);
+        }
         enemies.updateAll(dt, this);
         towers.updateAll(dt, this);
         projectiles.updateAll(dt, this);
         enemies.commit();
         towers.commit();
         projectiles.commit();
+        if (state == GameState.WAVE && player.getLives() > 0
+                && waves.isSpawningFinished() && getEnemies().isEmpty()) {
+            clearWave();
+        }
         if (player.getLives() == 0) {
-            state = GameState.GAME_OVER;
+            endGame(false);
+        }
+    }
+
+    private void clearWave() {
+        int wave = waves.getCurrentWave();
+        player.earn(GameConfig.WAVE_GOLD_BASE + GameConfig.WAVE_GOLD_PER_WAVE * wave);
+        player.addScore(GameConfig.SCORE_PER_WAVE * wave);
+        for (GameListener listener : listeners) {
+            listener.onWaveCleared(wave);
+        }
+        if (wave == waves.getTotalWaves()) {
+            player.addScore(player.getLives() * GameConfig.VICTORY_SCORE_PER_LIFE);
+            endGame(true);
+        } else {
+            state = GameState.BUILD;
+        }
+    }
+
+    private void endGame(boolean victory) {
+        state = victory ? GameState.VICTORY : GameState.GAME_OVER;
+        for (GameListener listener : listeners) {
+            listener.onGameEnded(victory);
         }
     }
 }

@@ -51,8 +51,7 @@ public abstract class Enemy extends GameObject {
     public void update(double dt, World world) {
         distanceTravelled += speed * dt;
         if (distanceTravelled >= route.getLength()) {
-            world.getPlayer().loseLives(livesCost);
-            markDead();
+            world.enemyEscaped(this);
         }
         Point2D.Double position = route.positionAt(distanceTravelled);
         setPosition(position.x, position.y);

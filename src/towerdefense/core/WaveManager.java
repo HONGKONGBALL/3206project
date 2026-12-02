@@ -1,0 +1,85 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-02
+ * Description: Schedules each group against the current wave clock.
+ */
+package towerdefense.core;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import towerdefense.entity.enemy.EnemyFactory;
+
+/** Spawns due enemies in file order using elapsed simulation time. */
+public final class WaveManager {
+    private final List<SpawnGroup> groups;
+    private final EnemyFactory factory;
+    private final int[] spawned;
+    private final int totalWaves;
+    private int currentWave;
+    private double time;
+
+    /** Stores the level schedule and its route-specific factory. */
+    public WaveManager(List<SpawnGroup> groups, EnemyFactory factory) {
+        this.groups = new ArrayList<>(groups);
+        this.factory = factory;
+        spawned = new int[groups.size()];
+        int last = 0;
+        for (SpawnGroup group : groups) {
+            last = Math.max(last, group.getWave());
+        }
+        totalWaves = last;
+    }
+
+    /** Starts the next wave at time zero. */
+    public void startNextWave() {
+        currentWave++;
+        time = 0;
+        Arrays.fill(spawned, 0);
+    }
+
+    /** Releases every enemy due at the start of this simulation step. */
+    public void update(double dt, World world) {
+        for (int i = 0; i < groups.size(); i++) {
+            SpawnGroup group = groups.get(i);
+            if (group.getWave() == currentWave) {
+                while (spawned[i] < group.getCount() && time + GameConfig.TIME_EPSILON
+                        >= group.getStartDelay() + spawned[i] * group.getInterval()) {
+                    world.addEnemy(factory.create(group.getType(), currentWave));
+                    spawned[i]++;
+                }
+            }
+        }
+        time += dt;
+    }
+
+    /** Returns whether every group of the current wave has finished spawning. */
+    public boolean isSpawningFinished() {
+        for (int i = 0; i < groups.size(); i++) {
+            SpawnGroup group = groups.get(i);
+            if (group.getWave() == currentWave && spawned[i] < group.getCount()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Returns zero before play and the latest wave number during play. */
+    public int getCurrentWave() {
+        return currentWave;
+    }
+
+    /** Returns the final wave number in the level file. */
+    public int getTotalWaves() {
+        return totalWaves;
+    }
+
+    /** Returns the schedule to its state before the first wave. */
+    public void reset() {
+        currentWave = 0;
+        time = 0;
+        Arrays.fill(spawned, 0);
+    }
+}

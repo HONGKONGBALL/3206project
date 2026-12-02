@@ -27,6 +27,12 @@ public final class GameObjectManager<T extends GameObject> {
         return view;
     }
 
+    /** Removes active and queued objects for a fresh game. */
+    public void clear() {
+        live.clear();
+        pending.clear();
+    }
+
     /** Queues an object for the next frame boundary. */
     public void add(T object) {
         pending.add(object);

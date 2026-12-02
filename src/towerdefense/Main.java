@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Loads the first level and opens the game with one Grunt at spawn.
+ * Description: Loads the level map, wave schedule and sprites before opening the game.
  */
 package towerdefense;
 
@@ -14,9 +14,9 @@ import javax.swing.SwingUtilities;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
-import towerdefense.entity.enemy.Grunt;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.MapLoader;
+import towerdefense.io.WaveLoader;
 import towerdefense.map.GameMap;
 import towerdefense.ui.GameFrame;
 
@@ -30,8 +30,7 @@ public final class Main {
         try {
             GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
             Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
-            World world = new World(map);
-            world.addEnemy(new Grunt(map.getRoute(), GameConfig.FIRST_WAVE));
+            World world = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
             SwingUtilities.invokeLater(() -> new GameFrame(world).start());
         } catch (IOException | ConfigFormatException e) {
             SwingUtilities.invokeLater(() -> {

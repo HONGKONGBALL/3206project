@@ -3,13 +3,14 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Draws the map, game objects and the player's current resources.
+ * Description: Handles map controls and draws the game, placement preview and results.
  */
 package towerdefense.ui;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FontMetrics;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -22,25 +23,24 @@ import java.util.Collection;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import towerdefense.core.GameConfig;
-import towerdefense.core.Player;
+import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Renderable;
-import towerdefense.entity.enemy.Grunt;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.GameException;
 
 /** The Swing drawing surface for the map area. */
 public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final String KEY_HINT = "1 Build Arrow   |   Esc or right-click Cancel   |   G Add Grunt";
     private final World world;
+    private final SidePanel sidePanel;
     private TowerType buildType;
     private Point hoveredTile;
-    private String message = "";
 
     /** Sizes the drawing area to fit every tile of the world. */
-    public GamePanel(World world) {
+    public GamePanel(World world, SidePanel sidePanel) {
         this.world = world;
+        this.sidePanel = sidePanel;
         setFocusable(true);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
                 GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
@@ -56,16 +56,11 @@ public final class GamePanel extends JPanel {
 
     private void installMouseControls() {
         MouseAdapter mouse = new MouseAdapter() {
-            /** Returns keyboard focus to the map. */
+            /** Focuses the map and handles placement at the pressed tile. */
             @Override
             public void mousePressed(MouseEvent event) {
                 requestFocusInWindow();
-            }
-
-            /** Places a tower or cancels building. */
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                handleClick(event);
+                handlePress(event);
             }
 
             /** Tracks the tile beneath the pointer. */
@@ -95,7 +90,7 @@ public final class GamePanel extends JPanel {
                 Math.floorDiv(event.getY(), GameConfig.TILE_SIZE));
     }
 
-    private void handleClick(MouseEvent event) {
+    private void handlePress(MouseEvent event) {
         if (SwingUtilities.isRightMouseButton(event)) {
             cancelBuild();
         } else if (SwingUtilities.isLeftMouseButton(event) && buildType != null) {
@@ -103,9 +98,9 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 try {
                     world.placeTower(buildType, tile.x, tile.y);
-                    message = buildType.getDisplayName() + " tower built.";
+                    sidePanel.showMessage(buildType.getDisplayName() + " tower built.");
                 } catch (GameException e) {
-                    message = e.getMessage();
+                    sidePanel.showMessage(e.getMessage());
                 }
             }
         }
@@ -113,26 +108,54 @@ public final class GamePanel extends JPanel {
 
     private void handleKey(int key) {
         if (key == KeyEvent.VK_1) {
-            buildType = TowerType.ARROW;
-            message = "Click grass to build an " + buildType.getDisplayName()
-                    + " tower for " + buildType.getCost() + " gold.";
+            beginBuild();
         } else if (key == KeyEvent.VK_ESCAPE) {
             cancelBuild();
-        } else if (key == KeyEvent.VK_G) {
-            // Temporary M2 control until wave spawning arrives in M3.
+        } else if (key == KeyEvent.VK_SPACE) {
+            startWave();
+        } else if (key == KeyEvent.VK_P) {
+            togglePause();
+        } else if (key == KeyEvent.VK_R) {
             synchronized (world) {
-                world.addEnemy(new Grunt(world.getMap().getRoute(), GameConfig.FIRST_WAVE));
+                if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) {
+                    world.restart();
+                    buildType = null;
+                    sidePanel.showMessage("Build on grass, then start the wave.");
+                }
             }
-            message = "Grunt added.";
+        }
+    }
+
+    void beginBuild() {
+        synchronized (world) {
+            if (world.getState() == GameState.BUILD || world.getState() == GameState.WAVE) {
+                buildType = TowerType.ARROW;
+                sidePanel.showMessage("Press a grass tile to build an Arrow tower. Esc cancels.");
+            }
+        }
+    }
+
+    void startWave() {
+        synchronized (world) {
+            if (world.getState() == GameState.BUILD) {
+                world.startNextWave();
+                sidePanel.showMessage("Wave " + world.getCurrentWave() + " started.");
+            }
+        }
+    }
+
+    void togglePause() {
+        synchronized (world) {
+            world.togglePause();
         }
     }
 
     private void cancelBuild() {
         buildType = null;
-        message = "Build cancelled.";
+        sidePanel.showMessage("Build cancelled.");
     }
 
-    /** Paints the terrain, enemies and resource text from the same simulation frame. */
+    /** Paints the map, objects and overlays from the same simulation frame. */
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
@@ -145,7 +168,7 @@ public final class GamePanel extends JPanel {
             renderAll(g, world.getEnemies());
             renderAll(g, world.getProjectiles());
             drawBuildPreview(g);
-            drawResources(g, world.getPlayer());
+            drawStateOverlay(g);
         }
     }
 
@@ -156,7 +179,8 @@ public final class GamePanel extends JPanel {
     }
 
     private void drawBuildPreview(Graphics2D g) {
-        if (buildType == null || hoveredTile == null) {
+        GameState state = world.getState();
+        if (buildType == null || hoveredTile == null || (state != GameState.BUILD && state != GameState.WAVE)) {
             return;
         }
         int size = GameConfig.TILE_SIZE;
@@ -168,27 +192,36 @@ public final class GamePanel extends JPanel {
         g.fillOval(x + size / 2 - radius, y + size / 2 - radius, 2 * radius, 2 * radius);
         g.setColor(valid ? new Color(0, 160, 60, 115) : new Color(210, 35, 45, 115));
         g.fillRect(x, y, size, size);
+        g.setStroke(new BasicStroke(2f));
+        g.setColor(valid ? new Color(0, 110, 35) : new Color(180, 20, 32));
+        g.drawOval(x + size / 2 - radius, y + size / 2 - radius, 2 * radius, 2 * radius);
+        g.drawRect(x, y, size, size);
     }
 
-    private void drawResources(Graphics2D g, Player player) {
-        // Temporary until the side panel displays resources, messages and controls.
-        String text = "Lives: " + player.getLives() + "  Gold: " + player.getGold()
-                + "  Score: " + player.getScore();
-        FontMetrics metrics = g.getFontMetrics();
-        int padding = 5;
-        int width = Math.max(metrics.stringWidth(KEY_HINT), metrics.stringWidth(message));
-        width = Math.max(width, metrics.stringWidth(text)) + 2 * padding;
-        int lines = message.isEmpty() ? 2 : 3;
-        int left = getWidth() - width - padding;
-        g.setColor(new Color(38, 54, 45));
-        g.fillRoundRect(left, padding, width, lines * metrics.getHeight() + 2 * padding, 8, 8);
-        g.setColor(Color.WHITE);
-        int baseline = 2 * padding + metrics.getAscent();
-        g.drawString(text, left + padding, baseline);
-        if (!message.isEmpty()) {
-            baseline += metrics.getHeight();
-            g.drawString(message, left + padding, baseline);
+    private void drawStateOverlay(Graphics2D g) {
+        GameState state = world.getState();
+        if (state == GameState.BUILD || state == GameState.WAVE) {
+            return;
         }
-        g.drawString(KEY_HINT, left + padding, baseline + metrics.getHeight());
+        g.setColor(new Color(0, 0, 0, 175));
+        g.fillRect(0, 0, getWidth(), getHeight());
+        g.setColor(Color.WHITE);
+        g.setFont(getFont().deriveFont(Font.BOLD, 32f));
+        int middle = getHeight() / 2;
+        if (state == GameState.PAUSED) {
+            drawCentered(g, "PAUSED", middle);
+            return;
+        }
+        drawCentered(g, state == GameState.VICTORY ? "VICTORY" : "GAME OVER", middle - 45);
+        g.setFont(getFont().deriveFont(18f));
+        drawCentered(g, "Score: " + world.getPlayer().getScore(), middle);
+        drawCentered(g, "Waves cleared: " + world.getStats().getWavesCleared()
+                + "    Kills: " + world.getStats().getKills(), middle + 30);
+        drawCentered(g, "Press R to restart", middle + 75);
+    }
+
+    private void drawCentered(Graphics2D g, String text, int baseline) {
+        int x = (getWidth() - g.getFontMetrics().stringWidth(text)) / 2;
+        g.drawString(text, x, baseline);
     }
 }
