@@ -1,12 +1,32 @@
 #!/bin/sh
-# Run from a clean clone of the review commit. Arguments are the package and a fresh output directory.
+# Run in a clean clone of the simulator base. Supply balance/pack-d4 from the
+# commit tagged climb-report-r5 and a fresh results directory.
 set -eu
 e=$(cd "$1" && pwd)
 w=$2
+handoff=$(cd "$e/../.." && pwd)
+checkpoint=balance/pack-d-v2.7-checkpoint.zip
+copy_checkpoint() {
+    cp "$handoff/$checkpoint" "$checkpoint"
+    shasum -a 256 "$checkpoint"
+    shasum -a 256 -c <<'CHECKPOINT'
+40ca4e56d3dbf6f4fba74d3d7559803cfcd7b16cf23dd2a6bd2c47a134df5fdf  balance/pack-d-v2.7-checkpoint.zip
+CHECKPOINT
+}
+
+# Exercise the copy in a fresh destination containing an empty balance directory.
+if [ "$w" = --checkpoint-only ]; then
+    copy_checkpoint
+    exit 0
+fi
+
+test "$(git rev-parse HEAD)" = d20acb67a74a46913911dae2270ecb1cb9efa5f6
+handoff_commit=$(git -C "$handoff" rev-parse --verify 'refs/tags/climb-report-r5^{commit}')
+test "$(git -C "$handoff" rev-parse HEAD)" = "$handoff_commit"
+copy_checkpoint
 (cd "$e" && shasum -a 256 -c bundle.sha256)
 unzip -oq "$e/served-bundle.zip"
 shasum -a 256 -c "$e/web-files.sha256" >/dev/null
-test "$(git rev-parse HEAD)" = d20acb67a74a46913911dae2270ecb1cb9efa5f6
 patch -p1 < "$e/simulator.patch"
 shasum -a 256 -c "$e/source-files.sha256" >/dev/null
 (cd "$e" && sed 's@  balance/pack-d4/@  @' registration.sha256 | shasum -a 256 -c -)

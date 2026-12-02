@@ -24,6 +24,7 @@ The full served-bundle SHA-256 is `3a8b3c56067a58703dd3c2a517b6331a5d4b55cdb2c48
 | Which decisions changed? | [Seed-level comparison](../balance/pack-d4/pair-changes.tsv), [all receipts](../balance/pack-d4/pairs.tsv.gz), [53-row summary](../balance/pack-d4/paired-summary.tsv) |
 | Which screens referred each option? | [Acceptance](../balance/pack-d4/acceptance-screen.tsv), [extended screen](../balance/pack-d4/extended-screen.tsv) |
 | What reproduced in the clean clone? | [Execution log](../balance/pack-d4/clean-reproduction.log), [timed cohorts and forks](../balance/pack-d4/run-timings.tsv), [suite transcripts](../balance/pack-d4/assertions.tsv), [ledger hashes](../balance/pack-d4/fixture-rerun.tsv) |
+| Which historical checkpoint was verified for the handoff? | [Working-tree copy and checksum check](../balance/pack-d4/checkpoint-copy.log), [v2.7 archive](../balance/pack-d-v2.7-checkpoint.zip) |
 | What evidence supports browser qualification? | [Launcher argument checks](../balance/pack-d4/launcher.tsv), [six gate records](../balance/pack-d4/gates.tsv), [attempt register](../balance/pack-d4/attempt-status.tsv) |
 
 ## Method
@@ -34,7 +35,9 @@ The full served-bundle SHA-256 is `3a8b3c56067a58703dd3c2a517b6331a5d4b55cdb2c48
 
 The naive player takes Calm, buys the cheapest affordable attacker, maximizes road coverage and lets countdowns expire. At the selected prices it builds Ballistas. The competent player queues a Ballista per lane, adds a Beacon per lane from floor 2, then compares legal actions by positive marginal gain per gold. It weights a boss at 50% on boss waves, credits support through the affected road centres and receivers, and calls immediately after a leak-free wave on the same floor. The main cohort uses the frozen door and reward choices in §11.1.
 
-For each disputed option, use the first 30 distinct eligible seeds, in ascending order. Reach the first legal affordable opportunity by replaying the same policy, seed and choices in both branches. Force the option in one branch. In the other, choose the highest-ranked legal alternative and hold the declined option at every equivalent site and parent order through the next wave, separately for each Standard carrier. During the opening, buy the next legal queued type at its lane’s maximum-road-coverage tile, breaking ties by row then column. If the hold blocks that type, keep its entry pending and use the ranked alternative. For general purchases use positive marginal gain per gold and the frozen action, roster, row and column tie breaks. A reward fork takes the card or chooses the next card in normal priority order. With no alternative, skip a free pick or retain the shop funds. Resume the reference policy.
+For each disputed option, use the first 30 distinct eligible seeds, in ascending order. Reach the first legal affordable opportunity by replaying the same policy, seed and choices in both branches. For a tower purchase, the take branch forces the highest-ranked legal instance of the tested option. If that purchase builds the affordable type at the head of the opening queue, it consumes one entry even when the ranking selects a different tile. Any other forced purchase leaves the entry pending. On competent Knight seed 0, the ordinary first Ballista at (13,8) covers 11 road centres on the first lane. The forced Ballista at (8,4) covers nine and consumes that same entry. [D4 fork plan](../balance/pack-d4/fork-plan.md) · [Ballista receipts](../balance/pack-d4/pairs.tsv.gz)
+
+The hold branch chooses the best legal alternative under the reference policy and holds the declined option at every equivalent site and parent order through the next wave, separately for each Standard carrier. During the opening, it buys the next legal queued type at its lane’s maximum-road-coverage tile, breaking ties by row then column. If the hold blocks that type, keep its entry pending and use the ranked alternative. For general purchases use positive marginal gain per gold and the frozen action, roster, row and column tie breaks. A reward fork takes the card or chooses the next card in normal priority order. With no alternative, skip a free pick or retain the shop funds. Resume the reference policy.
 
 Compare win, floor, waves cleared, fewer leaks, then lives. Combat ties stay tied. For an economic tie use lower net shards, then lower net gold after the scripted refunds, income and settlement. Each branch needs three decisions in its favour in 30 distinct pairs. A difference of seven or more whole-run wins fails. Tithe compares the plain and mastered Banner on the original tile through the floor and credits the tested Banner’s fee and income once. Each Standard holds its carrier board-wide in either parent order.
 
@@ -50,7 +53,9 @@ On the first floor after the economic fork, Quartermaster uses a Ballista on the
 
 For the Scrap Dealer matched-use run, reserve the first countdown to establish the sale inventory. Build a Chill Beacon on the second specified tile, a fully paid Ballista on the first and a Tesla Coil on the act’s reserve tile, then upgrade the Coil to level 2. The reserve tiles are (7,3), (15,7), (11,5) and (9,4), chosen for Tesla coverage across the act maps. Reserve the full Ballista replacement price. Spend surplus on the Coil’s last upgrade, then Beacon upgrades in level order, and bank the balance for the first later countdown. The Ballista is the only fully paid level-1 attacker. Use the normal footprint ranking for its replacement at the time of sale, then resume ordinary purchases. This measures one funded redeployment independently of the alternative relic’s effect on the opening shopping list.
 
-The prescribed purchase preparations are exclusive to the economic forks. Each uses normal prices, funds and recorded commands. The frozen opening queue resumes with its next unconsumed item. In the D2 Scrap Dealer pilot on trial 3, banking all remaining gold left 28 matched uses and one mismatched pair. The final D2 fork uses the reserve and defensive upgrades. The main and supplemental players ran the ordinary opening.
+Economic preparation purchases use normal prices and funds and consume **zero opening queue entries**. On competent Knight seed 0, floor 2 has one lane. Both Quartermaster branches first build the prescribed Ballista at (12,6), paying 0 gold in the take branch and 60 in the hold branch. Both then spend 60 gold on the queued Ballista at (14,3) before building the queued Chill Beacon. The main and supplemental players use the ordinary opening. [Seed-level purchase receipts](../balance/pack-d4/pairs.tsv.gz)
+
+The historical account of the D2 trial-3 Scrap Dealer pilot reports 28 matched uses and one mismatched pair when the policy banked all remaining gold. The seed-level pilot receipts were not retained. The final D2 fork used the reserve and defensive upgrades, and its receipts show 30 matched uses and zero mismatches. [Final D2 fork counts](../balance/pack-d2/paired-summary.tsv)
 
 For each option, stop at the first ascending prefix with 30 eligible wins, 30 takers and 30 decliners, or at the specified ceiling. Use 2199 for acceptance and 6199 for the extension. Either main or combined screen can refer an option to the paired test. The comparison also includes every option paired in D2 or referred on any ladder-qualified D3 configuration, using the same suspect list across these candidates. [Supplemental runs](../balance/pack-d3/supplemental.tsv.gz) · [Both branches and commands](../balance/pack-d4/pairs.tsv.gz)
 
@@ -86,6 +91,8 @@ The design was v2.7 at the start of this handoff. The archived checkpoint contai
 
 Wins are out of 200, in Squire / Knight / Warlord order. An earlier v2.5 pilot changed base gold 240 → 420, per-floor gold 30 → 115 and Warden HP 4,500 → 2,200. It produced naive 175/106/18 and competent 44/13/0. The v2.6 revision changed the reference policy. We restored baseline numbers, recalibrated, and treated that pilot as one of eight tuning iterations.
 
+Batch wall times for rounds 0–7 are **historically reported** in the “Tuning log” of `docs/climb-balance-report.md` inside the [v2.7 checkpoint](../balance/pack-d-v2.7-checkpoint.zip).
+
 | v2.6 round | Changes | Naive wins | Competent wins | Naive Knight median floor | Batch seconds |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Untuned v2.6 | 0 / 0 / 0 | 0 / 0 / 0 | 2.0 | 3.990 |
@@ -107,10 +114,15 @@ The initial all-loss cohort motivated three different interventions in round 1: 
 
 ## Pack D2 tuning history
 
-Every row below used a complete 1,200-run cohort and eight paired comparisons of 30 seeds each. The first four proposals are independent changes from v2.9. Trials 5 and 6 each start from trial 3. Figures are wins per 200, ordered Squire / Knight / Warlord. Each trial directory contains its full numerical manifest, cohort and both branches’ actions. Trial 1 used the inherited v2.8 runner label while testing the v2.9 source numbers. [Trial evidence](../balance/pack-d2/iterations/)
+The v2.9 control already passed the difficulty ladder. Naive Knight won 2/200 with median floor 4. All eight choices targeted by D2 failed their paired test on the control, so D2 changed the numbers to improve option balance. [Control cohort](../balance/pack-d2/main.tsv.gz) · [Control option verdicts](../balance/pack-d2/paired-summary.tsv)
+
+Each of the six trials used a complete 1,200-run cohort and eight paired comparisons of 30 seeds each. The first four proposals are independent changes from v2.9. Trials 5 and 6 each start from trial 3. Figures are wins per 200, ordered Squire / Knight / Warlord. Each trial directory contains its full numerical manifest, cohort and both branches’ actions. Trial 1 used the inherited v2.8 runner label while testing the v2.9 source numbers. [Trial evidence](../balance/pack-d2/iterations/)
+
+Batch wall times for trials 1–5 are **historically reported** in the D2 report at commit `8b39739`. The retained batch timing record also gives trial 6 as 145.926 seconds for 1,200 runs on eight workers. [D2 report, trial table](https://github.com/HONGKONGBALL/3206project/blob/8b39739cacb9001fc51329648b217a93b6417f79/docs/climb-balance-report.md#pack-d2-tuning-history) · [Trial 6 timing record](../balance/pack-d3/batch-timings.tsv)
 
 | Trial | Numbers changed | Naive | Competent | Disputed options passing | Seconds |
 | --- | --- | --- | --- | --- | --- |
+| Control | v2.9 baseline | 28 / 2 / 0 | 156 / 92 / 43 | 0 of 8 | — |
 | 1 | Ballista upgrades 45/70 → 35/55 gold, Tesla interval .38 → .40 s, Venom build 75 → 70 gold, Deep Freeze interval 6 → 4 s, Siege Bolt interval 1.4 → 1.15 s, Bombard masteries 75 → 50 gold. | 28 / 2 / 0 | 115 / 61 / 40 | Ballista, Tesla Coil | 37.457 |
 | 2 | Ballista L2/L3 damage 76/104 → 80/112, Tesla L1 damage 14 → 13, Venom dose 8/12/17 → 12/16/22 per second, Siege Bolt interval 1.4 → 1.1 s, Deep Freeze 6 → 3 s, Cluster factor .55 → .85, Napalm 12 → 24/s, Bombard masteries 75 → 45 gold. | 28 / 2 / 0 | 177 / 116 / 62 | Ballista, Venom Spire, Deep Freeze | 40.498 |
 | 3 | Ballista L2 damage 76 → 80, Tesla interval .38 → .40 s, Venom dose 8/12/17 → 12/16/22 per second, Siege Bolt interval 1.4 → 1.05 s, Ballista masteries 90 → 45 gold, Deep Freeze interval 6 → 3 s, Cluster factor .55 → .85, Napalm 12 → 24/s, Bombard masteries 75 → 35 gold and Bombard upgrades 55/65 → 40/40 gold. | 28 / 2 / 0 | 181 / 129 / 63 | Ballista, Tesla Coil, Venom Spire, Standard Bombard | 85.136 |
@@ -124,14 +136,14 @@ D2 trials 1 and 2 tested affordability and damage at different levels. Trial 4 t
 
 Trial 1 missed both competent Squire (115/200, 57.5%, below 75%) and Knight (61/200, 30.5%, below 40%). Trial 4 missed Knight (70/200, 35%). Trial 2 exceeded the Warlord ceiling by two wins. Trials 3 and 5 exceeded the Squire and Warlord ceilings by one and three wins respectively. Trial 6 won 175/129/55, but its 1.25 Warlord multiplier gives 185.625% HP and shield with Giant’s Rime and Thick Hides. D2 retained v2.9 after its hard-coded quote check failed. The production door already used the live modifiers. D3 corrected the test expectation, which had fixed the Warlord/Rime value at 178.2%, to derive the expected quote from the difficulty multiplier. The product is 1.25 × 1.10 × 135% = 185.625%.
 
-The original Knight forks identify three directional problems in **exclusive whole-run wins**: Ballista 1 take / 9 hold, Tesla 11/1 and Venom 1/8. With the corrected hold, the selected candidate gives 2/5, 8/3 and 3/6, respectively. Those changes brought all three inside the six-win cap. Each row below gives the reason for retaining a numerical change and the comparison that bears on it. Trial 3 bundled the tower changes. Trial 6 varied difficulty factors from that same parent. [v2.9 fork counts](../balance/pack-d2/paired-summary.tsv) · [Trial 3](../balance/pack-d2/iterations/3/paired-summary.tsv) · [Selected fork counts](../balance/pack-d4/paired-summary.tsv)
+The original Knight forks identify three directional problems in **exclusive whole-run wins**: Ballista 1 take / 9 hold, Tesla 11/1 and Venom 1/8. With the corrected hold, the selected candidate gives 2/5, 8/3 and 3/6, respectively. All three selected margins are inside the six-win cap. Each row below gives the reason for retaining a numerical change and the comparison that bears on it. Trial 3 bundled the tower changes. Trial 6 varied difficulty factors from that same parent. [v2.9 fork counts](../balance/pack-d2/paired-summary.tsv) · [Trial 3](../balance/pack-d2/iterations/3/paired-summary.tsv) · [Selected numbers with the historical comparator](../balance/pack-d3/paired-summary.tsv) · [Selected numbers with the corrected comparator](../balance/pack-d4/paired-summary.tsv)
 
 | Retained change from v2.9 | Problem and intended mechanism | Measured comparison |
 | --- | --- | --- |
 | Squire HP/shield .85→.88 | Trial 3 exceeded the Squire ceiling by one win. Increase durability only on this difficulty. | Competent Squire 181→175/200. |
 | Warlord HP/shield 1.20→1.25 | Trial 3 exceeded the Warlord ceiling by three wins. Increase the HP/shield load per wave. | Warlord 63→55/200. Knight stayed at 129. |
 | Ballista L2 damage 76→80 | The build fork favored holding. Raise the value of the first upgrade while preserving the L1 price, footprint and pierce count. | Ballista passed in trial 3 and the selected candidate. |
-| Tesla interval .38→.40 s | Its take branch exceeded the win-gap cap. Reduce shot and chain frequency while keeping its jump rules. | The take-only win margin fell from ten in the historical comparison to five on the corrected fork. |
+| Tesla interval .38→.40 s | Its take branch exceeded the win-gap cap. Reduce shot and chain frequency while keeping its jump rules. | Exclusive take/hold wins on v2.9 were 11/1 (margin +10). With the historical comparator, the selected numerical package gave 7/3 (+4). Correcting the hold on those same numbers gave 8/3 (+5). The first change measures the whole tuning package. The second measures the comparator correction. |
 | Venom dose 8/12/17→12/16/22 HP/s | Its take branch lost too often. Increase HP pressure against armor and shields while keeping poison duration and targeting. | The seven-win hold advantage became three. The selected L3 dose inside Brittle is 30.8 HP/s. |
 | Siege Bolt interval 1.40→1.05 s | Late Ballista masteries produced little gameplay separation. More high-damage piercing shots should shorten armored engagements. | Warden kill 111 ticks earlier in the lane comparison below. Siege Bolt’s selected run fork still has 0/30 gameplay decisions either way. |
 | Ballista mastery fees 90→45 | Let either mastery compete against ordinary purchases at an earlier countdown. | The selected forks still yield 0–0 gameplay for both Siege Bolt and Repeater. Price accessibility alone establishes no run-level advantage. |
@@ -146,6 +158,8 @@ The act-II price hypothesis remains open. D3 trial 1 as a whole changed Ballista
 ## Pack D3 tuning history
 
 The candidate rankings and paired counts in this section are the historical D3 measurements. The D4 rerun below supplies the release verdicts.
+
+Batch wall times for D3 trials 1–4 are **historically reported** in the D3 report at commit `621fafb`. [D3 report, trial table](https://github.com/HONGKONGBALL/3206project/blob/621fafb565f19f88efdaafb5bebf6a58fd1b39e3/docs/climb-balance-report.md#pack-d3-tuning-history)
 
 | Trial | Numerical change and parent | Naive S/K/W | Competent S/K/W | 30-pair passes in focused main screen | Batch seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +178,9 @@ Trial 1 shows how the Bombard fork can matter on act II. On seed 9, buying Clust
 
 On the adopted trial-6 control, Frostbite was occasionally the better purchase. The first 30 forks gave it one exclusive run win and one other gameplay decision. Holding likewise won one run and one other decision. Both branches therefore fell one seed short. This differs from the earlier v2.9 result, where taking never won a gameplay comparison.
 
-**Selected D2 trial 6.** Trial 2 closed War Banner but reopened Bombard Standard, Plague, Corrosion and Glass Spire. Trial 4 closed Deep Freeze but reopened Bombard Standard, Brittle and Plague. Trial 3 reproduced the same set of 34 individual passes as the control with seven additional changes. The saved cohorts establish ladder passes for trials 2, 3 and 4. Their four-suite assertion status is **insufficient evidence** because their individual test outputs were not retained. The selected candidate’s four fresh assertion transcripts are available in the [suite index](../balance/pack-d4/assertions.tsv). The control keeps the Ballista, Tesla Coil, Venom Spire and Bombard Standard passes. The records identify each comparison by cohort hash and stat manifest. [Candidate-by-candidate evidence](../balance/pack-d3/release/candidate-comparison.tsv)
+**Selected D2 trial 6.** The historical D3 comparator tied the control and D3 trial 3 at 34 passes. D4 reran only the selected control under the corrected comparator, yielding 34 passes. The ranking of D3 trials 2, 3 and 4 relative to the control under that comparator remains unresolved.
+
+In the historical comparison, trial 2 closed War Banner but reopened Bombard Standard, Plague, Corrosion and Glass Spire. Trial 4 closed Deep Freeze but reopened Bombard Standard, Brittle and Plague. Trial 3 reproduced the same set of 34 individual passes as the control with seven additional changes. The saved cohorts establish ladder passes for trials 2, 3 and 4. Their four-suite assertion status is **insufficient evidence** because their individual test outputs were not retained. The selected candidate’s four fresh assertion transcripts are available in the [suite index](../balance/pack-d4/assertions.tsv). The control keeps the Ballista, Tesla Coil, Venom Spire and Bombard Standard passes. The records identify each comparison by cohort hash and stat manifest. [Candidate-by-candidate evidence](../balance/pack-d3/release/candidate-comparison.tsv)
 
 | Ladder-qualified candidate | Passed options | Failed options | Insufficient evidence | Named D3 debts passing | Paired seeds across rows |
 | --- | --- | --- | --- | --- | --- |
@@ -186,6 +202,8 @@ These comparisons replay the §11.1 straight lane using v2.9 game code at `8b397
 | Deep Freeze / Brittle against bosses | Warden escaped at ticks 2631 / 2522 | Warden escaped at ticks 2659 / 2522 | Deep Freeze bought more time on this lane. Against the Treant, Brittle still removed more HP: its gain over the companion was 50.28 percentage points against 36.41 for Deep Freeze in both builds. |
 
 The prices determine when these roles can first appear in a run. The 30-pair Knight verdicts count wins, floors, waves, leaks and lives. That distinction explains how the lane can show a faster Warden kill while the Siege Bolt purchase still fails its run-level test. The separate boss fixtures exercise the Colossus family’s HP and split timing and the Giant’s distance-limited freeze and thaw. [Candidate scores](../balance/pack-d3/release/selected/role-scores.tsv) · [v2.9 scores](../balance/pack-d3/release/v2.9/role-scores.tsv) · [Boss events](../balance/pack-d3/fixtures/boss-fixtures.tsv)
+
+The role comparisons cover six masteries across seven enemy columns from v2.9 to the selected build. From the original baseline to the selected build, three questions remain **open**. How much did Tesla’s shorter firing interval and longer range improve its performance against packs? Did higher Raider HP make armor counters more valuable? Did lower Warden HP reduce the need for sustained boss damage? The historical cohorts varied these numbers together with other adjustments. [Pack D tuning history](#pack-d-tuning-history) · [Encounter roster](../balance/pack-d3/release/MasteryEncounters.java)
 
 ## Option adoption and forks
 
@@ -378,7 +396,11 @@ The signed high-bit draw vectors are pinned to the original stat manifest. Seed 
 
 Each fixed trace includes spawns, health and shield changes, targets, impacts, range changes, escapes, purchases and wallet balances. Four level-one Ballistas supply 94.55 raw DPS and 3.64 shots/s against 68.75 incoming Goblin HP/s and 3.75 hits/s required. On floor 5, 568 HP plus 262 shield requires eight 104-damage hits before refill. The Colossus and its descendants have 9,760 HP in total. The Giant froze only the Standard at distance 2.5 from tick 420 through 569. Its personal clock and aura resumed on 570. [Opening and shield arithmetic](../balance/pack-d3/fixtures/fixed-map-arithmetic.tsv) · [Boss events](../balance/pack-d3/fixtures/boss-fixtures.tsv)
 
-On seed 0 the competent Knight cleared both Mill Stream branches. Champions paid 11 shards, including two for the omen and three for the kills. Calm paid six. The separate fourth kill left the kill award at three. The camp fork bought its 14-shard blueprint from 17, then rerolled for three. The purchased slot stayed sold. [Door settlements](../balance/pack-d3/fixtures/champions-summary.tsv) · [Per-wave Champions](../balance/pack-d3/fixtures/champions-waves.tsv) · [Camp cards and wallets](../balance/pack-d3/fixtures/camp.tsv)
+**Door wallets and Champion kill cap — passed.** On seed 0 the competent Knight cleared both Mill Stream branches. The Champions branch spawned four Champions, killed three and posted 11 shards. Calm posted 6. A separate fixture compared four Champion kills with zero under otherwise identical conditions. The award increased by three shards, as required by the cap. [Door settlements](../balance/pack-d3/fixtures/champions-summary.tsv) · [Per-wave Champions](../balance/pack-d3/fixtures/champions-waves.tsv)
+
+**Separate production entries for the omen and kill awards (§11.1) — insufficient evidence.** The checker reconstructs +2 from the chosen omen and +3 from the recorded kills. The Champions wallet reconciles to 4 base + 2 savings + 2 omen + 3 kills = 11. The Calm wallet reconciles to 4 base + 2 savings = 6. Closing this item requires capturing both raw award entries at production settlement for each door. [Settlement checker](../src/towerdefense/climb/sim/ChampionDoorCheck.java) · [Production settlement](../src/towerdefense/climb/run/FloorReward.java)
+
+The camp fork bought its 14-shard blueprint from 17, then rerolled for three. The purchased slot stayed sold. [Camp cards and wallets](../balance/pack-d3/fixtures/camp.tsv)
 
 The outgoing Lone Watch bolt dealt 31.2. The Napalm shell retained 108 damage and its patch retained 28.8 HP/s after the adjacent build and source sale. The phased Wraith first accepted the transferred dose at tick 192. [Firing and transfer events](../balance/pack-d3/fixtures/firing-plague.tsv) · [Warden score and summoned Wraith rewards](../balance/pack-d3/fixtures/summit-scoring.tsv)
 
@@ -439,13 +461,16 @@ Repeat the affected 30 distinct pairs and apply the three-decisions-per-side and
 
 ## Reproducing the evidence
 
-Use Temurin 21.0.13.1, Python 3, Node.js and Git with `clone --revision`. Start from a local repository containing review commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6` and the retained D4 evidence directory. The base commit supplies the D3 archives and the older sources. The D4 package supplies the exact launcher, simulator patch, plan and corrected comparison files.
+The handoff revision is **the commit tagged `climb-report-r5`**. The lead will tag the report, amended recipe and historical ZIP together. After publication, use a local repository containing that tag and the simulator base commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6`. Use Temurin 21.0.13.1, Python 3, Node.js and Git with `clone --revision`.
+
+The first checkout supplies the tagged report, recipe, D4 evidence package and historical archive at `balance/pack-d-v2.7-checkpoint.zip`. The second checkout supplies the older simulator sources and D3 fixtures. The recipe copies the archive from the handoff into the simulator checkout at the same relative path and checks its SHA-256 before rebuilding. [Historical archive](../balance/pack-d-v2.7-checkpoint.zip) · [Reproduction recipe](../balance/pack-d4/reproduce.sh)
 
 ```sh
 set -eu
 repo=$PWD
-package="$repo/balance/pack-d4"
 scratch=$(mktemp -d)
+git clone --quiet --branch climb-report-r5 "$repo" "$scratch/handoff"
+package="$scratch/handoff/balance/pack-d4"
 git clone --quiet --revision=d20acb67a74a46913911dae2270ecb1cb9efa5f6 "$repo" "$scratch/tree"
 (cd "$scratch/tree" && sh "$package/reproduce.sh" "$package" "$scratch/results")
 ```
@@ -454,7 +479,9 @@ The script verifies the retained ZIP hash, restores its complete `web/` director
 
 `FixedMapChecks` writes the four map ledgers and their independent replays. `WinnerSummit` selects the lowest winning competent Knight seed from the freshly generated main cohort and replays its summit. `ChampionDoorCheck` supplies both door traces. The verifier appends the published `fixtureLabel` and `statManifest` columns to the raw TSVs, preserving row order, tabs and LF endings. For each event stream it checks the original, the independent replay, the decompressed published archive and the two published SHA-256 values. It also checks the 18 existing fixtures and four supporting summaries or command lists. [Executable recipe](../balance/pack-d4/reproduce.sh) · [Archive conversion and checks](../balance/pack-d4/verify-ledgers.py) · [Published replay digests](../balance/pack-d3/fixtures/replay-digests.tsv)
 
-The clean clone completed the recipe successfully. The 18 fixture payloads, four map ledgers, two door ledgers, winning summit and four supporting files all matched. The two versions of the mastery encounters, Mill command and loop traces, four suite transcripts, both cohort files, corrected receipts, option summary and screen audits also matched. [Clean execution record](../balance/pack-d4/clean-reproduction.log) · [29 payload comparisons](../balance/pack-d4/fixture-rerun.tsv)
+The earlier D4 clean-clone run reproduced the release evidence. The 18 fixture payloads, four map ledgers, two door ledgers, winning summit and four supporting files all matched. The two versions of the mastery encounters, Mill command and loop traces, four suite transcripts, both cohort files, corrected receipts, option summary and screen audits also matched. [D4 clean execution record](../balance/pack-d4/clean-reproduction.log) · [29 payload comparisons](../balance/pack-d4/fixture-rerun.tsv)
+
+The checkpoint-copy check **passed on the working tree prepared for the `climb-report-r5` tag** on 3 December. The amended recipe copied the historical ZIP into a fresh staging directory. The destination matched the source byte for byte and verified against the expected SHA-256, `40ca4e56d3dbf6f4fba74d3d7559803cfcd7b16cf23dd2a6bd2c47a134df5fdf`. [Working-tree check output](../balance/pack-d4/checkpoint-copy.log)
 
 ## Numbers changed since design v2.9
 

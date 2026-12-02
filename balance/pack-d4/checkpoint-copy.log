@@ -1,0 +1,8 @@
+Tower Climb historical checkpoint copy verification
+Run time: 2026-12-03T05:17:18+08:00
+Source: balance/pack-d-v2.7-checkpoint.zip in the working tree prepared for climb-report-r5
+Destination: balance/pack-d-v2.7-checkpoint.zip in a fresh staging directory
+Invocation from staging: sh "$package/reproduce.sh" "$package" --checkpoint-only
+40ca4e56d3dbf6f4fba74d3d7559803cfcd7b16cf23dd2a6bd2c47a134df5fdf  balance/pack-d-v2.7-checkpoint.zip
+balance/pack-d-v2.7-checkpoint.zip: OK
+Independent source/destination byte comparison: identical
