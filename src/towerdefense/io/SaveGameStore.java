@@ -21,6 +21,10 @@ public final class SaveGameStore {
 
     /** Writes a complete snapshot to the given file. */
     public static void save(File file, SaveData data) throws IOException {
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
         try (ObjectOutputStream output = new ObjectOutputStream(new FileOutputStream(file))) {
             output.writeObject(data);
         }

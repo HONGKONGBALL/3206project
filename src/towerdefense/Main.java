@@ -30,11 +30,12 @@ public final class Main {
     /** Loads the level and schedules the window or a startup error on the EDT. */
     public static void main(String[] args) {
         try {
-            File level = new File(GameConfig.LEVEL_FILE);
+            File root = args.length == 0 ? null : new File(args[0]);
+            File level = new File(root, GameConfig.LEVEL_FILE);
             GameMap map = MapLoader.load(level);
-            loadBackground(level, map);
-            Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
-            World world = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+            loadBackground(new File(root, GameConfig.BACKGROUND_DIR), level, map);
+            Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
+            World world = new World(map, WaveLoader.load(new File(root, GameConfig.WAVE_FILE)));
             world.enableAutoStart();
             SwingUtilities.invokeLater(() -> new GameFrame(world).start());
         } catch (IOException | ConfigFormatException e) {
@@ -46,9 +47,9 @@ public final class Main {
         }
     }
 
-    private static void loadBackground(File level, GameMap map) throws IOException {
+    private static void loadBackground(File directory, File level, GameMap map) throws IOException {
         String name = level.getName();
-        File file = new File(GameConfig.BACKGROUND_DIR, name.substring(0, name.lastIndexOf('.')) + ".png");
+        File file = new File(directory, name.substring(0, name.lastIndexOf('.')) + ".png");
         if (file.exists()) {
             BufferedImage image = ImageIO.read(file);
             if (image == null) {

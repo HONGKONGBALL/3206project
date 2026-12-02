@@ -3,3 +3,8 @@ sources.txt
 .DS_Store
 data/scores.txt
 data/savegame.dat
+/web/game.jar
+/web/data/
+/web/assets/
+/.web-classes/
+/.claude/

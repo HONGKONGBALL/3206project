@@ -14,7 +14,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -578,7 +577,10 @@ public final class HeadlessSimulation {
     }
 
     private static void testHighScores() throws IOException, ConfigFormatException {
-        File directory = Files.createTempDirectory("tower-scores-").toFile();
+        File directory = File.createTempFile("tower-scores-", ".tmp");
+        if (!directory.delete() || !directory.mkdir()) {
+            throw new IOException("Cannot create temporary directory " + directory);
+        }
         directory.deleteOnExit();
         File file = new File(directory, "scores.txt");
         file.deleteOnExit();
@@ -599,7 +601,9 @@ public final class HeadlessSimulation {
             assert entry.getName().equals(best.get(i).getName()) && entry.getScore() == scores[index];
             assert entry.getWavesCleared() == index && entry.getDate().equals("2026-12-02");
         }
-        Files.writeString(file.toPath(), "Player, 20, 1, 2026-12-02\nbroken\n");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            writer.write("Player, 20, 1, 2026-12-02\nbroken\n");
+        }
         try {
             store.load();
             assert false : "Expected a score format error.";

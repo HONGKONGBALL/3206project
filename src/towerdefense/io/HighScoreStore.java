@@ -72,6 +72,10 @@ public final class HighScoreStore {
         List<ScoreEntry> entries = new ArrayList<>(load());
         entries.add(entry);
         List<ScoreEntry> best = ranked(entries);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             for (ScoreEntry result : best) {
                 writer.write(result.getName() + ", " + result.getScore() + ", "

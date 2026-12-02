@@ -44,9 +44,7 @@ public final class GameLoop implements Runnable {
             int steps = 0;
             while (running && accumulated >= GameConfig.STEP
                     && steps < GameConfig.MAX_STEPS_PER_ITERATION) {
-                synchronized (world) {
-                    world.update(GameConfig.STEP);
-                }
+                stepWorld();
                 accumulated -= GameConfig.STEP;
                 steps++;
             }
@@ -57,6 +55,13 @@ public final class GameLoop implements Runnable {
                 stop();
                 Thread.currentThread().interrupt();
             }
+        }
+    }
+
+    // CheerpJ failed when this synchronized block was inside the long-running loop.
+    private void stepWorld() {
+        synchronized (world) {
+            world.update(GameConfig.STEP);
         }
     }
 

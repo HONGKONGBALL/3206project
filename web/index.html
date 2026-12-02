@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EE3206 Tower Defense</title>
+  <style>
+    body { background: #19221e; color: #eef1ed; font: 1rem/1.5 system-ui, sans-serif; margin: 0; }
+    main { max-width: 1016px; margin: auto; padding: 1rem; }
+    h1, h2 { line-height: 1.2; }
+    #display { overflow-x: auto; }
+    #game { width: 1016px; height: 540px; background: #121914; }
+    #status { overflow-wrap: anywhere; }
+    li { margin: .4rem 0; }
+  </style>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body>
+  <main>
+    <h1>EE3206 Tower Defense</h1>
+    <div id="display"><div id="game"></div></div>
+    <p id="status" role="status">The first start takes a while because the Java runtime is downloaded.</p>
+    <h2>Controls</h2>
+    <ul>
+      <li>Click grass to open the build menu. Hover over a tower option to see its range, then click to build. Click a tower for its actions. Right-click to close either menu.</li>
+      <li><b>1 / 2 / 3</b> builds Arrow / Cannon / Ice on the build menu’s tile, or on the tile under the pointer when the build menu is closed.</li>
+      <li>With a tower selected, <b>U</b> upgrades, <b>T</b> cycles Arrow or Cannon targeting, <b>S</b> sells, and <b>M</b> fuses a matching pair.</li>
+      <li><b>Space</b> starts the next wave during the countdown. <b>Esc</b> pauses or resumes. <b>F</b> switches between 1× and 2× speed.</li>
+      <li><b>K / L</b> saves or loads during the build phase. <b>R</b> restarts after victory or defeat.</li>
+    </ul>
+  </main>
+  <script type="module">
+    const status = document.getElementById("status");
+    try {
+      const base = "/app" + location.pathname.replace(/[^/]*$/, "");
+      await cheerpjInit({ version: 21 });
+      cheerpjCreateDisplay(1016, 540, document.getElementById("game"));
+      await cheerpjRunJar(base + "game.jar", base);
+      status.textContent = "The game was closed. Reload the page to play again.";
+    } catch (error) {
+      status.textContent = String(error);
+    }
+  </script>
+</body>
+</html>

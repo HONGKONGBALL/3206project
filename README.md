@@ -48,6 +48,12 @@ java -cp bin towerdefense.Main
 
 Start the game from the project root each time. It reads `data/` and `assets/` relative to the current directory. A **Level loading error** dialog gives the reason a level or image could not be loaded. If it reports a missing file, check the working directory and the file named in the message.
 
+## Play in the browser (CheerpJ)
+
+Run `sh build-web.sh` from the project root. It builds `web/game.jar` and copies the game data and assets alongside `web/index.html`.
+
+Serve the `web/` folder over HTTP with a server that supports Range requests, then open the served page. Opening the HTML file directly from disk will not start the game. CheerpJ downloads the Java runtime on first launch. Scores and saved games are kept in the browser’s storage for the site.
+
 ## How to play
 
 You start with 20 lives and 150 gold. Click empty grass near the road, then click a tower option to build it. Towers attack automatically. Enemies follow the road from spawn to base. Each escape costs lives according to the enemy type. Clear the last wave with at least one life to win. Losing the last life ends the game.
