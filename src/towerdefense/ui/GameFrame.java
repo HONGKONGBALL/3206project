@@ -28,6 +28,12 @@ public final class GameFrame extends JFrame {
         setContentPane(panel);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
+            /** Gives the map keyboard focus when the window opens. */
+            @Override
+            public void windowOpened(WindowEvent event) {
+                panel.requestFocusInWindow();
+            }
+
             /** Stops the game before closing its window. */
             @Override
             public void windowClosing(WindowEvent event) {

@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Checks level geometry, map diagnostics and a Grunt's timed escape.
+ * Description: Checks map loading, enemy movement, tower placement and Arrow combat.
  */
 package towerdefense.test;
 
@@ -19,7 +19,13 @@ import java.util.List;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Grunt;
+import towerdefense.entity.projectile.Projectile;
+import towerdefense.entity.tower.Tower;
+import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.ConfigFormatException;
+import towerdefense.exception.GameException;
+import towerdefense.exception.InsufficientGoldException;
+import towerdefense.exception.InvalidPlacementException;
 import towerdefense.io.MapLoader;
 import towerdefense.map.GameMap;
 import towerdefense.map.PathRoute;
@@ -33,7 +39,7 @@ public final class HeadlessSimulation {
     }
 
     /** Runs the milestone tests with Java assertions enabled. */
-    public static void main(String[] args) throws IOException, ConfigFormatException {
+    public static void main(String[] args) throws IOException, GameException {
         boolean assertionsEnabled = false;
         assert assertionsEnabled = true;
         if (!assertionsEnabled) {
@@ -43,6 +49,8 @@ public final class HeadlessSimulation {
         testLevelGeometry();
         testBadMaps();
         testGruntEscape();
+        testTowerPlacement();
+        testArrowKill();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -135,5 +143,69 @@ public final class HeadlessSimulation {
         world.update(GameConfig.STEP);
         assert world.getPlayer().getLives() == 19 && world.getPlayer().getGold() == 150;
         System.out.println("T3 PASS (" + steps + " steps, " + elapsed + " s)");
+    }
+
+    private static void testTowerPlacement() throws IOException, GameException {
+        World world = new World(MapLoader.load(LEVEL));
+        checkInvalidPlacement(world, -1, 0);
+        checkInvalidPlacement(world, 1, 1);
+        checkInvalidPlacement(world, 10, 0);
+        world.placeTower(TowerType.ARROW, 0, 0);
+        checkInvalidPlacement(world, 0, 0);
+
+        world.getPlayer().spend(83);
+        assert world.getPlayer().getGold() == 17;
+        assert world.canPlace(1, 0);
+        try {
+            world.placeTower(TowerType.ARROW, 1, 0);
+            assert false : "Expected insufficient gold.";
+        } catch (InsufficientGoldException e) {
+            assert e.getRequired() == 50 && e.getAvailable() == 17;
+        }
+        assert world.getPlayer().getGold() == 17;
+        assert world.canPlace(1, 0) && world.getTowers().size() == 1;
+        System.out.println("T5 PASS");
+    }
+
+    private static void checkInvalidPlacement(World world, int col, int row)
+            throws InsufficientGoldException {
+        int gold = world.getPlayer().getGold();
+        int towers = world.getTowers().size();
+        assert !world.canPlace(col, row);
+        try {
+            world.placeTower(TowerType.ARROW, col, row);
+            assert false : "Expected invalid placement at " + col + ", " + row;
+        } catch (InvalidPlacementException e) {
+            assert world.getPlayer().getGold() == gold;
+            assert world.getTowers().size() == towers;
+        }
+    }
+
+    private static void testArrowKill() throws IOException, GameException {
+        GameMap map = MapLoader.load(LEVEL);
+        World world = new World(map);
+        Tower tower = world.placeTower(TowerType.ARROW, 2, 2);
+        Grunt grunt = new Grunt(map.getRoute(), GameConfig.FIRST_WAVE);
+        world.addEnemy(grunt);
+
+        world.update(GameConfig.STEP);
+        assert world.getProjectiles().size() == 1;
+        Projectile arrow = world.getProjectiles().get(0);
+        assert arrow.getX() == tower.getX() && arrow.getY() == tower.getY();
+        int steps = 1;
+        while (!world.getEnemies().isEmpty() && steps * GameConfig.STEP < 22.1) {
+            world.update(GameConfig.STEP);
+            steps++;
+        }
+        assert grunt.getHp() == 0 && !grunt.isAlive() && world.getEnemies().isEmpty();
+        assert world.getPlayer().getGold() == 105;
+        assert world.getPlayer().getScore() == 50;
+        assert world.getPlayer().getLives() == 20;
+        for (int i = 0; i < 5; i++) {
+            world.update(GameConfig.STEP);
+        }
+        assert world.getEnemies().isEmpty() && world.getProjectiles().isEmpty();
+        assert world.getPlayer().getGold() == 105 && world.getPlayer().getScore() == 50;
+        System.out.println("T6 PASS");
     }
 }

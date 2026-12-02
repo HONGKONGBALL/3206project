@@ -7,6 +7,8 @@
  */
 package towerdefense.core;
 
+import towerdefense.exception.InsufficientGoldException;
+
 /** Owns the player's resources for one game. */
 public final class Player {
     private int gold = GameConfig.STARTING_GOLD;
@@ -38,14 +40,13 @@ public final class Player {
         gold += amount;
     }
 
-    /** Pays a nonnegative amount if affordable and returns whether payment succeeded. */
-    public boolean spend(int amount) {
+    /** Pays a nonnegative amount, throwing a checked exception if gold is insufficient. */
+    public void spend(int amount) throws InsufficientGoldException {
         checkAmount(amount);
         if (amount > gold) {
-            return false;
+            throw new InsufficientGoldException(amount, gold);
         }
         gold -= amount;
-        return true;
     }
 
     /** Deducts a nonnegative number of lives, stopping at zero. */

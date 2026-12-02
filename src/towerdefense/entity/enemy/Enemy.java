@@ -7,6 +7,7 @@
  */
 package towerdefense.entity.enemy;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import towerdefense.core.GameConfig;
@@ -17,6 +18,9 @@ import towerdefense.map.PathRoute;
 
 /** Shared statistics and route movement for enemies. */
 public abstract class Enemy extends GameObject {
+    private static final int BAR_WIDTH = 28;
+    private static final int BAR_HEIGHT = 4;
+    private static final int BAR_OFFSET = 21;
     private final PathRoute route;
     private final Sprite sprite;
     private double heading;
@@ -55,10 +59,21 @@ public abstract class Enemy extends GameObject {
         heading = route.headingAt(distanceTravelled);
     }
 
-    /** Draws the enemy facing along its current route segment. */
+    /** Draws the facing sprite with a health bar above it. */
     @Override
     public void render(Graphics2D g) {
         sprite.draw(g, getX(), getY(), heading);
+        int left = (int) Math.round(getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
+        int top = (int) Math.round(getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
+        g.setColor(Color.DARK_GRAY);
+        g.fillRect(left, top, BAR_WIDTH, BAR_HEIGHT);
+        g.setColor(Color.GREEN);
+        g.fillRect(left + 1, top + 1, (BAR_WIDTH - 2) * hp / maxHp, BAR_HEIGHT - 2);
+    }
+
+    /** Reduces current hit points, stopping at zero. */
+    public void takeDamage(int amount) {
+        hp = Math.max(0, hp - amount);
     }
 
     /** Returns the distance travelled from spawn in tiles. */
