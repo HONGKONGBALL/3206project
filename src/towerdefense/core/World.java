@@ -14,6 +14,8 @@ import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.EnemyFactory;
 import towerdefense.entity.fx.Burst;
 import towerdefense.entity.fx.FloatingText;
+import towerdefense.entity.fx.Particles;
+import towerdefense.entity.fx.SpriteEffect;
 import towerdefense.entity.fx.VisualEffect;
 import towerdefense.entity.projectile.Projectile;
 import towerdefense.entity.tower.Tower;
@@ -32,6 +34,7 @@ public final class World {
     private final GameStats stats = new GameStats();
     private final List<GameListener> listeners = new ArrayList<>();
     private GameState beforePause = GameState.BUILD;
+    private int hitVariant;
     private boolean autoStart;
     private double secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
     private final GameObjectManager<Enemy> enemies = new GameObjectManager<>();
@@ -111,6 +114,7 @@ public final class World {
         waves.reset();
         secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
         stats.reset();
+        hitVariant = 0;
         beforePause = GameState.BUILD;
         state = GameState.BUILD;
     }
@@ -252,17 +256,36 @@ public final class World {
 
     /** Applies damage and credits the player once when a living enemy is defeated. */
     public void damageEnemy(Enemy enemy, int amount) {
-        enemy.takeDamage(amount);
+        int lost = enemy.takeDamage(amount);
+        hitVariant++;
         addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         if (enemy.getHp() == 0 && enemy.isAlive()) {
             enemy.markDead();
             player.earn(enemy.getReward());
             player.addScore(enemy.getReward() * GameConfig.SCORE_PER_REWARD_GOLD);
+            addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(), enemy.getHeading()));
+            addEffect(Particles.death(enemy.getX(), enemy.getY(), hitVariant));
             addEffect(Burst.death(enemy.getX(), enemy.getY()));
             addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), enemy.getReward()));
             for (GameListener listener : listeners) {
                 listener.onEnemyKilled(enemy);
             }
+        }
+        addEffect(FloatingText.damage(enemy.getX(), enemy.getY(), lost, hitVariant));
+    }
+
+    /** Returns the current hit number for visual patterns. */
+    public int getHitVariant() {
+        return hitVariant;
+    }
+
+    /** Queues the shell impact effects and announces the blast to listeners. */
+    public void blast(double x, double y) {
+        addEffect(SpriteEffect.explosion(x, y));
+        addEffect(Burst.blast(x, y, GameConfig.BLAST_RADIUS));
+        addEffect(Particles.debris(x, y, hitVariant));
+        for (GameListener listener : listeners) {
+            listener.onBlast(x, y);
         }
     }
 

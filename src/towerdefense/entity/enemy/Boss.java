@@ -24,4 +24,9 @@ public final class Boss extends Enemy {
     @Override
     public void applyEffect(StatusEffect incoming) {
     }
+
+    /** Keeps its position when hit by a shockwave. */
+    @Override
+    public void knockBack(double tiles) {
+    }
 }

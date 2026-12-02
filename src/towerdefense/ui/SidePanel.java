@@ -162,4 +162,10 @@ public final class SidePanel extends JPanel implements GameListener {
     public void onGameEnded(boolean victory) {
         postMessage(victory ? "All waves cleared." : "The base has fallen.");
     }
+
+    /** Receives a shell impact at the given map position. */
+    @Override
+    public void onBlast(double x, double y) {
+        // The map shows the shell impact.
+    }
 }

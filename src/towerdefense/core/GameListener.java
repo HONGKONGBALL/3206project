@@ -11,6 +11,9 @@ import towerdefense.entity.enemy.Enemy;
 
 /** Receives simulation events in registration order. */
 public interface GameListener {
+    /** Called when a shell explodes at the given map position. */
+    void onBlast(double x, double y);
+
     /** Called after a kill has been rewarded. */
     void onEnemyKilled(Enemy enemy);
 

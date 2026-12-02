@@ -7,12 +7,17 @@
  */
 package towerdefense.entity;
 
+import java.awt.AlphaComposite;
+import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
 
@@ -32,6 +37,7 @@ public enum Sprite {
 
     private final String fileName;
     private BufferedImage image;
+    private final Map<Color, BufferedImage> silhouettes = new HashMap<>();
 
     Sprite(String fileName) {
         this.fileName = fileName;
@@ -43,6 +49,7 @@ public enum Sprite {
             File file = new File(directory, sprite.fileName);
             try (FileInputStream input = new FileInputStream(file)) {
                 sprite.image = ImageIO.read(input);
+                sprite.silhouettes.clear();
                 if (sprite.image == null) {
                     throw new IOException("Cannot decode sprite " + file);
                 }
@@ -57,13 +64,37 @@ public enum Sprite {
 
     /** Draws the sprite at a multiple of its usual map size. */
     public void draw(Graphics2D g, double x, double y, double angle, double scale) {
+        drawImage(g, image, x, y, angle, scale);
+    }
+
+    /** Draws the opaque parts of the image in the given colour and opacity. */
+    public void drawTinted(Graphics2D g, double x, double y, double angle, double scale, Color tint, double alpha) {
+        BufferedImage silhouette = silhouettes.computeIfAbsent(tint, this::makeSilhouette);
+        Composite original = g.getComposite();
+        g.setComposite(AlphaComposite.SrcOver.derive((float) alpha));
+        drawImage(g, silhouette, x, y, angle, scale);
+        g.setComposite(original);
+    }
+
+    private BufferedImage makeSilhouette(Color tint) {
+        BufferedImage result = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = result.createGraphics();
+        g.drawImage(image, 0, 0, null);
+        g.setComposite(AlphaComposite.SrcIn);
+        g.setColor(tint);
+        g.fillRect(0, 0, result.getWidth(), result.getHeight());
+        g.dispose();
+        return result;
+    }
+
+    private void drawImage(Graphics2D g, BufferedImage picture, double x, double y, double angle, double scale) {
         AffineTransform original = g.getTransform();
         double pixelScale = scale * GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
         g.translate(x * GameConfig.TILE_SIZE, y * GameConfig.TILE_SIZE);
         g.rotate(angle);
         g.scale(pixelScale, pixelScale);
         g.translate(-image.getWidth() / 2.0, -image.getHeight() / 2.0);
-        g.drawImage(image, 0, 0, null);
+        g.drawImage(picture, 0, 0, null);
         g.setTransform(original);
     }
 }

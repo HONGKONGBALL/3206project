@@ -85,4 +85,10 @@ final class ScreenFeedback implements GameListener {
             SwingUtilities.invokeLater(() -> shake(GameConfig.DEFEAT_SHAKE_PX));
         }
     }
+
+    /** Receives a shell impact at the given map position. */
+    @Override
+    public void onBlast(double x, double y) {
+        SwingUtilities.invokeLater(() -> shake(GameConfig.BLAST_SHAKE_PX));
+    }
 }

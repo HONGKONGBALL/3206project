@@ -13,6 +13,7 @@ import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.projectile.Arrow;
+import towerdefense.entity.fx.Burst;
 
 /** A single-target tower that fires arrows. */
 public final class ArrowTower extends Tower {
@@ -27,7 +28,10 @@ public final class ArrowTower extends Tower {
         Optional<Enemy> selected = getTargeting().select(inRange, this);
         if (selected.isPresent()) {
             Enemy target = selected.get();
-            aimAt(target);
+            double angle = aimAt(target);
+            double tipX = getX() + GameConfig.MUZZLE_OFFSET * Math.cos(angle);
+            double tipY = getY() + GameConfig.MUZZLE_OFFSET * Math.sin(angle);
+            world.addEffect(Burst.muzzle(tipX, tipY));
             world.addProjectile(new Arrow(getX(), getY(), target, getDamage()));
         }
     }

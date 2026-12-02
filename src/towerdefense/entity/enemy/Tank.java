@@ -21,7 +21,13 @@ public final class Tank extends Enemy {
 
     /** Applies armor to each hit before subtracting hit points. */
     @Override
-    public void takeDamage(int amount) {
-        super.takeDamage(Math.max(GameConfig.MIN_ARMORED_DAMAGE, amount - GameConfig.TANK_ARMOR));
+    public int takeDamage(int amount) {
+        return super.takeDamage(Math.max(GameConfig.MIN_ARMORED_DAMAGE, amount - GameConfig.TANK_ARMOR));
+    }
+
+    /** Reduces the distance pushed by a shockwave. */
+    @Override
+    public void knockBack(double tiles) {
+        super.knockBack(tiles * GameConfig.TANK_KNOCKBACK_FACTOR);
     }
 }

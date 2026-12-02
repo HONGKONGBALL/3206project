@@ -54,6 +54,9 @@ public final class GameConfig {
     public static final int ICE_COST = 75;
     public static final double CANNON_INTERVAL = 1.5;
     public static final double ICE_INTERVAL = 1.5;
+    public static final double KNOCKBACK_SPEED = 4.0;
+    public static final double TANK_KNOCKBACK_FACTOR = 0.5;
+    private static final double[] CANNON_KNOCKBACK = {0.30, 0.40, 0.50};
     public static final double BLAST_RADIUS = 1.25;
     public static final double SLOW_DURATION = 1.5;
     public static final int MAX_TOWER_LEVEL = 3;
@@ -76,6 +79,33 @@ public final class GameConfig {
     public static final int VICTORY_SCORE_PER_LIFE = 50;
 
     // Visual feedback (no effect on game rules). Times are in seconds unless marked otherwise.
+    public static final double HIT_FLASH_TIME = 0.12;
+    public static final double ICE_TINT_ALPHA = 0.45;
+    public static final double HP_TRAIL_TIME = 0.4;
+    public static final double DAMAGE_TEXT_TIME = 0.6;
+    public static final double DAMAGE_TEXT_RISE = 0.8;
+    public static final double DAMAGE_TEXT_OFFSET = 0.24;
+    private static final double[] DAMAGE_TEXT_OFFSETS = {-DAMAGE_TEXT_OFFSET, DAMAGE_TEXT_OFFSET, 0};
+    public static final int LARGE_HIT = 40;
+    public static final float DAMAGE_FONT = 14f;
+    public static final float LARGE_DAMAGE_FONT = 20f;
+    public static final int HIT_PARTICLES = 4;
+    public static final int DEATH_PARTICLES = 8;
+    public static final int DEBRIS_PARTICLES = 10;
+    public static final int FROST_PARTICLES = 6;
+    public static final double PARTICLE_PHASE_STEP = 0.58;
+    public static final double PARTICLE_TIME = 0.32;
+    public static final double PARTICLE_REACH = 0.58;
+    public static final int PARTICLE_SIZE_PX = 3;
+    public static final double MUZZLE_OFFSET = 0.48;
+    public static final double MUZZLE_RADIUS = 0.17;
+    public static final double MUZZLE_TIME = 0.10;
+    public static final double EXPLOSION_TIME = 0.35;
+    public static final double EXPLOSION_START_SCALE = 0.45;
+    public static final double EXPLOSION_END_SCALE = 1.5;
+    public static final double DEATH_IMAGE_TIME = 0.2;
+    public static final double DEATH_IMAGE_END_SCALE = 1.4;
+    public static final double BLAST_SHAKE_PX = 3;
     public static final double BLAST_BURST_TIME = 0.30;
     public static final double FROST_BURST_TIME = 0.35;
     public static final double HIT_BURST_TIME = 0.15;
@@ -130,6 +160,16 @@ public final class GameConfig {
     /** Returns the arrow upgrade cost for the given upgradeable level. */
     public static int arrowUpgradeCost(int level) {
         return ARROW_UPGRADE_COST[level - 1];
+    }
+
+    /** Returns the sideways text offset for a hit in the repeating pattern. */
+    public static double damageTextOffset(int variant) {
+        return DAMAGE_TEXT_OFFSETS[Math.floorMod(variant, DAMAGE_TEXT_OFFSETS.length)];
+    }
+
+    /** Returns the distance a shell pushes an enemy along the route. */
+    public static double cannonKnockback(int level) {
+        return CANNON_KNOCKBACK[level - 1];
     }
 
     /** Returns the cannon damage for the given level. */

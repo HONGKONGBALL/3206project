@@ -27,7 +27,7 @@ public final class CannonTower extends Tower {
         if (selected.isPresent()) {
             Enemy target = selected.get();
             aimAt(target);
-            world.addProjectile(new Shell(getX(), getY(), target, getDamage()));
+            world.addProjectile(new Shell(getX(), getY(), target, getDamage(), GameConfig.cannonKnockback(getLevel())));
         }
     }
 

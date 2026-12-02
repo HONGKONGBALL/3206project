@@ -71,8 +71,9 @@ public abstract class Tower extends GameObject {
     protected abstract void attack(List<Enemy> inRange, World world);
 
     /** Turns the turret towards the selected enemy. */
-    protected void aimAt(Enemy enemy) {
+    protected double aimAt(Enemy enemy) {
         aimAngle = Math.atan2(enemy.getY() - getY(), enemy.getX() - getX());
+        return aimAngle;
     }
 
     /** Returns whether the turret tracks targets and recoils when firing. */

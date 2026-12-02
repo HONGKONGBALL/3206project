@@ -11,6 +11,7 @@ import java.awt.Graphics2D;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.fx.Particles;
 
 /** A homing projectile that damages one enemy. */
 public final class Arrow extends Projectile {
@@ -26,6 +27,7 @@ public final class Arrow extends Projectile {
     @Override
     protected void onImpact(World world) {
         world.damageEnemy(getTarget(), damage);
+        world.addEffect(Particles.hit(getX(), getY(), world.getHitVariant()));
     }
 
     /** Draws an arrow pointing along its flight direction. */

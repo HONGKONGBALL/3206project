@@ -22,6 +22,12 @@ public abstract class Enemy extends GameObject {
     private static final int BAR_WIDTH = 28;
     private static final int BAR_HEIGHT = 4;
     private static final int BAR_OFFSET = 21;
+    private static final Color ICE = new Color(139, 220, 255);
+    private static final Color LOST_HP = new Color(255, 232, 195);
+    private double slideLeft;
+    private double flashLeft;
+    private double trailLeft;
+    private double trailStartHp;
     private final PathRoute route;
     private final Sprite sprite;
     private double heading;
@@ -58,14 +64,34 @@ public abstract class Enemy extends GameObject {
                 effect = null;
             }
         }
-        distanceTravelled += getCurrentSpeed() * dt;
+        moveAlongRoute(dt);
         if (distanceTravelled >= route.getLength()) {
             world.enemyEscaped(this);
         }
         Point2D.Double position = route.positionAt(distanceTravelled);
         setPosition(position.x, position.y);
         turnTowards(route.headingAt(distanceTravelled), dt);
+        flashLeft = Math.max(0, flashLeft - dt);
+        trailLeft = Math.max(0, trailLeft - dt);
         hitPopLeft = Math.max(0, hitPopLeft - dt);
+    }
+
+    /** Starts or extends a slide backwards along the route. */
+    public void knockBack(double tiles) {
+        slideLeft = Math.min(distanceTravelled, Math.max(slideLeft, tiles));
+    }
+
+    private void moveAlongRoute(double dt) {
+        if (slideLeft > 0) {
+            double step = Math.min(slideLeft, GameConfig.KNOCKBACK_SPEED * dt);
+            slideLeft -= step;
+            distanceTravelled -= step;
+            if (slideLeft > 0) {
+                return;
+            }
+            dt -= step / GameConfig.KNOCKBACK_SPEED;
+        }
+        distanceTravelled += getCurrentSpeed() * dt;
     }
 
     private void turnTowards(double targetHeading, double dt) {
@@ -80,18 +106,49 @@ public abstract class Enemy extends GameObject {
     public void render(Graphics2D g) {
         double scale = 1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME;
         sprite.draw(g, getX(), getY(), heading, scale);
+        if (getCurrentSpeed() < speed) {
+            sprite.drawTinted(g, getX(), getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA);
+        }
+        if (flashLeft > 0) {
+            sprite.drawTinted(g, getX(), getY(), heading, scale, Color.WHITE, flashLeft / GameConfig.HIT_FLASH_TIME);
+        }
+        drawHealthBar(g);
+    }
+
+    private double trailingHp() {
+        return hp + (trailStartHp - hp) * trailLeft / GameConfig.HP_TRAIL_TIME;
+    }
+
+    private void drawHealthBar(Graphics2D g) {
         int left = (int) Math.round(getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
         int top = (int) Math.round(getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
         g.setColor(Color.DARK_GRAY);
         g.fillRect(left, top, BAR_WIDTH, BAR_HEIGHT);
+        g.setColor(LOST_HP);
+        g.fillRect(left + 1, top + 1, (int) ((BAR_WIDTH - 2) * trailingHp() / maxHp), BAR_HEIGHT - 2);
         g.setColor(Color.GREEN);
         g.fillRect(left + 1, top + 1, (BAR_WIDTH - 2) * hp / maxHp, BAR_HEIGHT - 2);
     }
 
-    /** Reduces current hit points, stopping at zero. */
-    public void takeDamage(int amount) {
+    /** Returns the hit points removed by the hit. */
+    public int takeDamage(int amount) {
+        int previousHp = hp;
+        trailStartHp = trailingHp();
+        trailLeft = GameConfig.HP_TRAIL_TIME;
+        flashLeft = GameConfig.HIT_FLASH_TIME;
         hp = Math.max(0, hp - amount);
         hitPopLeft = GameConfig.HIT_POP_TIME;
+        return previousHp - hp;
+    }
+
+    /** Returns the image used for this enemy and its death silhouette. */
+    public Sprite getSprite() {
+        return sprite;
+    }
+
+    /** Returns the current drawing angle in radians. */
+    public double getHeading() {
+        return heading;
     }
 
     /** Returns the distance travelled from spawn in tiles. */

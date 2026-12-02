@@ -35,6 +35,14 @@ public final class FloatingText extends VisualEffect {
         this.rise = rise;
     }
 
+    /** Shows the hit points lost with a repeating sideways offset. */
+    public static FloatingText damage(double x, double y, int amount, int variant) {
+        boolean large = amount >= GameConfig.LARGE_HIT;
+        return new FloatingText(x + GameConfig.damageTextOffset(variant), y, Integer.toString(amount),
+                large ? Color.ORANGE : Color.WHITE, large ? GameConfig.LARGE_DAMAGE_FONT : GameConfig.DAMAGE_FONT,
+                GameConfig.DAMAGE_TEXT_RISE, GameConfig.DAMAGE_TEXT_TIME);
+    }
+
     /** Shows the gold earned from a kill. */
     public static FloatingText gold(double x, double y, int amount) {
         return new FloatingText(x, y, "+" + amount, GOLD, AMOUNT_SIZE,

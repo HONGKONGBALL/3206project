@@ -59,4 +59,10 @@ public final class GameStats implements GameListener {
         escaped = 0;
         wavesCleared = 0;
     }
+
+    /** Receives a shell impact at the given map position. */
+    @Override
+    public void onBlast(double x, double y) {
+        // Combat totals are recorded by the enemy events.
+    }
 }

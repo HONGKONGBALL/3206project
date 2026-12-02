@@ -22,6 +22,7 @@ import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.effect.SlowEffect;
 import towerdefense.entity.enemy.Boss;
+import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.Grunt;
 import towerdefense.entity.enemy.EnemyFactory;
 import towerdefense.entity.enemy.EnemyType;
@@ -70,6 +71,7 @@ public final class HeadlessSimulation {
         testRepeatability(reference);
         testBadWaves();
         testAutomaticWaveStart();
+        testKnockback();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -404,6 +406,52 @@ public final class HeadlessSimulation {
         world.update(GameConfig.STEP);
         assert world.getState() == GameState.WAVE && world.getCurrentWave() == 1;
         System.out.println("T14 PASS");
+    }
+
+    private static void testKnockback() throws IOException, ConfigFormatException {
+        GameMap map = MapLoader.load(LEVEL);
+        World world = new World(map, Collections.emptyList());
+        PathRoute route = map.getRoute();
+        checkSlide(world, new Grunt(route, 1), new Grunt(route, 1), 0.4);
+        checkSlide(world, new Tank(route, 1), new Tank(route, 1), 0.2);
+
+        Boss boss = new Boss(route, 1);
+        Boss control = new Boss(route, 1);
+        boss.update(1, world);
+        control.update(1, world);
+        boss.knockBack(0.4);
+        boss.update(0.1, world);
+        control.update(0.1, world);
+        assert boss.getDistanceTravelled() == control.getDistanceTravelled();
+
+        Grunt spawn = new Grunt(route, 1);
+        spawn.knockBack(0.4);
+        spawn.update(GameConfig.STEP, world);
+        assert spawn.getDistanceTravelled() >= 0;
+        spawn.update(GameConfig.STEP, world);
+        double nearSpawn = spawn.getDistanceTravelled();
+        spawn.knockBack(0.4);
+        spawn.update(nearSpawn / GameConfig.KNOCKBACK_SPEED, world);
+        assert spawn.getDistanceTravelled() == 0;
+        System.out.println("T15 PASS");
+    }
+
+    private static void checkSlide(World world, Enemy pushed, Enemy control, double distance) {
+        pushed.update(1, world);
+        control.update(1, world);
+        pushed.knockBack(0.4);
+        double duration = distance / GameConfig.KNOCKBACK_SPEED;
+        pushed.update(duration / 2, world);
+        assert Math.abs(control.getDistanceTravelled() - pushed.getDistanceTravelled() - distance / 2) < 1e-9;
+        pushed.knockBack(0.1);
+        pushed.update(duration / 2, world);
+        assert Math.abs(control.getDistanceTravelled() - pushed.getDistanceTravelled() - distance) < 1e-9;
+
+        control.update(duration, world);
+        double gap = distance + control.getSpeed() * duration;
+        pushed.update(GameConfig.STEP, world);
+        control.update(GameConfig.STEP, world);
+        assert Math.abs(control.getDistanceTravelled() - pushed.getDistanceTravelled() - gap) < 1e-9;
     }
 
     private static void testBadWaves() throws IOException {

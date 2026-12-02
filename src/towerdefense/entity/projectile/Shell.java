@@ -12,16 +12,17 @@ import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Enemy;
-import towerdefense.entity.fx.Burst;
 
 /** A cannon projectile that can finish its flight after its target dies. */
 public final class Shell extends Projectile {
     private final int damage;
+    private final double knockback;
 
     /** Launches a shell with the firing tower's current damage. */
-    public Shell(double x, double y, Enemy target, int damage) {
+    public Shell(double x, double y, Enemy target, int damage, double knockback) {
         super(x, y, target);
         this.damage = damage;
+        this.knockback = knockback;
     }
 
     @Override
@@ -31,12 +32,13 @@ public final class Shell extends Projectile {
 
     @Override
     protected void onImpact(World world) {
+        world.blast(getX(), getY());
         for (Enemy enemy : world.getEnemies()) {
             if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= GameConfig.BLAST_RADIUS) {
                 world.damageEnemy(enemy, damage);
+                enemy.knockBack(knockback);
             }
         }
-        world.addEffect(Burst.blast(getX(), getY(), GameConfig.BLAST_RADIUS));
     }
 
     /** Draws the shell along its current flight direction. */
