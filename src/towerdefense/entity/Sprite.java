@@ -38,7 +38,27 @@ public enum Sprite {
     ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png"),
     ICON_GOLD("ui/icon_gold.png"), ICON_LIVES("ui/icon_lives.png"),
     ICON_WAVE("ui/icon_wave.png"), ICON_SCORE("ui/icon_score.png"),
-    ICON_MUSIC("ui/icon_music.png"), PANEL("ui/panel.png"), TITLE("ui/title.png");
+    ICON_MUSIC("ui/icon_music.png"), PANEL("ui/panel.png"), TITLE("ui/title.png"),
+    RELIC_ARROWS("relics/arrows.png"),
+    RELIC_SHELLS("relics/shells.png"),
+    RELIC_EYE("relics/eye.png"),
+    RELIC_RAPID("relics/rapid.png"),
+    RELIC_FUSE("relics/fuse.png"),
+    RELIC_COLD("relics/cold.png"),
+    RELIC_FROST("relics/frost.png"),
+    RELIC_BLAST("relics/blast.png"),
+    RELIC_BARGAIN("relics/bargain.png"),
+    RELIC_ENGINEER("relics/engineer.png"),
+    RELIC_SALVAGE("relics/salvage.png"),
+    RELIC_BOUNTY("relics/bounty.png"),
+    RELIC_INTEREST("relics/interest.png"),
+    RELIC_CHEST("relics/chest.png"),
+    RELIC_HEART("relics/heart.png"),
+    DOOR_QUIET("relics/door_quiet.png"),
+    DOOR_SWIFT("relics/door_swift.png"),
+    DOOR_TOUGH("relics/door_tough.png"),
+    DOOR_HORDE("relics/door_horde.png"),
+    DOOR_POOR("relics/door_poor.png");
 
     private final String fileName;
     private BufferedImage image;
