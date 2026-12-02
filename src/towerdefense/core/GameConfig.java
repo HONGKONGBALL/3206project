@@ -16,6 +16,13 @@ public final class GameConfig {
     public static final String WAVE_FILE = "data/waves/level1.txt";
     public static final int SIDE_PANEL_WIDTH = 200;
     public static final int HUD_REFRESH_MS = 100;
+    public static final float TITLE_FONT_SIZE = 64f;
+    public static final double TITLE_BASELINE_FRACTION = 0.27;
+    public static final double TITLE_PLAY_TOP_FRACTION = 0.60;
+    public static final double TITLE_HINT_BASELINE_FRACTION = 0.95;
+    public static final int TITLE_SHADOW_PX = 3;
+    public static final int TITLE_BUTTON_WIDTH = 160;
+    public static final int TITLE_BUTTON_HEIGHT = 36;
     public static final String SPRITE_DIR = "assets";
     public static final String MUSIC_DIR = SPRITE_DIR + "/music";
     public static final String BATTLE_TRACK = "battle";

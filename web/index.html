@@ -10,6 +10,8 @@
     h1, h2 { line-height: 1.2; }
     #display { overflow-x: auto; }
     #game { width: 1016px; height: 540px; background: #121914; }
+    #music { margin-top: .5rem; padding: .25rem .75rem; font: inherit; color: inherit;
+      background: #121914; border: 1px solid #64766b; cursor: pointer; }
     #status { overflow-wrap: anywhere; }
     li { margin: .4rem 0; }
   </style>
@@ -19,6 +21,8 @@
   <main>
     <h1>EE3206 Tower Defense</h1>
     <div id="display"><div id="game"></div></div>
+    <audio id="bgm" loop preload="none" src="assets/music/battle.wav"></audio>
+    <button id="music" type="button">Music: off</button>
     <p id="status" role="status">The first start takes a while because the Java runtime is downloaded.</p>
     <h2>Controls</h2>
     <ul>
@@ -27,9 +31,23 @@
       <li>With a tower selected, <b>U</b> upgrades, <b>T</b> cycles Arrow or Cannon targeting, <b>S</b> sells, and <b>M</b> fuses a matching pair.</li>
       <li><b>Space</b> starts the next wave during the countdown. <b>Esc</b> pauses or resumes. <b>F</b> switches between 1× and 2× speed.</li>
       <li><b>K / L</b> saves or loads during the build phase. <b>R</b> restarts after victory or defeat.</li>
+      <li>In the browser, switch music on or off with the Music button below the game. The in-game <b>B</b> key and note button have no effect here.</li>
     </ul>
   </main>
   <script type="module">
+    const bgm = document.getElementById("bgm");
+    const music = document.getElementById("music");
+    bgm.volume = 0.4;
+    music.addEventListener("click", () => {
+      if (bgm.paused) {
+        bgm.play().catch(error => console.error(error));
+      } else {
+        bgm.pause();
+      }
+    });
+    bgm.addEventListener("playing", () => { music.textContent = "Music: on"; });
+    bgm.addEventListener("pause", () => { music.textContent = "Music: off"; });
+
     const status = document.getElementById("status");
     try {
       const base = "/app" + location.pathname.replace(/[^/]*$/, "");
