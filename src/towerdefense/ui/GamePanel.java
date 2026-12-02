@@ -39,6 +39,8 @@ import towerdefense.exception.InvalidPlacementException;
 public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color MAP_BACKGROUND = new Color(30, 53, 35);
+    private final Ambience ambience = new Ambience();
+    private final RouteHint routeHint = new RouteHint();
     private final ScreenFeedback feedback = new ScreenFeedback();
     private final ScoreBoard scores = new ScoreBoard();
     private final World world;
@@ -324,10 +326,16 @@ public final class GamePanel extends JPanel {
             AffineTransform original = g.getTransform();
             feedback.applyShake(g);
             world.getMap().render(g);
+            if (world.getState() == GameState.BUILD && world.getCurrentWave() == 0) {
+                routeHint.draw(g, world.getMap().getRoute());
+            }
             renderAll(g, world.getTowers());
             renderAll(g, world.getEnemies());
+            world.getMap().renderForeground(g);
             renderAll(g, world.getProjectiles());
             renderAll(g, world.getEffects());
+            ambience.draw(g, GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
+                    GameConfig.MAP_ROWS * GameConfig.TILE_SIZE);
             g.setTransform(original);
             feedback.drawFlash(g, getWidth(), getHeight());
             drawBuildControls(g);

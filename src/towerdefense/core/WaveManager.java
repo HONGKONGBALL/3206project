@@ -33,6 +33,17 @@ public final class WaveManager {
         totalWaves = last;
     }
 
+    /** Returns the spawn groups for a wave in file order. */
+    public List<SpawnGroup> getGroups(int wave) {
+        List<SpawnGroup> result = new ArrayList<>();
+        for (SpawnGroup group : groups) {
+            if (group.getWave() == wave) {
+                result.add(group);
+            }
+        }
+        return result;
+    }
+
     /** Starts the next wave at time zero. */
     public void startNextWave() {
         currentWave++;

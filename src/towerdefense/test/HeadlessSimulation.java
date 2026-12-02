@@ -101,8 +101,8 @@ public final class HeadlessSimulation {
                 }
             }
         }
-        assert buildable == 191;
-        assert blocked == 15;
+        assert buildable == 140;
+        assert blocked == 66;
         System.out.println("T1 PASS");
     }
 

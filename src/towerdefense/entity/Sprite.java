@@ -35,7 +35,9 @@ public enum Sprite {
     ENEMY_TANK("enemy_tank.png"), ENEMY_BOSS("enemy_boss.png"),
     TURRET_ARROW_ELITE("turret_arrow_elite.png"), TURRET_CANNON_ELITE("turret_cannon_elite.png"),
     TURRET_ICE_ELITE("turret_ice_elite.png"), FROST_RING("frost_ring.png"),
-    ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png");
+    ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png"),
+    ICON_GOLD("ui/icon_gold.png"), ICON_LIVES("ui/icon_lives.png"),
+    ICON_WAVE("ui/icon_wave.png"), ICON_SCORE("ui/icon_score.png"), PANEL("ui/panel.png");
 
     private final String fileName;
     private BufferedImage image;
@@ -57,6 +59,11 @@ public enum Sprite {
                 }
             }
         }
+    }
+
+    /** Stretches the whole sprite into a rectangle in pixels. */
+    public void drawInto(Graphics2D g, int x, int y, int width, int height) {
+        g.drawImage(image, x, y, width, height, null);
     }
 
     /** Draws the image centred at (x, y) in tiles, rotated clockwise in radians. */

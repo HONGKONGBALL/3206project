@@ -8,12 +8,14 @@
 package towerdefense.io;
 
 import java.awt.Point;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.map.GameMap;
@@ -42,6 +44,28 @@ public final class MapLoader {
         MapLoader loader = new MapLoader(file);
         loader.readTerrain();
         return new GameMap(loader.tiles, loader.traceRoute());
+    }
+
+    /** Loads the optional background and foreground paintings for a level. */
+    public static void loadPaintings(File directory, File level, GameMap map) throws IOException {
+        String name = level.getName();
+        String stem = name.substring(0, name.lastIndexOf('.'));
+        File background = new File(directory, stem + ".png");
+        File foreground = new File(directory, stem + "_front.png");
+        if (background.exists()) {
+            map.setBackground(readPainting(background, "background"));
+        }
+        if (foreground.exists()) {
+            map.setForeground(readPainting(foreground, "foreground"));
+        }
+    }
+
+    private static BufferedImage readPainting(File file, String layer) throws IOException {
+        BufferedImage image = ImageIO.read(file);
+        if (image == null) {
+            throw new IOException("Cannot decode " + layer + " " + file);
+        }
+        return image;
     }
 
     private void readTerrain() throws IOException, ConfigFormatException {

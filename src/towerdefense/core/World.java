@@ -70,6 +70,11 @@ public final class World {
         return waves.getCurrentWave();
     }
 
+    /** Returns the scheduled spawn groups for a wave in file order. */
+    public List<SpawnGroup> getWaveGroups(int wave) {
+        return waves.getGroups(wave);
+    }
+
     /** Returns the number of waves in the level. */
     public int getTotalWaves() {
         return waves.getTotalWaves();

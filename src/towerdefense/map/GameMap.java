@@ -21,6 +21,7 @@ public final class GameMap implements Renderable {
     private final TileType[][] tiles;
     private final PathRoute route;
     private BufferedImage background;
+    private BufferedImage foreground;
 
     /** Copies the validated terrain rows and stores their traced route. */
     public GameMap(TileType[][] tiles, PathRoute route) {
@@ -46,6 +47,19 @@ public final class GameMap implements Renderable {
         this.background = background;
     }
 
+    /** Sets the painting drawn in front of enemies. */
+    public void setForeground(BufferedImage foreground) {
+        this.foreground = foreground;
+    }
+
+    /** Draws the foreground over the map when a painting is present. */
+    public void renderForeground(Graphics2D g) {
+        if (foreground != null) {
+            g.drawImage(foreground, 0, 0, tiles[0].length * GameConfig.TILE_SIZE,
+                    tiles.length * GameConfig.TILE_SIZE, null);
+        }
+    }
+
     /** Draws the terrain and its faint tile grid. */
     @Override
     public void render(Graphics2D g) {
@@ -58,12 +72,26 @@ public final class GameMap implements Renderable {
                 if (background == null) {
                     drawTile(g, col, row);
                 }
-                int x = col * size;
-                int y = row * size;
-                g.setColor(GRID);
-                g.drawLine(x, y, x + size - 1, y);
-                g.drawLine(x, y, x, y + size - 1);
+                if (getTile(col, row).isBuildable()) {
+                    drawGrid(g, col, row, size);
+                }
             }
+        }
+    }
+
+    private void drawGrid(Graphics2D g, int col, int row, int size) {
+        int x = col * size;
+        int y = row * size;
+        int right = x + size - 1;
+        int bottom = y + size - 1;
+        g.setColor(GRID);
+        g.drawLine(x, y, right, y);
+        g.drawLine(x, y, x, bottom);
+        if (col + 1 == tiles[row].length || !getTile(col + 1, row).isBuildable()) {
+            g.drawLine(right, y, right, bottom);
+        }
+        if (row + 1 == tiles.length || !getTile(col, row + 1).isBuildable()) {
+            g.drawLine(x, bottom, right, bottom);
         }
     }
 
