@@ -18,6 +18,8 @@ import towerdefense.core.World;
 final class WavePreview extends JComponent {
     private static final long serialVersionUID = 1L;
     private static final int MAX_CELLS = 4;
+    private static final int SPRITE_SIZE = 32;
+    private static final int SPRITE_Y = 17;
     private final World world;
 
     WavePreview(World world) {
@@ -48,9 +50,15 @@ final class WavePreview extends JComponent {
             SpawnGroup group = groups.get(i);
             String count = "x" + group.getCount();
             int width = getWidth() / cells;
-            int x = i * width + (width - 26 - g.getFontMetrics().stringWidth(count)) / 2;
-            group.getType().getSprite().drawInto(g, x, 19, 26, 26);
-            g.drawString(count, x + 26, 19 + HudStyle.baseline(g, 26));
+            int countWidth = g.getFontMetrics().stringWidth(count);
+            int labelWidth = Math.min(countWidth, width - SPRITE_SIZE - 2);
+            int x = i * width + (width - SPRITE_SIZE - labelWidth) / 2;
+            group.getType().getSprite().drawInto(g, x, SPRITE_Y, SPRITE_SIZE, SPRITE_SIZE);
+            Graphics2D label = (Graphics2D) g.create();
+            label.translate(x + SPRITE_SIZE, SPRITE_Y);
+            label.scale((double) labelWidth / countWidth, 1);
+            label.drawString(count, 0, HudStyle.baseline(g, SPRITE_SIZE));
+            label.dispose();
         }
     }
 }

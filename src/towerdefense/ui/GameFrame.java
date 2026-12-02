@@ -11,19 +11,23 @@ import java.awt.BorderLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
+import towerdefense.audio.MusicPlayer;
+import towerdefense.core.GameConfig;
 import towerdefense.core.GameLoop;
 import towerdefense.core.World;
 
 /** Hosts the map panel and coordinates shutdown with the game thread. */
 public final class GameFrame extends JFrame {
     private static final long serialVersionUID = 1L;
+    private final MusicPlayer music;
     private final GameLoop loop;
     private final Thread gameThread;
 
     /** Creates the packed game window on the event dispatch thread. */
-    public GameFrame(World world) {
+    public GameFrame(World world, MusicPlayer music) {
         super("Tower Defense");
-        SidePanel sidePanel = new SidePanel(world);
+        this.music = music;
+        SidePanel sidePanel = new SidePanel(world, music);
         GamePanel panel = new GamePanel(world, sidePanel);
         loop = new GameLoop(world, panel::repaint);
         sidePanel.connectControls(panel, loop);
@@ -52,6 +56,7 @@ public final class GameFrame extends JFrame {
     /** Opens the window and starts the simulation thread once. */
     public void start() {
         setVisible(true);
+        music.play(GameConfig.BATTLE_TRACK);
         gameThread.start();
     }
 
@@ -62,6 +67,7 @@ public final class GameFrame extends JFrame {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+        music.close();
         dispose();
         System.exit(0);
     }

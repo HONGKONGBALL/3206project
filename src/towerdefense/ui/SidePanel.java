@@ -15,6 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameLoop;
 import towerdefense.core.GameListener;
@@ -40,6 +41,9 @@ public final class SidePanel extends JPanel implements GameListener {
     private static final int PREVIEW_HEIGHT = 52;
     private static final int START_Y = 166;
     private static final int PLAY_Y = 196;
+    private static final int FILE_WIDTH = 75;
+    private static final int LOAD_X = LEFT + FILE_WIDTH + GAP;
+    private static final int MUSIC_X = LOAD_X + FILE_WIDTH + GAP;
     private static final int FILE_Y = 226;
     private static final int CARD_Y = 260;
     private static final int CARD_HEIGHT = 126;
@@ -47,6 +51,8 @@ public final class SidePanel extends JPanel implements GameListener {
     private static final int MESSAGE_HEIGHT = 80;
     private static final int PADDING = 6;
     private final World world;
+    private final MusicPlayer music;
+    private final PixelButton musicButton = new PixelButton(Sprite.ICON_MUSIC);
     private final StatChip gold = new StatChip(Sprite.ICON_GOLD);
     private final StatChip lives = new StatChip(Sprite.ICON_LIVES);
     private final StatChip wave = new StatChip(Sprite.ICON_WAVE);
@@ -65,8 +71,10 @@ public final class SidePanel extends JPanel implements GameListener {
     private final JTextArea message = new JTextArea(BUILD_HINT);
 
     /** Creates the status labels, tower details and controls. */
-    public SidePanel(World world) {
+    public SidePanel(World world, MusicPlayer music) {
         this.world = world;
+        this.music = music;
+        musicButton.setStruck(music.isMuted());
         setLayout(null);
         setPreferredSize(new Dimension(GameConfig.SIDE_PANEL_WIDTH, GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
         state = new StateBlock(world);
@@ -80,8 +88,9 @@ public final class SidePanel extends JPanel implements GameListener {
         place(start, LEFT, START_Y, WIDTH, ROW_HEIGHT);
         place(pause, LEFT, PLAY_Y, HALF, ROW_HEIGHT);
         place(speed, RIGHT, PLAY_Y, HALF, ROW_HEIGHT);
-        place(save, LEFT, FILE_Y, HALF, ROW_HEIGHT);
-        place(load, RIGHT, FILE_Y, HALF, ROW_HEIGHT);
+        place(save, LEFT, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
+        place(load, LOAD_X, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
+        place(musicButton, MUSIC_X, FILE_Y, ROW_HEIGHT, ROW_HEIGHT);
         place(selected, LEFT, CARD_Y, WIDTH, CARD_HEIGHT);
         message.setLineWrap(true);
         message.setWrapStyleWord(true);
@@ -116,9 +125,17 @@ public final class SidePanel extends JPanel implements GameListener {
         load.addActionListener(event -> panel.loadGame());
         start.addActionListener(event -> panel.startWave());
         pause.addActionListener(event -> panel.togglePause());
+        musicButton.addActionListener(event -> toggleMusic());
         speed.addActionListener(event -> toggleSpeed());
         refresh(panel);
         new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh(panel)).start();
+    }
+
+    void toggleMusic() {
+        music.setMuted(!music.isMuted());
+        musicButton.setStruck(music.isMuted());
+        String problem = music.getProblem();
+        showMessage(problem != null ? problem : (music.isMuted() ? "Music off." : "Music on."));
     }
 
     void toggleSpeed() {

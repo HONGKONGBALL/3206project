@@ -17,6 +17,9 @@ public final class GameConfig {
     public static final int SIDE_PANEL_WIDTH = 200;
     public static final int HUD_REFRESH_MS = 100;
     public static final String SPRITE_DIR = "assets";
+    public static final String MUSIC_DIR = SPRITE_DIR + "/music";
+    public static final String BATTLE_TRACK = "battle";
+    public static final float MUSIC_GAIN_DB = -8.0f;
     public static final String BACKGROUND_DIR = SPRITE_DIR + "/backgrounds";
     public static final int SPRITE_PIXELS_PER_TILE = 128;
     public static final int MAP_COLS = 20;

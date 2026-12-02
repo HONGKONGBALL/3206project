@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
@@ -35,7 +36,8 @@ public final class Main {
             Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
             World world = new World(map, WaveLoader.load(new File(root, GameConfig.WAVE_FILE)));
             world.enableAutoStart();
-            SwingUtilities.invokeLater(() -> new GameFrame(world).start());
+            MusicPlayer music = new MusicPlayer(new File(root, GameConfig.MUSIC_DIR));
+            SwingUtilities.invokeLater(() -> new GameFrame(world, music).start());
         } catch (IOException | ConfigFormatException e) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",

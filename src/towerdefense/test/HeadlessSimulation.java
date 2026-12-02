@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
@@ -78,6 +79,7 @@ public final class HeadlessSimulation {
         testFusion();
         testSaveGame();
         testHighScores();
+        testMissingMusic();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -611,6 +613,17 @@ public final class HeadlessSimulation {
             assert e.getLine() == 2 && e.getFileName().equals(file.getName());
         }
         System.out.println("T18 PASS");
+    }
+
+    private static void testMissingMusic() {
+        MusicPlayer music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
+        music.play("missing");
+        assert music.getProblem() != null && music.getProblem().startsWith("Music unavailable");
+        assert !music.isMuted();
+        music.setMuted(true);
+        assert music.isMuted();
+        music.close();
+        System.out.println("T19 PASS");
     }
 
     private static void testBadWaves() throws IOException {

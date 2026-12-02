@@ -146,6 +146,8 @@ public final class GamePanel extends JPanel {
             }
         } else if (key == KeyEvent.VK_ESCAPE) {
             togglePause();
+        } else if (key == KeyEvent.VK_B) {
+            sidePanel.toggleMusic();
         } else if (key == KeyEvent.VK_F) {
             sidePanel.toggleSpeed();
         } else if (key == KeyEvent.VK_SPACE) {

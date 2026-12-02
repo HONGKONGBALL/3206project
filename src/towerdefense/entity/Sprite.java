@@ -37,7 +37,8 @@ public enum Sprite {
     TURRET_ICE_ELITE("turret_ice_elite.png"), FROST_RING("frost_ring.png"),
     ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png"),
     ICON_GOLD("ui/icon_gold.png"), ICON_LIVES("ui/icon_lives.png"),
-    ICON_WAVE("ui/icon_wave.png"), ICON_SCORE("ui/icon_score.png"), PANEL("ui/panel.png");
+    ICON_WAVE("ui/icon_wave.png"), ICON_SCORE("ui/icon_score.png"),
+    ICON_MUSIC("ui/icon_music.png"), PANEL("ui/panel.png");
 
     private final String fileName;
     private BufferedImage image;
