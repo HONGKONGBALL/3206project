@@ -102,7 +102,7 @@ final class ClimbStageChecks implements ClimbScreens {
 
     /** Records the reached result screen. */
     @Override
-    public void showResult(ClimbRun active, File root) { result = true; }
+    public void showResult(ClimbRun active) { result = true; }
 
     /** Reports a missing fixture map as a failed test. */
     @Override

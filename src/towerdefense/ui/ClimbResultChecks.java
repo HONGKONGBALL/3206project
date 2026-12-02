@@ -47,7 +47,7 @@ public final class ClimbResultChecks {
             ClimbHighScoreStore table = new ClimbHighScoreStore(file.toFile());
             List<ClimbScore> original = fill(table, run, extraFloor);
             int[] exits = {0};
-            RunResultPanel panel = new RunResultPanel(run, root.toFile(), () -> exits[0]++);
+            RunResultPanel panel = new RunResultPanel(run, root.resolve("data/climb-scores.txt").toFile(), () -> exits[0]++);
             if (extraFloor) {
                 assert panel.entryFocus() instanceof JTextField;
                 JTextField field = (JTextField) panel.entryFocus();
@@ -57,7 +57,7 @@ public final class ClimbResultChecks {
             }
             back(panel);
             assert exits[0] == 1;
-            RunResultPanel reopened = new RunResultPanel(run, root.toFile(), () -> {});
+            RunResultPanel reopened = new RunResultPanel(run, root.resolve("data/climb-scores.txt").toFile(), () -> {});
             assert reopened.entryFocus() instanceof JButton;
             List<ClimbScore> ranking = reopened.displayedScores();
             assert ranking.size() == 10;
@@ -99,7 +99,7 @@ public final class ClimbResultChecks {
     public static void replayed(ClimbRun copy, Path root) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             int[] exits = {0};
-            RunResultPanel result = new RunResultPanel(copy, root.toFile(), () -> exits[0]++);
+            RunResultPanel result = new RunResultPanel(copy, root.resolve("data/climb-scores.txt").toFile(), () -> exits[0]++);
             for (Component item : result.getComponents()) {
                 if (item instanceof JTextField field) {
                     assert !field.isVisible();

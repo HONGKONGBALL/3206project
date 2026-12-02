@@ -9,12 +9,16 @@ package towerdefense.ui;
 
 import java.awt.BorderLayout;
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Set;
+import java.util.function.Consumer;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
@@ -43,6 +47,10 @@ public final class JourneyScreens {
     private final List<Integer> floors = new ArrayList<>();
     private GameContent game;
     private MusicPlayer music;
+    private String lastState;
+    private final Set<String> observed = new HashSet<>();
+    private static final Path STATE = Path.of("music-state.txt");
+    private static final FileTime MARK = FileTime.fromMillis(1_000_000_000L);
 
     private JourneyScreens(File root, ClimbRun reference) {
         this.root = root;
@@ -50,47 +58,34 @@ public final class JourneyScreens {
     }
 
     /** Starts on a fresh score table, wins a climb and checks the saved result in a fresh controller. */
-    public static void run() throws Exception {
+    public static void run(File root) throws Exception {
         ClimbRun reference = JourneyPolicy.firstWin(Difficulty.SQUIRE);
         System.out.println("Competent " + reference.getDifficulty() + " seed " + reference.getSeed());
-        Path root = Files.createTempDirectory("climb-journey-");
-        JourneyScreens journey = new JourneyScreens(root.toFile(), reference);
+        JourneyScreens journey = new JourneyScreens(root, reference);
         try {
-            Path maps = Files.createDirectories(root.resolve("data/maps/climb"));
-            copyFiles(Path.of("data/maps/climb"), maps);
-            Path paintings = Files.createDirectories(root.resolve("assets/backgrounds"));
-            copyFiles(Path.of(GameConfig.BACKGROUND_DIR), paintings);
-            Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
+            Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
             journey.play();
+            require(journey.observed.equals(Set.of("battle", "greenwood", "frostpass", "cinder", "boss", "camp")),
+                    "Missing browser music cue: " + journey.observed);
+            require(Files.isRegularFile(Path.of(GameConfig.CLIMB_SCORE_FILE)), "Missing writable score table");
             journey.verifyRestart();
             System.out.println("Floors reached: " + journey.floors);
-            System.out.println("CLIMB JOURNEY PASSED");
         } finally {
             SwingUtilities.invokeAndWait(() -> {
                 if (journey.game != null) journey.game.close();
             });
-            try (Stream<Path> tree = Files.walk(root)) {
-                for (Path path : tree.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
-            }
-        }
-    }
-
-    private static void copyFiles(Path source, Path destination) throws Exception {
-        try (Stream<Path> files = Files.list(source)) {
-            for (Path file : files.filter(Files::isRegularFile).toList()) {
-                Files.copy(file, destination.resolve(file.getFileName()));
-            }
         }
     }
 
     private void start() throws Exception {
-        GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
-        List<SpawnGroup> groups = WaveLoader.load(new File(GameConfig.WAVE_FILE));
+        GameMap map = MapLoader.load(new File(root, GameConfig.LEVEL_FILE));
+        List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
         SwingUtilities.invokeAndWait(() -> {
             if (game != null) game.close();
-            music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
+            music = MusicPlayer.forLaunch(root);
+            lastState = null;
             game = new GameContent(map, groups, root, music, reference.getSeed(), false);
-            selectDifficulty(game, music, reference.getDifficulty(), reference.getSeed());
+            selectDifficulty(game, this::music, reference.getDifficulty(), reference.getSeed());
         });
     }
 
@@ -104,7 +99,7 @@ public final class JourneyScreens {
             MusicPlayer music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
             GameContent content = new GameContent(map, groups, new File("."), music, seed, false);
             try {
-                selectDifficulty(content, music, difficulty, seed);
+                selectDifficulty(content, cue -> checkMusic(music, cue), difficulty, seed);
                 result[0] = content.currentRun();
             } finally {
                 content.close();
@@ -113,18 +108,18 @@ public final class JourneyScreens {
         return result[0];
     }
 
-    private static void selectDifficulty(GameContent game, MusicPlayer music, Difficulty level, long seed) {
+    private static void selectDifficulty(GameContent game, Consumer<String> cue, Difficulty level, long seed) {
         game.setSize(game.getPreferredSize());
         game.showTitle();
         require(game.screen() instanceof TitlePanel, "Expected title");
-        checkMusic(music, GameConfig.BATTLE_TRACK);
+        cue.accept(GameConfig.BATTLE_TRACK);
         JourneyInputs.layout(game);
         JourneyInputs.clickButton(game.screen(), "Tower Climb");
         require(game.screen() instanceof ChoicePanel, "Expected difficulty cards");
-        checkMusic(music, "camp");
+        cue.accept("camp");
         JourneyInputs.shortcut(game.screen(), Integer.toString(level.ordinal() + 1));
         require(game.currentRun().getSeed() == seed, "Interactive seed mismatch");
-        checkMusic(music, "camp");
+        cue.accept("camp");
     }
 
     private void play() throws Exception {
@@ -247,7 +242,22 @@ public final class JourneyScreens {
                 && last.getArguments().equals(expected.getArguments()), "Command ledger diverged at tick " + expected.getTick());
     }
 
-    private void music(String expected) { checkMusic(music, expected); }
+    private void music(String expected) {
+        checkMusic(music, expected);
+        observed.add(expected);
+        String state = expected + " " + music.isMuted() + "\n";
+        try {
+            require(Files.readString(STATE).equals(state), "Incorrect browser cue for " + expected);
+            if (state.equals(lastState)) {
+                require(Files.getLastModifiedTime(STATE).equals(MARK), "Repeated browser write for " + expected);
+            } else {
+                Files.setLastModifiedTime(STATE, MARK);
+                lastState = state;
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     private static void checkMusic(MusicPlayer music, String expected) {
         require(expected.equals(music.getWantedTrack()), "Expected music " + expected + ", got " + music.getWantedTrack());

@@ -256,7 +256,7 @@ public final class ClimbUiChecks {
         World world = run.enterDoor(0);
         while (world.getState() != GameState.GAME_OVER) world.update(1);
         try {
-            RunResultPanel result = new RunResultPanel(run, root.toFile(), () -> {});
+            RunResultPanel result = new RunResultPanel(run, root.resolve("data/climb-scores.txt").toFile(), () -> {});
             paint(result, 1000, 480);
             int speed = run.getCommands().getSpeedMultiplier();
             boolean music = run.getCommands().isMusicToggled();

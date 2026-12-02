@@ -9,6 +9,8 @@ package towerdefense.audio;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -25,6 +27,7 @@ public final class MusicPlayer {
     private static final Set<String> CLIMB_TRACKS = Set.of("greenwood", "frostpass", "cinder", "boss", "camp");
     private final File directory;
     private final Loader loader;
+    private final Path stateFile;
     private final Map<String, Loop> clips = new HashMap<>();
     private String currentTrack;
     private String wantedTrack;
@@ -37,8 +40,29 @@ public final class MusicPlayer {
     }
 
     MusicPlayer(File directory, Loader loader) {
+        this(directory, loader, null);
+    }
+
+    private MusicPlayer(File directory, Loader loader, Path stateFile) {
+        this.stateFile = stateFile;
         this.directory = directory;
         this.loader = loader;
+    }
+
+    /** Selects desktop audio or the CheerpJ page according to the game's launch arguments. */
+    public static MusicPlayer forLaunch(File resourceRoot) {
+        File directory = new File(resourceRoot, GameConfig.MUSIC_DIR);
+        return new MusicPlayer(directory, MusicPlayer::openClip,
+                resourceRoot == null ? null : Path.of("music-state.txt"));
+    }
+
+    private void publishState() {
+        try {
+            Files.writeString(stateFile, wantedTrack + " " + muted + "\n");
+            problem = null;
+        } catch (IOException e) {
+            problem = "Music unavailable: " + e.getMessage();
+        }
     }
 
     /** Selects a track and starts its loop when music is enabled. */
@@ -47,6 +71,10 @@ public final class MusicPlayer {
             return;
         }
         wantedTrack = track;
+        if (stateFile != null) {
+            publishState();
+            return;
+        }
         if (CLIMB_TRACKS.contains(track) && !file(track).isFile()) track = GameConfig.BATTLE_TRACK;
         if (track.equals(currentTrack)) return;
         if (currentTrack != null) clips.get(currentTrack).stop();
@@ -106,6 +134,7 @@ public final class MusicPlayer {
             return;
         }
         this.muted = muted;
+        if (stateFile != null && wantedTrack != null) publishState();
         if (currentTrack != null) {
             Loop clip = clips.get(currentTrack);
             if (muted) {

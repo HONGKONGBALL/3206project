@@ -140,7 +140,7 @@ final class ClimbShotStages implements ClimbScreens {
     }
 
     private void result(String name, ClimbRun result, Path scratch) throws IOException {
-        RunResultPanel panel = new RunResultPanel(result, scratch.toFile(), () -> {});
+        RunResultPanel panel = new RunResultPanel(result, scratch.resolve("data/climb-scores.txt").toFile(), () -> {});
         for (Component component : panel.getComponents()) {
             if (component instanceof JTextField) ((JTextField) component).setText("Aster");
         }
@@ -157,7 +157,7 @@ final class ClimbShotStages implements ClimbScreens {
     }
     /** Guards against an unexpected result transition from a captured choice. */
     @Override
-    public void showResult(ClimbRun active, File directory) { throw new IllegalStateException("Unexpected result"); }
+    public void showResult(ClimbRun active) { throw new IllegalStateException("Unexpected result"); }
     /** Surfaces map errors to the gallery caller. */
     @Override
     public void showMapError(String message) { throw new IllegalStateException(message); }

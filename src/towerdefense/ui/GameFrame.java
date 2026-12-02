@@ -61,7 +61,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
 
     /** Displays the result and its qualifying score editor. */
     @Override
-    public void showResult(ClimbRun run, File root) { content.showResult(run, root); }
+    public void showResult(ClimbRun run) { content.showResult(run); }
 
     /** Presents a map loading error to the player. */
     @Override

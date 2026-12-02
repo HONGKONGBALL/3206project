@@ -103,7 +103,7 @@ final class ClimbController {
             case SPOILS -> showSpoils();
             case BLUEPRINT -> showBlueprints();
             case CAMP -> showCamp();
-            case RESULT -> frame.showResult(run, root);
+            case RESULT -> frame.showResult(run);
             default -> throw new IllegalStateException("Expected a run choice.");
         }
     }

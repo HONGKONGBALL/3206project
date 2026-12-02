@@ -7,7 +7,6 @@
  */
 package towerdefense.ui;
 
-import java.io.File;
 import java.util.function.Consumer;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.core.World;
@@ -16,6 +15,6 @@ import towerdefense.core.World;
 interface ClimbScreens {
     void showChoice(ChoicePanel panel);
     void showClimbBattle(World world, ClimbRun run, Consumer<Boolean> ended);
-    void showResult(ClimbRun run, File root);
+    void showResult(ClimbRun run);
     void showMapError(String message);
 }

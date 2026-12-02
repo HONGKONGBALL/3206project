@@ -34,9 +34,9 @@ final class RunResultPanel extends JPanel {
     private String error = "";
     private boolean entering;
 
-    RunResultPanel(ClimbRun run, File root, Runnable showTitle) {
+    RunResultPanel(ClimbRun run, File scoreFile, Runnable showTitle) {
         this.run = run;
-        store = new ClimbHighScoreStore(new File(root, "data/climb-scores.txt"));
+        store = new ClimbHighScoreStore(scoreFile);
         setLayout(null);
         setFocusable(true);
         setToolTipText("Climb high scores");

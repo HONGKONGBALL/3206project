@@ -9,6 +9,7 @@ package towerdefense.core;
 
 /** Shared constants for the level and the simulation. */
 public final class GameConfig {
+    public static final String CLIMB_SCORE_FILE = "data/climb-scores.txt";
     public static final String SCORE_FILE = "data/scores.txt";
     public static final String SAVE_FILE = "data/savegame.dat";
     public static final int HIGH_SCORE_LIMIT = 10;

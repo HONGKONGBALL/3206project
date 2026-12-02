@@ -113,10 +113,10 @@ final class GameContent extends JPanel implements ClimbScreens {
 
     /** Displays the settled run result. */
     @Override
-    public void showResult(ClimbRun run, File root) {
+    public void showResult(ClimbRun run) {
         music.play(ClimbMusic.camp());
         clearCurrent();
-        RunResultPanel panel = new RunResultPanel(run, root, this::showTitle);
+        RunResultPanel panel = new RunResultPanel(run, new File(GameConfig.CLIMB_SCORE_FILE), this::showTitle);
         showCard(panel, "result");
         panel.focusName();
     }

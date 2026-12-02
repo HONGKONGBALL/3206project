@@ -22,32 +22,68 @@
     <h1>EE3206 Tower Defense</h1>
     <div id="display"><div id="game"></div></div>
     <audio id="bgm" loop preload="none" src="assets/music/battle.wav"></audio>
-    <button id="music" type="button">Music: off</button>
+    <button id="music" type="button" aria-pressed="false">Music: off</button>
     <p id="status" role="status">The first start takes a while because the Java runtime is downloaded.</p>
     <h2>Controls</h2>
     <ul>
-      <li>Click grass to open the build menu. Hover over a tower option to see its range, then click to build. Click a tower for its actions. Right-click to close either menu.</li>
-      <li><b>1 / 2 / 3</b> builds Arrow / Cannon / Ice on the build menu’s tile, or on the tile under the pointer when the build menu is closed.</li>
-      <li>With a tower selected, <b>U</b> upgrades, <b>T</b> cycles Arrow or Cannon targeting, <b>S</b> sells, and <b>M</b> fuses a matching pair.</li>
-      <li><b>Space</b> starts the next wave during the countdown. <b>Esc</b> pauses or resumes. <b>F</b> switches between 1× and 2× speed.</li>
-      <li><b>K / L</b> saves or loads during the build phase. <b>R</b> restarts after victory or defeat.</li>
+      <li><b>Title</b> · Enter or Space starts the campaign. C starts Tower Climb.</li>
+      <li><b>Battle</b> · Space calls a wave, Esc closes a menu or pauses, F changes speed. Click a tile to build or inspect. U upgrades, T changes targeting, S sells and M fuses.</li>
+      <li><b>Campaign</b> · 1–3 build Arrow, Cannon or Ice. K / L save or load during building. R restarts after the result.</li>
+      <li><b>Climb map</b> · Arrows move, Enter selects or confirms, 1–6 build, and Q / E choose a mastery. I opens inventory. Tab / Shift-Tab browse the wave preview.</li>
+      <li><b>Climb choices</b> · 1–4 choose a card, S skips, R rerolls at camp and Enter continues. At the result, Enter records your name, then Enter returns to title.</li>
       <li>In the browser, switch music on or off with the Music button below the game. The in-game <b>B</b> key and note button have no effect here.</li>
     </ul>
   </main>
   <script type="module">
     const bgm = document.getElementById("bgm");
     const music = document.getElementById("music");
+    const tracks = new Set(["battle", "greenwood", "frostpass", "cinder", "boss", "camp"]);
+    let wanted = "battle";
+    let source = "battle";
+    let enabled = false;
     bgm.volume = 0.4;
-    music.addEventListener("click", () => {
-      if (bgm.paused) {
-        bgm.play().catch(error => console.error(error));
+
+    function setEnabled(on) {
+      enabled = on;
+      music.textContent = on ? "Music: on" : "Music: off";
+      music.setAttribute("aria-pressed", String(on));
+      if (on) {
+        bgm.play().catch(error => {
+          if (error.name === "NotAllowedError") setEnabled(false);
+        });
       } else {
         bgm.pause();
       }
-    });
-    bgm.addEventListener("playing", () => { music.textContent = "Music: on"; });
-    bgm.addEventListener("pause", () => { music.textContent = "Music: off"; });
+    }
 
+    function selectSource(track) {
+      if (source === track) return;
+      source = track;
+      bgm.src = "assets/music/" + track + ".wav";
+      if (enabled) setEnabled(true);
+    }
+
+    bgm.addEventListener("error", () => {
+      if (source !== "battle") selectSource("battle");
+      else setEnabled(false);
+    });
+    music.addEventListener("click", () => setEnabled(!enabled));
+
+    async function pollMusic() {
+      try {
+        const blob = await cjFileBlob("/files/music-state.txt");
+        const state = /^(\w+) (true|false)\n$/.exec(await blob.text());
+        if (state && tracks.has(state[1]) && state[1] !== wanted) {
+          wanted = state[1];
+          selectSource(wanted);
+        }
+      } catch {
+        // The title screen creates the file on its first music cue.
+      }
+      if (running) setTimeout(pollMusic, 500);
+    }
+
+    let running = false;
     const status = document.getElementById("status");
     try {
       const base = "/app" + location.pathname.replace(/[^/]*$/, "");
@@ -61,10 +97,15 @@
           args.push("--climb-seed", value.toString());
         }
       }
+      running = true;
+      pollMusic();
       await cheerpjRunJar(base + "game.jar", ...args);
       status.textContent = "The game was closed. Reload the page to play again.";
     } catch (error) {
       status.textContent = String(error);
+    } finally {
+      running = false;
+      setEnabled(false);
     }
   </script>
 </body>
