@@ -31,8 +31,14 @@ public final class IceTower extends Tower {
     }
 
     @Override
-    protected boolean aimsAtTargets() {
+    public boolean aimsAtTargets() {
         return false;
+    }
+
+    /** Returns the percentage of speed retained by a slowed enemy. */
+    @Override
+    public String getStatsLine() {
+        return "Slows to " + Math.round(100 * GameConfig.iceSlowFactor(getLevel())) + " %";
     }
 
     @Override

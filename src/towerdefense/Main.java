@@ -31,6 +31,7 @@ public final class Main {
             GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
             Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
             World world = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+            world.enableAutoStart();
             SwingUtilities.invokeLater(() -> new GameFrame(world).start());
         } catch (IOException | ConfigFormatException e) {
             SwingUtilities.invokeLater(() -> {

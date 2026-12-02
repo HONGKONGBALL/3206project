@@ -32,6 +32,8 @@ public final class World {
     private final GameStats stats = new GameStats();
     private final List<GameListener> listeners = new ArrayList<>();
     private GameState beforePause = GameState.BUILD;
+    private boolean autoStart;
+    private double secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
     private final GameObjectManager<Enemy> enemies = new GameObjectManager<>();
     private final GameObjectManager<Tower> towers = new GameObjectManager<>();
     private final GameObjectManager<Projectile> projectiles = new GameObjectManager<>();
@@ -65,10 +67,21 @@ public final class World {
         return waves.getTotalWaves();
     }
 
+    /** Enables automatic wave starts after the build countdown. */
+    public void enableAutoStart() {
+        autoStart = true;
+    }
+
+    /** Returns the countdown in simulation seconds, or zero when automatic starts are off. */
+    public double getSecondsToNextWave() {
+        return autoStart ? secondsToNextWave : 0;
+    }
+
     /** Starts the next wave during the build phase. */
     public void startNextWave() {
         if (state == GameState.BUILD) {
             waves.startNextWave();
+            secondsToNextWave = 0;
             state = GameState.WAVE;
             addEffect(FloatingText.banner(GameConfig.MAP_COLS / 2.0, GameConfig.MAP_ROWS / 2.0,
                     "Wave " + getCurrentWave()));
@@ -96,6 +109,7 @@ public final class World {
         projectiles.clear();
         effects.clear();
         waves.reset();
+        secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
         stats.reset();
         beforePause = GameState.BUILD;
         state = GameState.BUILD;
@@ -223,9 +237,14 @@ public final class World {
         if (!tile.isBuildable()) {
             return "This tile is blocked.";
         }
+        return getTowerAt(col, row) == null ? null : "A tower already occupies this tile.";
+    }
+
+    /** Returns the tower on the given tile, or null for an empty tile. */
+    public Tower getTowerAt(int col, int row) {
         for (Tower tower : getTowers()) {
             if (tower.getCol() == col && tower.getRow() == row) {
-                return "A tower already occupies this tile.";
+                return tower;
             }
         }
         return null;
@@ -263,6 +282,12 @@ public final class World {
         if (state != GameState.BUILD && state != GameState.WAVE) {
             return;
         }
+        if (state == GameState.BUILD && autoStart) {
+            secondsToNextWave -= dt;
+            if (secondsToNextWave <= GameConfig.TIME_EPSILON) {
+                startNextWave();
+            }
+        }
         if (state == GameState.WAVE) {
             waves.update(dt, this);
         }
@@ -295,6 +320,7 @@ public final class World {
             endGame(true);
         } else {
             state = GameState.BUILD;
+            secondsToNextWave = GameConfig.NEXT_WAVE_DELAY;
         }
     }
 

@@ -36,6 +36,12 @@ public final class CannonTower extends Tower {
         return GameConfig.cannonDamage(getLevel());
     }
 
+    /** Returns the damage per hit at the current level. */
+    @Override
+    public String getStatsLine() {
+        return "Damage " + getDamage();
+    }
+
     @Override
     protected double rangeAt(int level) {
         return GameConfig.cannonRange(level);

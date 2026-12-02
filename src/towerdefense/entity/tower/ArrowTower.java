@@ -37,6 +37,12 @@ public final class ArrowTower extends Tower {
         return GameConfig.arrowDamage(getLevel());
     }
 
+    /** Returns the damage per hit at the current level. */
+    @Override
+    public String getStatsLine() {
+        return "Damage " + getDamage();
+    }
+
     @Override
     protected double rangeAt(int level) {
         return GameConfig.arrowRange(level);

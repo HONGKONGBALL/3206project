@@ -26,6 +26,7 @@ import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Renderable;
+import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.GameException;
 import towerdefense.exception.InvalidPlacementException;
@@ -38,6 +39,7 @@ public final class GamePanel extends JPanel {
     private final World world;
     private final SidePanel sidePanel;
     private final BuildMenu menu = new BuildMenu();
+    private final TowerMenu towerMenu = new TowerMenu();
     private Point pointer;
     private Point rejectedTile;
     private long rejectedAt;
@@ -101,17 +103,20 @@ public final class GamePanel extends JPanel {
 
     private void handlePress(MouseEvent event) {
         if (SwingUtilities.isRightMouseButton(event)) {
-            menu.close();
+            closeMenus();
         } else if (SwingUtilities.isLeftMouseButton(event)) {
             synchronized (world) {
                 if (!buildingAllowed()) {
                     return;
                 }
                 TowerType option = menu.optionAt(pointer);
-                if (option == null) {
-                    selectTile(tileUnderPointer());
-                } else {
+                TowerMenu.Action action = towerMenu.optionAt(pointer);
+                if (action != null) {
+                    useTowerAction(action);
+                } else if (option != null) {
                     build(option);
+                } else {
+                    selectTile(tileUnderPointer());
                 }
             }
         }
@@ -124,7 +129,7 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 if (buildingAllowed()) {
                     if (menu.getTile() == null && pointer != null) {
-                        selectTile(tileUnderPointer());
+                        openBuildMenu(tileUnderPointer());
                     }
                     if (menu.getTile() != null) {
                         build(types[index]);
@@ -132,18 +137,25 @@ public final class GamePanel extends JPanel {
                 }
             }
         } else if (key == KeyEvent.VK_ESCAPE) {
-            menu.close();
+            togglePause();
+        } else if (key == KeyEvent.VK_F) {
+            sidePanel.toggleSpeed();
         } else if (key == KeyEvent.VK_SPACE) {
             startWave();
-        } else if (key == KeyEvent.VK_P) {
-            togglePause();
         } else if (key == KeyEvent.VK_R) {
             synchronized (world) {
                 if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) {
                     world.restart();
-                    menu.close();
+                    closeMenus();
                     rejectedTile = null;
                     sidePanel.showBuildHint();
+                }
+            }
+        } else {
+            synchronized (world) {
+                TowerMenu.Action action = TowerMenu.Action.fromKey(key);
+                if (action != null && buildingAllowed() && getSelectedTower() != null) {
+                    useTowerAction(action);
                 }
             }
         }
@@ -153,12 +165,32 @@ public final class GamePanel extends JPanel {
         return world.getState() == GameState.BUILD || world.getState() == GameState.WAVE;
     }
 
+    Tower getSelectedTower() {
+        return towerMenu.getSelected();
+    }
+
+    private void closeMenus() {
+        menu.close();
+        towerMenu.close();
+    }
+
     private void selectTile(Point tile) {
+        Tower tower = world.getTowerAt(tile.x, tile.y);
+        if (tower == null) {
+            openBuildMenu(tile);
+        } else {
+            menu.close();
+            towerMenu.select(tower);
+        }
+    }
+
+    private void openBuildMenu(Point tile) {
+        towerMenu.close();
         try {
             world.checkPlacement(tile.x, tile.y);
             menu.open(tile);
         } catch (InvalidPlacementException e) {
-            menu.close();
+            closeMenus();
             rejectedTile = tile;
             rejectedAt = System.nanoTime();
             sidePanel.showMessage(e.getMessage());
@@ -171,7 +203,29 @@ public final class GamePanel extends JPanel {
             world.placeTower(type, tile.x, tile.y);
             feedback.shake(GameConfig.BUILD_SHAKE_PX);
             sidePanel.showMessage(type.getDisplayName() + " tower built.");
-            menu.close();
+            closeMenus();
+        } catch (GameException e) {
+            sidePanel.showMessage(e.getMessage());
+        }
+    }
+
+    private void useTowerAction(TowerMenu.Action action) {
+        Tower tower = getSelectedTower();
+        String name = tower.getType().getDisplayName() + " tower";
+        try {
+            if (action == TowerMenu.Action.UPGRADE) {
+                world.upgradeTower(tower);
+                sidePanel.showMessage(name + " upgraded to level " + tower.getLevel() + ".");
+            } else if (action == TowerMenu.Action.SELL) {
+                int refund = world.sellTower(tower);
+                closeMenus();
+                sidePanel.showMessage(name + " sold for " + refund + " gold.");
+            } else if (towerMenu.isLocked(action)) {
+                sidePanel.showMessage("Ice towers affect every enemy in range.");
+            } else {
+                tower.cycleTargeting();
+                sidePanel.showMessage("Targeting: " + tower.getTargeting().getDisplayLabel() + ".");
+            }
         } catch (GameException e) {
             sidePanel.showMessage(e.getMessage());
         }
@@ -189,7 +243,7 @@ public final class GamePanel extends JPanel {
     void togglePause() {
         synchronized (world) {
             world.togglePause();
-            menu.close();
+            closeMenus();
         }
     }
 
@@ -223,11 +277,11 @@ public final class GamePanel extends JPanel {
 
     private void drawBuildControls(Graphics2D g) {
         if (!buildingAllowed()) {
-            menu.close();
+            closeMenus();
             return;
         }
         int size = GameConfig.TILE_SIZE;
-        if (menu.getTile() == null && pointer != null) {
+        if (menu.getTile() == null && getSelectedTower() == null && pointer != null) {
             Point tile = tileUnderPointer();
             if (world.canPlace(tile.x, tile.y)) {
                 g.setColor(new Color(255, 255, 255, 30));
@@ -245,8 +299,9 @@ public final class GamePanel extends JPanel {
                 rejectedTile = null;
             }
         }
-        menu.updateHover(pointer);
-        menu.draw(g, world.getPlayer().getGold());
+        int gold = world.getPlayer().getGold();
+        menu.draw(g, gold, pointer);
+        towerMenu.draw(g, gold, pointer);
     }
 
     private void drawStateOverlay(Graphics2D g) {

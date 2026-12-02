@@ -20,10 +20,12 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import towerdefense.core.GameConfig;
+import towerdefense.core.GameLoop;
 import towerdefense.core.GameListener;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.tower.Tower;
 
 /** The game HUD and its mouse controls. */
 public final class SidePanel extends JPanel implements GameListener {
@@ -34,26 +36,32 @@ public final class SidePanel extends JPanel implements GameListener {
     private final JLabel wave = new JLabel();
     private final JLabel score = new JLabel();
     private final JLabel state = new JLabel();
-    private final JButton start = new JButton("Start Wave (Space)");
+    private final JLabel countdown = new JLabel();
+    private final JLabel selected = new JLabel();
+    private final JButton start = new JButton("Start now (Space)");
+    private final JButton speed = new JButton();
+    private GameLoop loop;
     private final JButton pause = new JButton();
     private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
     private final JTextArea message = new JTextArea(BUILD_HINT);
 
-    /** Creates the controls and starts the periodic HUD refresh on the EDT. */
+    /** Creates the status labels, tower details and controls. */
     public SidePanel(World world) {
         this.world = world;
-        setLayout(new BorderLayout(0, 14));
+        setLayout(new BorderLayout(0, 7));
         setBackground(new Color(38, 48, 43));
         setBorder(BorderFactory.createEmptyBorder(12, 10, 12, 10));
         setPreferredSize(new Dimension(GameConfig.SIDE_PANEL_WIDTH, GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
-        JPanel rows = new JPanel(new GridLayout(0, 1, 0, 6));
+        JPanel rows = new JPanel(new GridLayout(0, 1, 0, 2));
         rows.setOpaque(false);
         for (JLabel label : new JLabel[] {gold, lives, wave, score, state}) {
             label.setForeground(Color.WHITE);
             label.setFont(label.getFont().deriveFont(Font.BOLD, 15f));
             rows.add(label);
         }
-        for (JButton button : new JButton[] {start, pause}) {
+        countdown.setForeground(Color.WHITE);
+        rows.add(countdown);
+        for (JButton button : new JButton[] {start, pause, speed}) {
             button.setFocusable(false);
             rows.add(button);
         }
@@ -64,15 +72,26 @@ public final class SidePanel extends JPanel implements GameListener {
         message.setFocusable(false);
         message.setOpaque(false);
         message.setForeground(Color.WHITE);
-        add(message, BorderLayout.CENTER);
+        JPanel details = new JPanel(new BorderLayout(0, 7));
+        details.setOpaque(false);
+        selected.setForeground(Color.WHITE);
+        details.add(selected, BorderLayout.NORTH);
+        details.add(message, BorderLayout.CENTER);
+        add(details, BorderLayout.CENTER);
         world.addListener(this);
-        refresh();
-        new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh()).start();
     }
 
-    void connectControls(GamePanel panel) {
+    void connectControls(GamePanel panel, GameLoop gameLoop) {
+        loop = gameLoop;
         start.addActionListener(event -> panel.startWave());
         pause.addActionListener(event -> panel.togglePause());
+        speed.addActionListener(event -> toggleSpeed());
+        refresh(panel);
+        new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh(panel)).start();
+    }
+
+    void toggleSpeed() {
+        loop.setSpeedMultiplier(loop.getSpeedMultiplier() == 1 ? 2 : 1);
     }
 
     void showMessage(String text) {
@@ -83,7 +102,7 @@ public final class SidePanel extends JPanel implements GameListener {
         showMessage(BUILD_HINT);
     }
 
-    private void refresh() {
+    private void refresh(GamePanel panel) {
         synchronized (world) {
             GameState phase = world.getState();
             gold.setText("Gold: " + world.getPlayer().getGold());
@@ -91,10 +110,27 @@ public final class SidePanel extends JPanel implements GameListener {
             wave.setText("Wave " + world.getCurrentWave() + " / " + world.getTotalWaves());
             score.setText("Score: " + world.getPlayer().getScore());
             state.setText(phase.getDisplayLabel());
+            double remaining = world.getSecondsToNextWave();
+            countdown.setText(phase == GameState.BUILD && remaining > 0
+                    ? "Next wave in " + (int) Math.ceil(remaining - GameConfig.TIME_EPSILON) + " s" : "");
+            speed.setText("Speed: " + loop.getSpeedMultiplier() + "x (F)");
+            showTower(phase == GameState.BUILD || phase == GameState.WAVE ? panel.getSelectedTower() : null);
             start.setEnabled(phase == GameState.BUILD);
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
-            pause.setText(phase == GameState.PAUSED ? "Resume (P)" : "Pause (P)");
+            pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");
         }
+    }
+
+    private void showTower(Tower tower) {
+        if (tower == null) {
+            selected.setText("No tower selected");
+            return;
+        }
+        String mode = tower.aimsAtTargets() ? tower.getTargeting().getDisplayLabel() : "All in range";
+        selected.setText("<html><b>Selected tower</b><br>" + tower.getType().getDisplayName()
+                + " · Level " + tower.getLevel() + "<br>" + tower.getStatsLine()
+                + "<br>Range: " + tower.getRange() + " tiles<br>Interval: " + tower.getInterval()
+                + " s<br>Targeting: " + mode + "<br>Sell: " + tower.getSellValue() + " gold</html>");
     }
 
     private void postMessage(String text) {

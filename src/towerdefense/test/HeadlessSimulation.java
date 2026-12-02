@@ -69,6 +69,7 @@ public final class HeadlessSimulation {
         World reference = testReferenceBuild();
         testRepeatability(reference);
         testBadWaves();
+        testAutomaticWaveStart();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -389,6 +390,20 @@ public final class HeadlessSimulation {
             }
         }
         throw new AssertionError("Missing reference tower at " + col + ", " + row);
+    }
+
+    private static void testAutomaticWaveStart() throws IOException, ConfigFormatException {
+        World world = new World(MapLoader.load(LEVEL), WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        world.enableAutoStart();
+        int steps = (int) Math.round(GameConfig.FIRST_WAVE_DELAY / GameConfig.STEP);
+        for (int i = 1; i < steps; i++) {
+            world.update(GameConfig.STEP);
+        }
+        assert world.getState() == GameState.BUILD && world.getCurrentWave() == 0;
+        assert Math.abs(world.getSecondsToNextWave() - GameConfig.STEP) < GameConfig.TIME_EPSILON;
+        world.update(GameConfig.STEP);
+        assert world.getState() == GameState.WAVE && world.getCurrentWave() == 1;
+        System.out.println("T14 PASS");
     }
 
     private static void testBadWaves() throws IOException {

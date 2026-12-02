@@ -25,8 +25,8 @@ public final class GameFrame extends JFrame {
         super("Tower Defense");
         SidePanel sidePanel = new SidePanel(world);
         GamePanel panel = new GamePanel(world, sidePanel);
-        sidePanel.connectControls(panel);
         loop = new GameLoop(world, panel::repaint);
+        sidePanel.connectControls(panel, loop);
         gameThread = new Thread(loop, "Game Loop");
         add(panel, BorderLayout.CENTER);
         add(sidePanel, BorderLayout.EAST);

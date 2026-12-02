@@ -7,6 +7,7 @@
  */
 package towerdefense.entity.tower;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -75,7 +76,7 @@ public abstract class Tower extends GameObject {
     }
 
     /** Returns whether the turret tracks targets and recoils when firing. */
-    protected boolean aimsAtTargets() {
+    public boolean aimsAtTargets() {
         return true;
     }
 
@@ -99,6 +100,15 @@ public abstract class Tower extends GameObject {
         Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
         type.getTurretSprite().draw(g, getX() - recoil * Math.cos(aimAngle),
                 getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
+        int center = (int) Math.round(getX() * GameConfig.TILE_SIZE);
+        int top = (row + 1) * GameConfig.TILE_SIZE - 8;
+        for (int i = 0; i < level; i++) {
+            int left = center - (level - 1) * 3 + i * 6 - 2;
+            g.setColor(Color.DARK_GRAY);
+            g.fillOval(left - 1, top - 1, 6, 6);
+            g.setColor(Color.WHITE);
+            g.fillOval(left, top, 4, 4);
+        }
     }
 
     private double buildScale() {
@@ -132,6 +142,19 @@ public abstract class Tower extends GameObject {
     }
 
     protected abstract double rangeAt(int level);
+
+    /** Returns the preview range for an available upgrade. */
+    public double getNextRange() {
+        return rangeAt(level + 1);
+    }
+
+    /** Returns the seconds between attacks. */
+    public double getInterval() {
+        return interval;
+    }
+
+    /** Describes this tower's current attack strength for the HUD. */
+    public abstract String getStatsLine();
 
     protected abstract int upgradeCostAt(int level);
 
