@@ -26,24 +26,25 @@ final class ClimbEconomy {
         return firstBuild ? modifier.firstBuildCost(price) : price;
     }
 
-    void built(Tower tower, int amount, int countdown) {
-        receipts.put(tower, new Receipt(amount, countdown));
+    void built(Tower tower, int amount, int proceeds, int countdown) {
+        receipts.put(tower, new Receipt(amount, proceeds, countdown));
         firstBuild = false;
     }
 
-    void paid(Tower tower, int amount, int countdown) {
+    void paid(Tower tower, int amount, int proceeds, int countdown) {
         Receipt receipt = receipts.get(tower);
         receipt.paid += amount;
+        receipt.proceeds += proceeds;
         if (receipt.countdown != countdown) {
             receipt.countdown = -1;
         }
     }
 
-    void fused(Tower selected, Tower partner, Tower result, int fee, int countdown) {
+    void fused(Tower selected, Tower partner, Tower result, int fee, int proceeds, int countdown) {
         Receipt a = receipts.remove(selected);
         Receipt b = receipts.remove(partner);
         int origin = a.countdown == countdown && b.countdown == countdown ? countdown : -1;
-        receipts.put(result, new Receipt(a.paid + b.paid + fee, origin));
+        receipts.put(result, new Receipt(a.paid + b.paid + fee, a.proceeds + b.proceeds + proceeds, origin));
     }
 
     int paid(Tower tower) {
@@ -52,13 +53,16 @@ final class ClimbEconomy {
 
     int refund(Tower tower, Modifier modifier, int countdown) {
         Receipt receipt = receipts.get(tower);
-        int rate = countdown >= 0 && receipt.countdown == countdown
-                ? FULL_PERCENT : modifier.sellPercent(REFUND_PERCENT);
+        int rate = REFUND_PERCENT;
+        if (countdown >= 0) {
+            rate = receipt.countdown == countdown ? FULL_PERCENT : modifier.sellPercent(rate);
+        }
         return receipt.paid * Math.max(0, Math.min(FULL_PERCENT, rate)) / FULL_PERCENT;
     }
 
-    void sold(Tower tower) {
-        receipts.remove(tower);
+    int sold(Tower tower, int refund, int countdown) {
+        Receipt receipt = receipts.remove(tower);
+        return countdown >= 0 && receipt.countdown == countdown ? receipt.proceeds : refund;
     }
 
     void reset() {
@@ -69,9 +73,11 @@ final class ClimbEconomy {
     private static final class Receipt {
         private int paid;
         private int countdown;
+        private int proceeds;
 
-        Receipt(int paid, int countdown) {
+        Receipt(int paid, int proceeds, int countdown) {
             this.paid = paid;
+            this.proceeds = proceeds;
             this.countdown = countdown;
         }
     }

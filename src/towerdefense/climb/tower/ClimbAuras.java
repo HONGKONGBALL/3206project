@@ -9,7 +9,6 @@ package towerdefense.climb.tower;
 
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
-import towerdefense.effect.SlowEffect;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.tower.Tower;
@@ -30,7 +29,7 @@ public final class ClimbAuras {
             if (!beacon.isChill()) continue;
             for (Enemy enemy : world.getEnemies()) {
                 if (covers(beacon, enemy)) {
-                    enemy.applyEffect(new SlowEffect(slow(beacon), GameConfig.STEP));
+                    enemy.getStatus().projectSlow(slow(beacon), beacon.rules().auraSlowTicks(1));
                     enemy.getStatus().expose(exposure(beacon), GameConfig.STEP);
                 }
             }

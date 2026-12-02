@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import towerdefense.core.GameConfig;
+import towerdefense.core.GameState;
 import towerdefense.core.Modifier;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Enemy;
@@ -57,6 +58,7 @@ public final class ClimbTower extends Tower {
             throw new IllegalArgumentException("This tower cannot take that mastery.");
         }
         mastery = choice;
+        if (choice == Mastery.DEEP_FREEZE) cooldown = periodTicks();
     }
 
     /** Checks adjacency, parent levels and the recipe. */
@@ -76,10 +78,12 @@ public final class ClimbTower extends Tower {
         if (!canFuse(selected, partner)) throw new IllegalArgumentException("These towers cannot fuse.");
         TowerType product = FusionRecipe.product(selected.getType(), partner.getType());
         ClimbTower result = new ClimbTower(selected.getCol(), selected.getRow(), product, selected.getModifier());
+        result.inheritFreeze(selected, partner);
         if (product.isClimbBase()) {
             ClimbTower carrier = selected.getType() == WAR_BANNER ? partner : selected;
             while (result.getLevel() < carrier.getLevel()) result.upgrade();
             result.mastery = carrier.mastery;
+            if (result.mastery == Mastery.DEEP_FREEZE) result.cooldown = carrier.cooldown;
             result.standard = true;
             result.receiveBanner(ClimbTowerConfig.banner(result.getLevel()), 0);
         }
@@ -161,7 +165,7 @@ public final class ClimbTower extends Tower {
     public void resetClock(World world, boolean inWave) {
         purchaseWorld = world;
         ClimbAuras.refreshBanner(world, this);
-        cooldown = (inWave || mastery == Mastery.DEEP_FREEZE) ? periodTicks() : 0;
+        if (mastery != Mastery.DEEP_FREEZE) cooldown = inWave ? periodTicks() : 0;
     }
 
     /** Returns the current shop refund for this installed tower. */
@@ -219,6 +223,7 @@ public final class ClimbTower extends Tower {
     public void update(double dt, World world) {
         if (isFrozen()) return;
         advanceAppearance(dt);
+        if (mastery == Mastery.DEEP_FREEZE && world.getState() != GameState.WAVE) return;
         boolean due = cooldown == 0;
         if (!due) cooldown--;
         if (!aimsAtTargets() && !isChill()) return;

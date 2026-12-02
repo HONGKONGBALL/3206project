@@ -8,9 +8,19 @@
 package towerdefense.core;
 
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.tower.Tower;
 
 /** Receives simulation events in registration order. */
 public interface GameListener {
+    /** Drains input before an active or paused climb step. */
+    default void beforeStep() { }
+    /** Records one elapsed climb simulation step. */
+    default void afterStep() { }
+
+    /** Reports HP removed by a hit and its credited tower to combat observers. */
+    default void onEnemyDamaged(Enemy enemy, Tower source, double hpLost) {
+    }
+
     /** Called when a shell explodes at the given map position. */
     void onBlast(double x, double y);
 

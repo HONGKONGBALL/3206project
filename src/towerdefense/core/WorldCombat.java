@@ -13,6 +13,7 @@ import java.util.List;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.climb.enemy.ClimbEnemy;
 import towerdefense.climb.tower.ClimbAuras;
+import towerdefense.climb.tower.ClimbTower;
 import towerdefense.climb.tower.FireField;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
@@ -32,7 +33,10 @@ final class WorldCombat {
     private final List<Enemy> births = new ArrayList<>();
     private final FireField fire = new FireField();
     private final ArrayDeque<Enemy> deaths = new ArrayDeque<>();
+    private final GateCrossings gates;
+    private boolean wardenKilled;
     private boolean resolvingDeaths;
+    private boolean updating;
     private boolean climbCombat;
     private int nextSpawnId;
     private int hitVariant;
@@ -47,6 +51,7 @@ final class WorldCombat {
         this.towers = towers;
         this.listeners = listeners;
         this.climbCombat = climbCombat;
+        gates = new GateCrossings(world, listeners);
     }
 
     boolean usesClimbOrder() {
@@ -65,7 +70,28 @@ final class WorldCombat {
         projectiles.clear();
     }
 
+    boolean wardenKilled() {
+        return wardenKilled;
+    }
+
+    boolean wardenEscaped() {
+        return gates.wardenEscaped();
+    }
+
+    void waveCleared() {
+        projectiles.clear();
+        fire.clear();
+        for (Tower tower : getTowers()) {
+            ((ClimbTower) tower).resetClock(world, false);
+        }
+        effects.commit();
+        for (VisualEffect effect : effects.getObjects()) effect.waveCleared();
+        effects.commit();
+    }
+
     void clear() {
+        gates.reset();
+        wardenKilled = false;
         enemies.clear();
         births.clear();
         deaths.clear();
@@ -92,7 +118,7 @@ final class WorldCombat {
 
     /** Queues a split or summon for the frame boundary before wave clearance. */
     void queueEnemy(Enemy enemy) {
-        births.add(enemy);
+        if (!wardenKilled) births.add(enemy);
     }
 
     /** Returns a read-only view of towers in placement order. */
@@ -142,17 +168,25 @@ final class WorldCombat {
         if (!enemy.isTargetable()) {
             return;
         }
-        if (kind != DamageKind.HIT) {
-            enemy.takeDamage(amount, kind, source, world.getModifier().executionThreshold(enemy));
-            return;
+        if (kind == DamageKind.HIT) {
+            hitVariant++;
+            addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         }
-        hitVariant++;
-        addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         double lost = enemy.takeDamage(amount, kind, source, world.getModifier().executionThreshold(enemy));
-        addEffect(FloatingText.damage(enemy.getX(), enemy.getY(), (int) Math.ceil(lost), hitVariant));
+        if (kind == DamageKind.HIT) {
+            addEffect(FloatingText.damage(enemy.getX(), enemy.getY(), (int) Math.ceil(lost), hitVariant));
+        }
+        for (GameListener listener : listeners) {
+            listener.onEnemyDamaged(enemy, source, lost);
+        }
     }
 
     private void enemyKilled(Enemy enemy) {
+        if (world.isClimbBattle() && enemy.endsRunAtGate()) {
+            wardenKilled = true;
+            for (Enemy other : getEnemies()) other.markDead();
+            births.clear();
+        }
         deaths.addLast(enemy);
         if (!resolvingDeaths) {
             resolvingDeaths = true;
@@ -160,6 +194,10 @@ final class WorldCombat {
                 settleKill(deaths.removeFirst());
             }
             resolvingDeaths = false;
+            if (wardenKilled && !updating) {
+                enemies.commit();
+                world.finishSummit();
+            }
         }
     }
 
@@ -178,6 +216,9 @@ final class WorldCombat {
     private void settleKill(Enemy enemy) {
         int gold = bounty(enemy);
         world.getPlayer().earn(gold);
+        if (world.isClimbBattle() && enemy.isBoss()) {
+            world.getPlayer().heal(world.getModifier().bossKillHealing(0));
+        }
         world.getPlayer().addScore(enemy.getScoreGold() * GameConfig.SCORE_PER_REWARD_GOLD);
         addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(),
                 enemy.getHeading(), enemy.isMirrored()));
@@ -213,16 +254,11 @@ final class WorldCombat {
 
     /** Charges the escape cost and marks the enemy for removal. */
     void enemyEscaped(Enemy enemy) {
-        world.getPlayer().loseLives(enemy.getLivesCost());
-        enemy.markDead();
-        addEffect(Burst.baseHit(enemy.getX(), enemy.getY()));
-        addEffect(FloatingText.livesLost(enemy.getX(), enemy.getY(), enemy.getLivesCost()));
-        for (GameListener listener : listeners) {
-            listener.onEnemyEscaped(enemy);
-        }
+        gates.cross(enemy);
     }
 
     void update(double dt) {
+        updating = true;
         for (Enemy child : births) {
             addEnemy(child);
         }
@@ -242,6 +278,7 @@ final class WorldCombat {
         towers.commit();
         projectiles.commit();
         effects.commit();
+        updating = false;
     }
 
     private void climbStep(double dt) {
@@ -262,11 +299,13 @@ final class WorldCombat {
                 ClimbAuras.damage(world, enemy);
             }
         }
+        gates.beginMovement();
         for (Enemy enemy : getEnemies()) {
             if (enemy.isAlive()) {
                 enemy.finishStep(dt, world);
             }
         }
+        gates.finishMovement();
         for (Tower tower : getTowers()) {
             tower.advanceFreeze();
         }

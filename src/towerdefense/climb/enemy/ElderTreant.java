@@ -22,10 +22,10 @@ public final class ElderTreant extends ClimbEnemy {
         super(Form.ELDER_TREANT, route, stats);
     }
 
-    /** Restores health each second. */
+    /** Restores health before impacts on each active tick after spawn. */
     @Override
     public void resolveAbility(World world) {
-        heal(ClimbConfig.REGEN * GameConfig.STEP);
+        if (ageTicks() > 0) heal(ClimbConfig.REGEN * GameConfig.STEP);
     }
 
     /** Resists freezing and knockback. */

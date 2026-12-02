@@ -1,0 +1,254 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-03
+ * Description: Exercises climb controls and fixed-size Swing layouts on the EDT.
+ */
+package towerdefense.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Graphics2D;
+import java.awt.KeyboardFocusManager;
+import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import towerdefense.audio.MusicPlayer;
+import towerdefense.climb.ClimbConfig.Form;
+import towerdefense.climb.run.ClimbRun;
+import towerdefense.climb.run.Difficulty;
+import towerdefense.core.GameConfig;
+import towerdefense.core.GameLoop;
+import towerdefense.core.GameState;
+import towerdefense.core.Modifier;
+import towerdefense.core.SpawnGroup;
+import towerdefense.core.World;
+import towerdefense.entity.Sprite;
+import towerdefense.entity.tower.TowerType;
+import towerdefense.io.ClimbHighScoreStore;
+import towerdefense.io.MapLoader;
+import towerdefense.map.GameMap;
+
+/** Off-screen control and painting fixtures for the climb at its shipped resolution. */
+public final class ClimbUiChecks {
+    private static final List<TowerType> SIX = List.of(TowerType.BALLISTA, TowerType.TESLA_COIL,
+            TowerType.CHILL_BEACON, TowerType.BOMBARD, TowerType.VENOM_SPIRE, TowerType.WAR_BANNER);
+
+    private ClimbUiChecks() { }
+
+    /** Dispatches actual map and choice bindings on the Swing event thread. */
+    public static void run() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                ClimbStageChecks.run();
+                keyboardFusion();
+                previewTraversal();
+                edgeBuilds();
+                choices();
+                recordName();
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        });
+        System.out.println("C91 PASS");
+    }
+
+    private static void keyboardFusion() throws Exception {
+        ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
+        int slot = 0;
+        while (!run.getDoors().get(slot).getMapName().equals("Mill Stream")) slot++;
+        World world = run.enterDoor(slot);
+        world.getPlayer().earn(465 - world.getPlayer().getGold());
+        SidePanel side = new SidePanel(world, new MusicPlayer(new File("assets/music")), run);
+        GamePanel panel = new GamePanel(world, side, run);
+        panel.setSize(800, 480);
+        GameLoop loop = new GameLoop(world, panel::repaint, run.getCommands());
+        assert panel.cursorTile().equals(new Point(0, 1));
+        press(panel, KeyEvent.VK_DOWN, KeyEvent.VK_ENTER, KeyEvent.VK_1);
+        loop.stepWorld();
+        press(panel, KeyEvent.VK_RIGHT, KeyEvent.VK_ENTER, KeyEvent.VK_2);
+        loop.stepWorld();
+        press(panel, KeyEvent.VK_ENTER, KeyEvent.VK_U, KeyEvent.VK_U, KeyEvent.VK_ESCAPE);
+        loop.stepWorld();
+        press(panel, KeyEvent.VK_LEFT, KeyEvent.VK_ENTER, KeyEvent.VK_U, KeyEvent.VK_U, KeyEvent.VK_ESCAPE);
+        loop.stepWorld();
+        assert world.getPlayer().getGold() == 60;
+        press(panel, KeyEvent.VK_ENTER, KeyEvent.VK_M, KeyEvent.VK_RIGHT, KeyEvent.VK_ENTER);
+        paint(panel, 800, 480);
+        assert world.getTowers().size() == 2;
+        press(panel, KeyEvent.VK_ENTER);
+        loop.stepWorld();
+        assert world.getPlayer().getGold() == 0 && world.getTowerAt(1, 2) == null;
+        assert world.getTowerAt(0, 2).getType() == TowerType.RAILGUN;
+        assert panel.cursorTile().equals(new Point(0, 2));
+    }
+
+    private static void press(GamePanel panel, int... keys) {
+        for (int code : keys) {
+            KeyEvent event = new KeyEvent(panel, KeyEvent.KEY_PRESSED, 0, 0, code, KeyEvent.CHAR_UNDEFINED);
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(panel, event);
+        }
+    }
+
+    private static void previewTraversal() throws Exception {
+        GameMap map = MapLoader.load(new File("data/maps/climb/mill_stream.txt"));
+        List<SpawnGroup> groups = List.of(group(Form.GOBLIN), group(Form.DIRE_WOLF), group(Form.SHAMAN));
+        World world = World.climb(map, groups, Modifier.NONE, 1, 20, false, SIX);
+        ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
+        JPanel battle = new JPanel(new BorderLayout());
+        SidePanel side = new SidePanel(world, new MusicPlayer(new File("assets/music")), run);
+        GamePanel mapPanel = new GamePanel(world, side, run);
+        battle.add(mapPanel, BorderLayout.CENTER);
+        battle.add(side, BorderLayout.EAST);
+        side.connectControls(mapPanel, new GameLoop(world, mapPanel::repaint), won -> {});
+        side.connectPreview(battle);
+        paint(battle, 1000, 480);
+        JTextArea message = null;
+        WavePreview preview = null;
+        for (Component item : side.getComponents()) {
+            if (item instanceof JTextArea) message = (JTextArea) item;
+            if (item instanceof WavePreview) preview = (WavePreview) item;
+        }
+        assert message != null && preview != null;
+        String initial = message.getText();
+        key(battle, "TAB"); assert message.getText().startsWith("Goblin");
+        key(battle, "TAB"); assert message.getText().startsWith("Dire Wolf");
+        key(battle, "TAB"); assert message.getText().startsWith("Shaman");
+        key(battle, "TAB"); assert message.getText().equals(initial);
+        key(battle, "shift TAB"); assert message.getText().startsWith("Shaman");
+        key(battle, "shift TAB"); assert message.getText().startsWith("Dire Wolf");
+        key(battle, "shift TAB"); assert message.getText().startsWith("Goblin");
+        key(battle, "shift TAB"); assert message.getText().equals(initial);
+        key(battle, "TAB"); key(preview, "ESCAPE"); assert message.getText().equals(initial);
+        side.removeNotify();
+    }
+
+    private static SpawnGroup group(Form form) {
+        return new SpawnGroup(1, form, 1, 1, 0, 1, false);
+    }
+
+    static void key(JComponent panel, String stroke) {
+        panel.getActionForKeyStroke(KeyStroke.getKeyStroke(stroke)).actionPerformed(new ActionEvent(panel, 0, stroke));
+    }
+
+    private static void edgeBuilds() throws Exception {
+        GameMap map = MapLoader.load(new File("data/maps/climb/mill_stream.txt"));
+        World world = World.climb(map, List.of(), Modifier.NONE, 1, 20, false, SIX);
+        BuildMenu menu = new BuildMenu(world);
+        for (int x : List.of(0, 19)) {
+            for (int y : List.of(0, 11)) {
+                Point corner = new Point(x, y);
+                checkOptions(menu, corner);
+                Point nearest = null;
+                double gap = Double.POSITIVE_INFINITY;
+                for (int row = 0; row < GameConfig.MAP_ROWS; row++) {
+                    for (int col = 0; col < GameConfig.MAP_COLS; col++) {
+                        if (world.canPlace(col, row) && corner.distanceSq(col, row) < gap) {
+                            gap = corner.distanceSq(col, row);
+                            nearest = new Point(col, row);
+                        }
+                    }
+                }
+                checkOptions(menu, nearest);
+            }
+        }
+    }
+
+    private static void checkOptions(BuildMenu menu, Point anchor) {
+        menu.open(anchor);
+        java.util.EnumSet<TowerType> seen = java.util.EnumSet.noneOf(TowerType.class);
+        for (int y = 0; y < 480; y += 5) {
+            for (int x = 0; x < 800; x += 5) {
+                TowerType choice = menu.optionAt(new Point(x, y));
+                if (choice != null) seen.add(choice);
+            }
+        }
+        assert seen.containsAll(SIX);
+        BufferedImage image = new BufferedImage(840, 520, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.translate(20, 20);
+        menu.draw(g, 1000, null);
+        g.dispose();
+        for (int y = 0; y < 520; y++) for (int x = 0; x < 840; x++) {
+            if (x < 20 || x >= 820 || y < 20 || y >= 500) assert image.getRGB(x, y) == 0;
+        }
+    }
+
+    private static void choices() {
+        int[] taken = {0};
+        RunCard locked = new RunCard(Sprite.SHARD, "Locked", "18 shards", false, () -> taken[0]++);
+        RunCard offer = new RunCard(Sprite.SHARD, "Mend", "Restore lives", true, () -> taken[0]++);
+        ChoicePanel panel = new ChoicePanel("Camp", "6 shards", List.of(locked, locked, locked, offer));
+        panel.action("R", "Reroll", false, () -> taken[0]++);
+        panel.action("ENTER", "Continue", true, () -> taken[0]++);
+        paint(panel, 1000, 480);
+        key(panel, "1");
+        key(panel, "R");
+        assert taken[0] == 0;
+        key(panel, "4");
+        key(panel, "ENTER");
+        assert taken[0] == 2;
+        for (Component card : panel.getComponents()) {
+            assert card.getX() >= 0 && card.getX() + card.getWidth() <= panel.getWidth();
+        }
+    }
+
+    private static void recordName() throws Exception {
+        Path root = Files.createTempDirectory("climb-result-");
+        Path file = root.resolve("data/climb-scores.txt");
+        ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 1);
+        World world = run.enterDoor(0);
+        while (world.getState() != GameState.GAME_OVER) world.update(1);
+        try {
+            RunResultPanel result = new RunResultPanel(run, root.toFile(), () -> {});
+            paint(result, 1000, 480);
+            int speed = run.getCommands().getSpeedMultiplier();
+            boolean music = run.getCommands().isMusicToggled();
+            int wave = world.getCurrentWave();
+            for (Component item : result.getComponents()) {
+                if (!(item instanceof JTextField)) continue;
+                JTextField field = (JTextField) item;
+                assert field.isVisible();
+                field.setText("UI");
+                for (char c : new char[]{'b', ' ', 'f'}) {
+                    KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(field,
+                            new KeyEvent(field, KeyEvent.KEY_TYPED, 0, 0, KeyEvent.VK_UNDEFINED, c));
+                }
+                KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(field,
+                        new KeyEvent(field, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED));
+                assert field.getText().contains("b f");
+                field.postActionEvent();
+                assert !field.isVisible();
+                field.postActionEvent();
+            }
+            assert new ClimbHighScoreStore(file.toFile()).load().size() == 1;
+            assert run.getCommands().getSpeedMultiplier() == speed && run.getCommands().isMusicToggled() == music;
+            assert world.getCurrentWave() == wave && world.getState() == GameState.GAME_OVER;
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(root.resolve("data"));
+            Files.deleteIfExists(root);
+        }
+    }
+
+    static void paint(JPanel panel, int width, int height) {
+        panel.setSize(width, height);
+        panel.doLayout();
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        panel.paint(g);
+        g.dispose();
+    }
+}

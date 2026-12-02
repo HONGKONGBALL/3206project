@@ -1,0 +1,138 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-03
+ * Description: Drains ordered inputs on the simulation clock and verifies recorded runs.
+ */
+package towerdefense.climb.run;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import towerdefense.core.GameConfig;
+import towerdefense.core.GameState;
+import towerdefense.core.World;
+import towerdefense.exception.GameException;
+import towerdefense.exception.InvalidActionException;
+
+/** An ordered command history and the pending input for its next simulation step. */
+public final class RunCommands {
+    private final ClimbRun run;
+    private final List<CommandRecord> history = new ArrayList<>();
+    private final List<Runnable> pending = new ArrayList<>();
+    private long tick;
+    private int sequence;
+    private int speed = 1;
+    private boolean muted;
+
+    RunCommands(ClimbRun run) { this.run = run; }
+
+    void chooseDifficulty(Difficulty difficulty) {
+        history.add(new CommandRecord(0, sequence++, 0, 0, "DIFFICULTY", CommandAction.DIFFICULTY, List.of(difficulty.name())));
+    }
+
+    private CommandRecord stamp(CommandAction action, List<String> args) {
+        RunStage screen = run.getStage();
+        String phase = screen.name();
+        int wave = 0;
+        if (screen == RunStage.BATTLE) {
+            World board = run.getWorld();
+            GameState state = board.getState();
+            phase = state == GameState.BUILD ? "COUNTDOWN" : state == GameState.WAVE ? "COMBAT" : state.name();
+            wave = board.getCurrentWave();
+        }
+        return new CommandRecord(tick, sequence, screen == RunStage.DOORS ? 0 : run.getFloor(), wave, phase, action, args);
+    }
+
+    void recordChoice(CommandAction action, String... args) {
+        history.add(stamp(action, List.of(args)));
+        sequence++;
+    }
+
+    /** Queues a battle command under the World lock; completion receives its error or an empty string. */
+    public void enqueue(CommandAction action, Consumer<String> completion, String... args) {
+        List<String> values = List.of(args);
+        pending.add(() -> {
+            try {
+                applyBattle(action, values);
+                completion.accept("");
+            } catch (GameException e) {
+                completion.accept(e.getMessage());
+            }
+        });
+    }
+
+    private void applyBattle(CommandAction action, List<String> args) throws GameException {
+        if (!action.inBattle() || run.getStage() != RunStage.BATTLE) throw new InvalidActionException("Battle has ended.");
+        if (run.getWorld().getState() == GameState.PAUSED && action != CommandAction.PAUSE
+                && action != CommandAction.SPEED && action != CommandAction.MUSIC) {
+            throw new InvalidActionException("Resume the battle first.");
+        }
+        CommandRecord record = stamp(action, args);
+        action.applyBattle(run.getWorld(), this, args);
+        history.add(record);
+        sequence++;
+    }
+
+    void drain() {
+        if (!pending.isEmpty()) {
+            List<Runnable> batch = List.copyOf(pending);
+            pending.clear();
+            for (Runnable command : batch) command.run();
+        }
+    }
+
+    void elapsed() { tick++; sequence = 0; }
+    void toggleSpeed() { speed = speed == 1 ? 2 : 1; }
+    void toggleMusic() { muted = !muted; }
+
+    /** Returns the simulation speed chosen by the input stream. */
+    public int getSpeedMultiplier() { return speed; }
+    /** Returns whether the run's music toggle has been applied an odd number of times. */
+    public boolean isMusicToggled() { return muted; }
+    /** Returns the number of elapsed game steps across this run. */
+    public long getTick() { return tick; }
+    /** Returns the accepted inputs in playback order. */
+    public List<CommandRecord> getHistory() { return List.copyOf(history); }
+
+    /** Recreates a recorded run and advances through the supplied final simulation tick. */
+    public static ClimbRun replay(File root, long seed, List<CommandRecord> records, long endTick)
+            throws IOException, GameException {
+        CommandRecord first = records.get(0);
+        ClimbRun copy = new ClimbRun(Difficulty.valueOf(first.getArguments().get(0)), seed, root);
+        RunCommands inputs = copy.getCommands();
+        inputs.check(first, inputs.history.get(0));
+        for (int i = 1; i < records.size(); i++) {
+            CommandRecord expected = records.get(i);
+            inputs.advanceTo(expected.getTick());
+            inputs.check(expected, inputs.stamp(expected.getAction(), expected.getArguments()));
+            int before = inputs.history.size();
+            if (expected.getAction().inBattle()) inputs.applyBattle(expected.getAction(), expected.getArguments());
+            else expected.getAction().applyChoice(copy, expected.getArguments());
+            if (inputs.history.size() != before + 1) throw new IllegalArgumentException("Replay action was unavailable.");
+        }
+        inputs.advanceTo(endTick);
+        return copy;
+    }
+
+    private void advanceTo(long next) {
+        if (next < tick) throw new IllegalArgumentException("Replay tick precedes the previous input.");
+        while (tick < next) {
+            long before = tick;
+            if (run.getStage() == RunStage.BATTLE) run.getWorld().update(GameConfig.STEP);
+            if (before == tick) throw new IllegalArgumentException("Replay clock is held at tick " + tick);
+        }
+    }
+
+    private void check(CommandRecord expected, CommandRecord actual) {
+        if (expected.getFloor() != actual.getFloor() || expected.getWave() != actual.getWave()
+                || !expected.getPhase().equals(actual.getPhase()) || expected.getTick() != actual.getTick()
+                || expected.getSequence() != actual.getSequence() || expected.getAction() != actual.getAction()
+                || !expected.getArguments().equals(actual.getArguments())) {
+            throw new IllegalArgumentException("Replay differs at tick " + actual.getTick() + " sequence " + actual.getSequence());
+        }
+    }
+}

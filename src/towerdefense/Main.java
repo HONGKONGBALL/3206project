@@ -37,7 +37,7 @@ public final class Main {
             Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
             List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
             MusicPlayer music = new MusicPlayer(new File(root, GameConfig.MUSIC_DIR));
-            SwingUtilities.invokeLater(() -> new GameFrame(map, groups, List.of("level1"), music).start());
+            SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music).start());
         } catch (IOException | ConfigFormatException e) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",

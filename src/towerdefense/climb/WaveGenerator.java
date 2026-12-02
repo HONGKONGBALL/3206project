@@ -10,6 +10,7 @@ package towerdefense.climb;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.IntFunction;
 import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.ClimbConfig.Share;
 import towerdefense.core.SpawnGroup;
@@ -22,6 +23,12 @@ public final class WaveGenerator {
     /** Returns a floor schedule using only the supplied random source. */
     public static List<SpawnGroup> generate(int floor, int waves, Act act, double budgetFactor,
                                             boolean champions, Random random) {
+        return generate(floor, waves, act, budgetFactor, champions, wave -> random);
+    }
+
+    /** Returns a floor schedule using the individual random stream for each wave. */
+    public static List<SpawnGroup> generate(int floor, int waves, Act act, double budgetFactor,
+                                            boolean champions, IntFunction<Random> streams) {
         List<SpawnGroup> groups = new ArrayList<>();
         int pattern = 0;
         for (int wave = 1; wave <= waves; wave++) {
@@ -29,7 +36,7 @@ public final class WaveGenerator {
                 pattern = wave - 1;
             } else if (wave > 1) {
                 int unlocked = ClimbConfig.FIRST_UNLOCKED + (floor - 1) % ClimbConfig.ACT_LENGTH;
-                int draw = random.nextInt(unlocked - 1);
+                int draw = streams.apply(wave).nextInt(unlocked - 1);
                 pattern = draw < pattern ? draw : draw + 1;
             }
             boolean boss = wave == waves && (floor % ClimbConfig.ACT_LENGTH == 0 || act == Act.SUMMIT);

@@ -16,7 +16,7 @@ import java.awt.RenderingHints;
 import java.util.List;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.Sprite;
-import towerdefense.rogue.Relic;
+import towerdefense.climb.run.Relic;
 
 final class HudStyle {
     private static final Color FILL = new Color(20, 16, 12, 170);

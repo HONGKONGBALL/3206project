@@ -89,6 +89,8 @@ public final class World {
 
     boolean isClimbBattle() { return climbBattle; }
 
+    void finishSummit() { session.finishSummit(); }
+
     boolean usesClimbOrder() { return combat.usesClimbOrder(); }
 
     /** Registers a listener after all previously registered listeners. */

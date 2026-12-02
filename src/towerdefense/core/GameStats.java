@@ -14,11 +14,35 @@ public final class GameStats implements GameListener {
     private int kills;
     private int escaped;
     private int wavesCleared;
+    private int championKills;
+    private boolean bossKilled;
+    private int eligibleGold;
+
+    /** Returns the wallet eligible for savings immediately before final wave income. */
+    public int getEligibleGold() {
+        return eligibleGold;
+    }
+
+    void snapshotWallet(Player player) {
+        eligibleGold = player.eligibleGold();
+    }
+
+    /** Returns the number of designated Champions defeated this floor. */
+    public int getChampionKills() {
+        return championKills;
+    }
+
+    /** Returns whether this floor's boss was defeated. */
+    public boolean wasBossKilled() {
+        return bossKilled;
+    }
 
     /** Counts a defeated enemy. */
     @Override
     public void onEnemyKilled(Enemy enemy) {
         kills++;
+        if (enemy.isChampion()) championKills++;
+        bossKilled |= enemy.isBoss();
     }
 
     /** Counts an enemy that reached the base. */
@@ -59,6 +83,9 @@ public final class GameStats implements GameListener {
     }
 
     void restore(int kills, int escaped, int wavesCleared) {
+        championKills = 0;
+        bossKilled = false;
+        eligibleGold = 0;
         this.kills = kills;
         this.escaped = escaped;
         this.wavesCleared = wavesCleared;

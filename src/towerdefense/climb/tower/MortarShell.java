@@ -13,6 +13,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import towerdefense.core.World;
 import java.awt.Color;
+import towerdefense.entity.Sprite;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
@@ -109,8 +110,7 @@ final class MortarShell extends Projectile {
         Graphics2D shell = (Graphics2D) g.create();
         shell.setColor(new Color(30, 30, 30, 85));
         shell.fillOval(x - 4, y - 2, 8, 4);
-        shell.setColor(freeze > 0 ? new Color(117, 220, 250) : new Color(87, 76, 69));
-        shell.fillOval(x - 4, y - (int) height - 4, 9, 9);
+        Sprite.CLIMB_BOMB.draw(shell, getX(), getY() - height / GameConfig.TILE_SIZE, 0);
         shell.dispose();
     }
 }

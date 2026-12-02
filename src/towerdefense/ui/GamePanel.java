@@ -12,17 +12,13 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.File;
-import java.io.IOException;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import towerdefense.io.SaveData;
-import towerdefense.io.SaveGameStore;
 import towerdefense.core.GameConfig;
+import towerdefense.climb.run.ClimbRun;
+import towerdefense.climb.run.CommandAction;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
@@ -40,78 +36,55 @@ public final class GamePanel extends JPanel {
     private final SidePanel sidePanel;
     private final BuildMenu menu;
     private final TowerMenu towerMenu;
+    private final FusionPicker fusion;
+    private final BattleOrders orders;
+    private final MapCursor cursor;
+    private int lastWave;
     private Point pointer;
     private final BattlePainter painter;
+    private final BattleFiles files;
 
     /** Sizes the drawing area to fit every tile of the world. */
     public GamePanel(World world, SidePanel sidePanel) {
-        this(world, sidePanel, false);
+        this(world, sidePanel, null);
     }
 
-    GamePanel(World world, SidePanel sidePanel, boolean climb) {
-        this.climb = climb;
+    GamePanel(World world, SidePanel sidePanel, ClimbRun run) {
+        climb = run != null;
+        orders = climb ? new BattleOrders(world, run, sidePanel::showMessage) : null;
+        cursor = new MapCursor(world.getMap().getRoute().getTile(0));
+        files = new BattleFiles(world, sidePanel);
         this.world = world;
         this.sidePanel = sidePanel;
         menu = new BuildMenu(world);
-        towerMenu = new TowerMenu(world);
+        towerMenu = climb ? new ClimbTowerMenu(world) : new TowerMenu(world);
+        fusion = new FusionPicker(world, orders, sidePanel::showMessage);
         painter = new BattlePainter(world, menu, towerMenu, scores, climb);
         setBackground(MAP_BACKGROUND);
         setFocusable(true);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
                 GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
-        installMouseControls();
-        addKeyListener(new KeyAdapter() {
-            /** Handles the map's keyboard controls. */
-            @Override
-            public void keyPressed(KeyEvent event) {
-                handleKey(event.getKeyCode());
-            }
-        });
+        new MapInput(this);
     }
 
-    private void installMouseControls() {
-        MouseAdapter mouse = new MouseAdapter() {
-            /** Focuses the map and handles placement at the pressed tile. */
-            @Override
-            public void mousePressed(MouseEvent event) {
-                requestFocusInWindow();
-                pointer = event.getPoint();
-                handlePress(event);
-            }
-
-            /** Tracks the tile beneath the pointer. */
-            @Override
-            public void mouseMoved(MouseEvent event) {
-                pointer = event.getPoint();
-            }
-
-            /** Tracks the pointer while a button is held. */
-            @Override
-            public void mouseDragged(MouseEvent event) {
-                pointer = contains(event.getPoint()) ? event.getPoint() : null;
-            }
-
-            /** Clears the preview when the pointer leaves the map. */
-            @Override
-            public void mouseExited(MouseEvent event) {
-                pointer = null;
-            }
-        };
-        addMouseListener(mouse);
-        addMouseMotionListener(mouse);
-    }
+    void pointer(Point pixel) { pointer = pixel; }
 
     static Point tileAt(Point pointer) {
         return new Point(Math.floorDiv(pointer.x, GameConfig.TILE_SIZE),
                 Math.floorDiv(pointer.y, GameConfig.TILE_SIZE));
     }
 
-    private void handlePress(MouseEvent event) {
+    void handlePress(MouseEvent event) {
         if (SwingUtilities.isRightMouseButton(event)) {
-            closeMenus();
+            synchronized (world) { closeMenus(); }
         } else if (SwingUtilities.isLeftMouseButton(event)) {
             synchronized (world) {
+                checkWaveStart();
                 if (!buildingAllowed()) {
+                    return;
+                }
+                if (fusion.active()) {
+                    fusion.click(pointer);
                     return;
                 }
                 TowerType option = menu.optionAt(pointer);
@@ -127,9 +100,32 @@ public final class GamePanel extends JPanel {
         }
     }
 
-    private void handleKey(int key) {
+    void handleKey(int key) {
+        synchronized (world) {
+            checkWaveStart();
+            if (fusion.active() && key != KeyEvent.VK_B && key != KeyEvent.VK_SPACE && key != KeyEvent.VK_F) {
+                fusion.key(key);
+                return;
+            }
+            if (climb && buildingAllowed() && getSelectedTower() == null && menu.getTile() == null) {
+                if (cursor.move(key)) return;
+                if (key == KeyEvent.VK_ENTER) {
+                    selectTile(cursor.tile());
+                    return;
+                }
+            }
+            if (climb && key == KeyEvent.VK_ESCAPE && (menu.getTile() != null || getSelectedTower() != null)) {
+                closeMenus();
+                return;
+            }
+        }
+        handleMapKey(key);
+    }
+
+    private void handleMapKey(int key) {
         int index = key - KeyEvent.VK_1;
-        java.util.List<TowerType> types = world.getBuildTypes();
+        java.util.List<TowerType> types;
+        synchronized (world) { types = world.getBuildTypes(); }
         if (index >= 0 && index < types.size()) {
             synchronized (world) {
                 if (buildingAllowed()) {
@@ -176,6 +172,13 @@ public final class GamePanel extends JPanel {
         }
     }
 
+    private void checkWaveStart() {
+        if (climb && lastWave != world.getCurrentWave()) {
+            closeMenus();
+            lastWave = world.getCurrentWave();
+        }
+    }
+
     private boolean buildingAllowed() {
         return world.getState() == GameState.BUILD || world.getState() == GameState.WAVE;
     }
@@ -187,9 +190,11 @@ public final class GamePanel extends JPanel {
     private void closeMenus() {
         menu.close();
         towerMenu.close();
+        fusion.cancel();
     }
 
     private void selectTile(Point tile) {
+        cursor.select(tile);
         Tower tower = world.getTowerAt(tile.x, tile.y);
         if (tower == null) {
             openBuildMenu(tile);
@@ -199,7 +204,10 @@ public final class GamePanel extends JPanel {
         }
     }
 
+    Point cursorTile() { return cursor.tile(); }
+
     private void openBuildMenu(Point tile) {
+        cursor.select(tile);
         towerMenu.close();
         try {
             world.checkPlacement(tile.x, tile.y);
@@ -213,6 +221,11 @@ public final class GamePanel extends JPanel {
 
     private void build(TowerType type) {
         Point tile = menu.getTile();
+        if (climb) {
+            orders.send(CommandAction.BUILD, type.getDisplayName() + " built.", type.name(), tile.x, tile.y);
+            closeMenus();
+            return;
+        }
         try {
             world.placeTower(type, tile.x, tile.y);
             painter.towerBuilt();
@@ -227,6 +240,11 @@ public final class GamePanel extends JPanel {
         Tower tower = getSelectedTower();
         String name = tower.getType().getDisplayName() + " tower";
         try {
+            if (climb) {
+                ((ClimbTowerMenu) towerMenu).handle(action, fusion, orders, sidePanel::showMessage);
+                return;
+            }
+            if (action == TowerMenu.Action.MASTERY_A || action == TowerMenu.Action.MASTERY_B) return;
             if (action == TowerMenu.Action.UPGRADE) {
                 world.upgradeTower(tower);
                 sidePanel.showMessage(name + " upgraded to level " + tower.getLevel() + ".");
@@ -249,56 +267,25 @@ public final class GamePanel extends JPanel {
         }
     }
 
-    void recordScore() {
-        int score;
-        int waves;
-        synchronized (world) {
-            score = world.getPlayer().getScore();
-            waves = world.getStats().getWavesCleared();
-        }
-        try {
-            scores.record(this, score, waves);
-        } catch (GameException | IOException e) {
-            sidePanel.showMessage("High scores: " + e.getMessage());
-        }
-    }
+    void recordScore() { files.recordScore(this, scores); }
 
-    void saveGame() {
-        try {
-            SaveData snapshot;
-            synchronized (world) {
-                snapshot = world.createSaveData();
-            }
-            SaveGameStore.save(new File(GameConfig.SAVE_FILE), snapshot);
-            sidePanel.showMessage("Game saved.");
-        } catch (GameException | IOException e) {
-            sidePanel.showMessage(e.getMessage());
-        }
-    }
+    void saveGame() { files.saveGame(); }
 
     void loadGame() {
-        synchronized (world) {
-            if (world.getState() != GameState.BUILD) {
-                sidePanel.showMessage("Loading requires the build phase.");
-                return;
-            }
-        }
-        try {
-            SaveData snapshot = SaveGameStore.load(new File(GameConfig.SAVE_FILE));
-            synchronized (world) {
-                world.restore(snapshot);
-                closeMenus();
-                painter.clearRejection();
-            }
-            sidePanel.showMessage("Game loaded.");
-        } catch (GameException | IOException e) {
-            sidePanel.showMessage(e.getMessage());
+        if (files.loadGame()) {
+            closeMenus();
+            painter.clearRejection();
         }
     }
 
     void startWave() {
         synchronized (world) {
             if (world.getState() == GameState.BUILD) {
+                if (climb) {
+                    orders.send(CommandAction.CALL, "Wave called.");
+                    closeMenus();
+                    return;
+                }
                 world.startNextWave();
                 sidePanel.showMessage("Wave " + world.getCurrentWave() + " started.");
             }
@@ -307,7 +294,8 @@ public final class GamePanel extends JPanel {
 
     void togglePause() {
         synchronized (world) {
-            world.togglePause();
+            if (climb) orders.send(CommandAction.PAUSE, "Battle clock changed.");
+            else world.togglePause();
             closeMenus();
         }
     }
@@ -316,6 +304,14 @@ public final class GamePanel extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        painter.draw((Graphics2D) graphics, this, pointer);
+        synchronized (world) {
+            checkWaveStart();
+            painter.draw((Graphics2D) graphics, this, pointer);
+            if (buildingAllowed()) {
+                if (climb && !fusion.active()) cursor.draw((Graphics2D) graphics);
+                fusion.draw((Graphics2D) graphics);
+            }
+            else fusion.cancel();
+        }
     }
 }

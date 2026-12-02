@@ -112,36 +112,6 @@ public final class GameConfig {
     public static final int SCORE_PER_WAVE = 100;
     public static final int VICTORY_SCORE_PER_LIFE = 50;
 
-    public static final int ROGUE_FIRST_FLOOR = 1;
-    public static final int ROGUE_FLOORS = 10;
-    public static final int ROGUE_START_LIVES = 20;
-    public static final int ROGUE_START_GOLD = 200;
-    public static final int ROGUE_GOLD_PER_FLOOR = 60;
-    public static final int ROGUE_LEVELS_PER_FLOOR = 1;
-    public static final int ROGUE_FLOOR_SCORE = 500;
-    public static final int ROGUE_CHOICES = 3;
-    public static final int ROGUE_HARD_DOOR_LIVES = 2;
-    public static final int ROGUE_PERCENT = 100;
-    public static final int ROGUE_MIN_BOUNTY = 1;
-    public static final int ROGUE_WAVES_EARLY = 3;
-    public static final int ROGUE_WAVES_MID = 4;
-    public static final int ROGUE_WAVES_LATE = 5;
-    public static final int ROGUE_MID_FLOOR = 4;
-    public static final int ROGUE_LATE_FLOOR = 8;
-    public static final double ROGUE_BASE_BUDGET = 8.0;
-    public static final double ROGUE_BUDGET_PER_FLOOR = 0.30;
-    public static final double ROGUE_BUDGET_PER_WAVE = 0.35;
-    public static final int ROGUE_BOSS_EVERY = 5;
-    public static final double ROGUE_BOSS_INTERVAL = 6.0;
-    public static final double ROGUE_GROUP_DELAY = 3.0;
-    public static final int ROGUE_MIN_GROUP = 1;
-    private static final int[] ROGUE_PATTERN_FLOORS = {1, 1, 2, 2, 4};
-    private static final double[][] ROGUE_PATTERN_SHARES = {
-        {1.0, 0, 0}, {0.6, 0.4, 0}, {0, 1.0, 0}, {0.5, 0, 0.5}, {0.3, 0.3, 0.4}
-    };
-    private static final double[] ROGUE_UNIT_COSTS = {1.0, 1.0, 4.0};
-    private static final double[] ROGUE_SPAWN_INTERVALS = {0.6, 0.4, 1.8};
-
     // Visual feedback (no effect on game rules). Times are in seconds unless marked otherwise.
     public static final double HIT_FLASH_TIME = 0.12;
     public static final double ICE_TINT_ALPHA = 0.45;
@@ -209,32 +179,6 @@ public final class GameConfig {
     public static final double BUILD_SHAKE_PX = 2;
 
     private GameConfig() {
-    }
-
-    /** Returns how many wave patterns have unlocked by this floor. */
-    public static int roguePatternCount(int floor) {
-        int count = 0;
-        for (int firstFloor : ROGUE_PATTERN_FLOORS) {
-            if (floor >= firstFloor) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /** Returns a unit's budget share in a wave pattern. */
-    public static double roguePatternShare(int pattern, int unit) {
-        return ROGUE_PATTERN_SHARES[pattern][unit];
-    }
-
-    /** Returns the budget cost per unit in Grunt, Runner, Tank order. */
-    public static double rogueUnitCost(int unit) {
-        return ROGUE_UNIT_COSTS[unit];
-    }
-
-    /** Returns the spawn interval in Grunt, Runner, Tank order. */
-    public static double rogueSpawnInterval(int unit) {
-        return ROGUE_SPAWN_INTERVALS[unit];
     }
 
     /** Returns the arrow damage for the given level. */

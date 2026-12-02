@@ -10,7 +10,7 @@ package towerdefense.climb.tower;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Ellipse2D;
+import towerdefense.entity.Sprite;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import towerdefense.core.GameConfig;
@@ -58,12 +58,34 @@ abstract class WeaponFlash extends VisualEffect {
         });
     }
 
-    static void fire(World world, double x, double y, double radius, double duration) {
-        world.addEffect(new WeaponFlash(x, y, duration) {
+    static void venom(World world, ClimbTower tower, Enemy enemy) {
+        double x = tower.getX();
+        double y = tower.getY();
+        double dx = enemy.getX() - x;
+        double dy = enemy.getY() - y;
+        world.addEffect(new WeaponFlash(x, y, FLASH_SECONDS) {
             @Override
             void draw(Graphics2D g) {
-                g.setColor(new Color(242, 107, 31, 75));
-                g.fill(new Ellipse2D.Double(x - radius, y - radius, radius * 2, radius * 2));
+                g.translate(x + dx * progress() - .25, y + dy * progress() - .25);
+                g.scale(.5, .5);
+                Sprite.VENOM_GLOB.drawInto(g, 0, 0, 1, 1);
+            }
+        });
+    }
+
+    static void fire(World world, double x, double y, double radius, double duration) {
+        world.addEffect(new WeaponFlash(x, y, duration) {
+            /** Removes the fire drawing when its ground patch is cleared. */
+            @Override
+            public void waveCleared() {
+                markDead();
+            }
+
+            @Override
+            void draw(Graphics2D g) {
+                g.translate(x - radius, y - radius);
+                g.scale(2 * radius, 2 * radius);
+                Sprite.FIRE_PATCH.drawInto(g, 0, 0, 1, 1);
             }
         });
     }

@@ -8,6 +8,7 @@
 package towerdefense.core;
 
 import java.util.List;
+import java.math.BigDecimal;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.tower.TowerType;
 
@@ -121,10 +122,11 @@ public final class ModifierSet extends ClimbModifierChain {
     /** Returns the enemy maximum health multiplier under these rules. */
     @Override
     public double enemyHp(double factor) {
+        BigDecimal product = BigDecimal.valueOf(factor);
         for (Modifier part : parts()) {
-            factor = part.enemyHp(factor);
+            product = product.multiply(BigDecimal.valueOf(part.enemyHp(1)));
         }
-        return factor;
+        return product.doubleValue();
     }
 
     /** Returns the enemy movement speed multiplier under these rules. */

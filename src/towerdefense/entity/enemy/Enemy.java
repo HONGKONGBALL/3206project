@@ -178,8 +178,12 @@ public abstract class Enemy extends WalkingEnemy {
     public void makeChampion() {
         if (!champion) {
             champion = true;
-            health.reset(health.maximum() * ClimbConfig.CHAMPION_HP);
+            health.reset(championHp());
         }
+    }
+
+    protected double championHp() {
+        return health.maximum() * ClimbConfig.CHAMPION_HP;
     }
 
     /** Reports whether this is the wave's Champion. */

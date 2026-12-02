@@ -2,71 +2,138 @@
  * Name:        TODO
  * Student ID:  TODO
  * Section:     TODO
- * Date:        2026-12-02
- * Description: Coordinates battles and choices in a Tower Climb run.
+ * Date:        2026-12-03
+ * Description: Connects the climb's run stages to their battle and choice screens.
  */
 package towerdefense.ui;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
-import javax.swing.Timer;
-import towerdefense.core.GameConfig;
+import java.util.Optional;
+import towerdefense.climb.run.Camp;
+import towerdefense.climb.run.CampOffer;
+import towerdefense.climb.run.ClimbRun;
+import towerdefense.climb.run.Difficulty;
+import towerdefense.climb.run.Door;
+import towerdefense.climb.run.Relic;
+import towerdefense.climb.run.RunConfig;
 import towerdefense.core.World;
-import towerdefense.map.GameMap;
-import towerdefense.rogue.FloorOption;
-import towerdefense.rogue.Relic;
-import towerdefense.rogue.RunState;
+import towerdefense.entity.Sprite;
+import towerdefense.entity.tower.TowerType;
+import towerdefense.exception.ConfigFormatException;
 
-/** Moves one run from its first door to its final result on the EDT. */
+/** Connects an EDT-owned choice screen to each run decision. */
 final class ClimbController {
-    private final GameFrame frame;
-    private final GameMap map;
-    private final RunState run;
-    private FloorOption door;
+    private final ClimbScreens frame;
+    private final File root;
+    private ClimbRun run;
 
-    ClimbController(GameFrame frame, GameMap map, List<String> mapNames) {
+    ClimbController(ClimbScreens frame, File root) {
         this.frame = frame;
-        this.map = map;
-        run = new RunState(System.nanoTime(), mapNames);
+        this.root = root;
     }
 
-    void showDoors() {
-        List<FloorOption> doors = run.nextDoors();
-        String header = "Floor " + run.getFloor() + " of " + GameConfig.ROGUE_FLOORS + " — choose a door";
-        frame.showChoice(header, doors, run, index -> startBattle(doors.get(index)));
-    }
-
-    private void startBattle(FloorOption chosen) {
-        door = chosen;
-        World world = run.createWorld(door, map);
-        frame.showClimbBattle(world, run, victory -> finishBattle(world, victory));
-    }
-
-    private void finishBattle(World world, boolean victory) {
-        synchronized (world) {
-            if (victory) {
-                run.floorCleared(world, door);
-            } else {
-                run.floorLost(world);
-            }
-        }
-        Timer delay = new Timer(GameConfig.CLIMB_END_DELAY_MS, event -> afterBattle());
-        delay.setRepeats(false);
-        delay.start();
-    }
-
-    private void afterBattle() {
-        if (run.isOver()) {
-            frame.showResult(run);
-            return;
-        }
-        List<Relic> choices = run.relicChoices();
-        if (choices.isEmpty()) {
-            showDoors();
-        } else {
-            frame.showChoice("Choose a relic", choices, run, index -> {
-                run.addRelic(choices.get(index));
+    void showDifficulty() {
+        List<RunCard> cards = new ArrayList<>();
+        for (Difficulty level : Difficulty.values()) {
+            String text = level.getLives() + " lives · " + Math.round(100 * level.getHpFactor())
+                    + "% enemy HP · " + Math.round(100 * level.getShardFactor()) + "% shards · "
+                    + Math.round(100 * level.getScoreFactor()) + "% score";
+            cards.add(new RunCard(Sprite.ICON_LIVES, level.getTitle(), text, true, () -> {
+                run = new ClimbRun(level, System.nanoTime(), root);
                 showDoors();
-            });
+            }));
         }
+        frame.showChoice(new ChoicePanel("Choose a difficulty", "", cards));
+    }
+
+    private String status() {
+        return run.getDifficulty().getTitle() + "   ·   " + run.getLives() + " lives   ·   "
+                + run.getShards() + " shards";
+    }
+
+    private void showDoors() {
+        List<RunCard> cards = new ArrayList<>();
+        for (Door door : run.getDoors()) {
+            int index = cards.size();
+            cards.add(new RunCard(door.getOmen().getIcon(), door.getMapName(),
+                    door.getOmen().getTitle() + " · " + door.getDescription(), true, () -> startBattle(index)));
+        }
+        frame.showChoice(new ChoicePanel("Floor " + run.getFloor() + " · Choose a door", status(), cards));
+    }
+
+    private void startBattle(int index) {
+        try {
+            World world = run.enterDoor(index);
+            frame.showClimbBattle(world, run, victory -> showStage());
+        } catch (IOException | ConfigFormatException e) {
+            frame.showMapError(e.getMessage());
+        }
+    }
+
+    private void showStage() {
+        switch (run.getStage()) {
+            case DOORS -> showDoors();
+            case SPOILS -> showSpoils();
+            case BLUEPRINT -> showBlueprints();
+            case CAMP -> showCamp();
+            case RESULT -> frame.showResult(run, root);
+            default -> throw new IllegalStateException("Expected a run choice.");
+        }
+    }
+
+    private void showSpoils() {
+        List<RunCard> cards = new ArrayList<>();
+        for (Relic relic : run.getSpoils()) {
+            int index = cards.size();
+            cards.add(new RunCard(relic.getIcon(), relic.getTitle(), relic.getDescription(), true,
+                    () -> advance(() -> run.takeSpoils(index))));
+        }
+        ChoicePanel panel = new ChoicePanel("Floor spoils", status(), cards);
+        panel.action("S", "Skip · +" + run.getSkipGain() + " shards (S)", true, () -> advance(run::skipSpoils));
+        frame.showChoice(panel);
+    }
+
+    private void showBlueprints() {
+        List<RunCard> cards = new ArrayList<>();
+        for (TowerType type : run.getBlueprints()) {
+            int index = cards.size();
+            cards.add(new RunCard(type.getTurretSprite(), type.getDisplayName(), "Unlock this tower for the run.",
+                    true, () -> advance(() -> run.takeBlueprint(index))));
+        }
+        frame.showChoice(new ChoicePanel("Choose a blueprint", status(), cards));
+    }
+
+    private void showCamp() {
+        List<RunCard> cards = new ArrayList<>();
+        Camp camp = run.getCamp();
+        for (int i = 0; i < 3; i++) cards.add(shopCard(camp, i));
+        cards.add(new RunCard(Sprite.ICON_LIVES, "Mend · " + camp.getMendPrice(), "Restore " + RunConfig.MEND_LIVES + " lives.",
+                camp.canMend(), () -> advance(run::mend)));
+        ChoicePanel panel = new ChoicePanel("Camp · Prices in shards", status(), cards);
+        panel.action("R", "Reroll · " + RunConfig.REROLL_PRICE + " shards (R)", camp.canReroll(), () -> advance(run::reroll));
+        panel.action("ENTER", "Continue (Enter)", true, () -> advance(run::leaveCamp));
+        frame.showChoice(panel);
+    }
+
+    private RunCard shopCard(Camp camp, int index) {
+        Optional<CampOffer> item = camp.getOffer(index);
+        if (camp.isSold(index) || item.isEmpty()) {
+            return new RunCard(Sprite.RELIC_CHEST, camp.isSold(index) ? "Sold" : "Empty", "", false, () -> {});
+        }
+        CampOffer offer = item.get();
+        Relic relic = offer.getRelic();
+        TowerType tower = offer.getBlueprint();
+        String title = relic == null ? tower.getDisplayName() : relic.getTitle();
+        return new RunCard(relic == null ? tower.getTurretSprite() : relic.getIcon(),
+                title + " · " + offer.getPrice(), relic == null ? "Tower blueprint" : relic.getDescription(),
+                camp.canBuy(index), () -> advance(() -> run.buy(index)));
+    }
+
+    private void advance(Runnable action) {
+        action.run();
+        showStage();
     }
 }

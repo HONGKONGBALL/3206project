@@ -13,22 +13,22 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.IntConsumer;
+import java.io.File;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import javax.swing.Timer;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameLoop;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
 import towerdefense.map.GameMap;
-import towerdefense.rogue.Choice;
-import towerdefense.rogue.RunState;
+import towerdefense.climb.run.ClimbRun;
 
 /** Hosts the map panel and coordinates shutdown with the game thread. */
-public final class GameFrame extends JFrame {
+public final class GameFrame extends JFrame implements ClimbScreens {
     private static final long serialVersionUID = 1L;
     private final MusicPlayer music;
     private final GameMap map;
@@ -41,13 +41,13 @@ public final class GameFrame extends JFrame {
     private Thread gameThread;
 
     /** Creates the packed game window on the event dispatch thread. */
-    public GameFrame(GameMap map, List<SpawnGroup> groups, List<String> mapNames, MusicPlayer music) {
+    public GameFrame(GameMap map, List<SpawnGroup> groups, File root, MusicPlayer music) {
         super("Tower Defense");
         this.map = map;
         this.groups = groups;
         this.music = music;
         content.add(new TitlePanel(this::play,
-                () -> new ClimbController(this, map, mapNames).showDoors()), "title");
+                () -> new ClimbController(this, root).showDifficulty()), "title");
         content.registerKeyboardAction(event -> toggleMusic(), KeyStroke.getKeyStroke("B"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         setContentPane(content);
@@ -75,37 +75,60 @@ public final class GameFrame extends JFrame {
         showBattle(new World(map, groups), null, null);
     }
 
-    void showClimbBattle(World world, RunState run, Consumer<Boolean> ended) {
-        showBattle(world, run, ended);
+    /** Starts the simulation for the selected climb door. */
+    @Override
+    public void showClimbBattle(World world, ClimbRun run, Consumer<Boolean> ended) {
+        showBattle(world, run, won -> {
+            Timer delay = new Timer(GameConfig.CLIMB_END_DELAY_MS, e -> {
+                clearCurrent();
+                ended.accept(won);
+            });
+            delay.setRepeats(false);
+            delay.start();
+        });
     }
 
-    private void showBattle(World world, RunState run, Consumer<Boolean> ended) {
+    private void showBattle(World world, ClimbRun run, Consumer<Boolean> ended) {
         clearCurrent();
         GamePanel panel;
         synchronized (world) {
             world.enableAutoStart();
             side = new SidePanel(world, music, run);
-            panel = new GamePanel(world, side, run != null);
-            loop = new GameLoop(world, panel::repaint);
+            panel = new GamePanel(world, side, run);
+            loop = run == null ? new GameLoop(world, panel::repaint) : new GameLoop(world, panel::repaint, run.getCommands());
             side.connectControls(panel, loop, ended);
         }
         JPanel game = new JPanel(new BorderLayout());
         game.add(panel, BorderLayout.CENTER);
         game.add(side, BorderLayout.EAST);
+        if (run != null) side.connectPreview(game);
         showCard(game, "game");
         panel.requestFocusInWindow();
         gameThread = new Thread(loop, "Game Loop");
         gameThread.start();
     }
 
-    void showChoice(String header, List<? extends Choice> choices, RunState run, IntConsumer choose) {
+    /** Shows the current climb choices. */
+    @Override
+    public void showChoice(ChoicePanel panel) {
         clearCurrent();
-        showCard(new ChoicePanel(header, choices, run, choose), "choice");
+        showCard(panel, "choice");
     }
 
-    void showResult(RunState run) {
+    /** Displays the settled run result. */
+    @Override
+    public void showResult(ClimbRun run, File root) {
         clearCurrent();
-        showCard(new RunResultPanel(run, this::showTitle), "result");
+        RunResultPanel panel = new RunResultPanel(run, root, this::showTitle);
+        showCard(panel, "result");
+        panel.focusName();
+    }
+
+    /** Reports a map-loading failure to the player. */
+    @Override
+    public void showMapError(String message) {
+        javax.swing.JOptionPane.showMessageDialog(this, message, "Map loading error",
+                javax.swing.JOptionPane.ERROR_MESSAGE);
     }
 
     void showTitle() {
@@ -122,6 +145,8 @@ public final class GameFrame extends JFrame {
     }
 
     private void toggleMusic() {
+        if (java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()
+                instanceof javax.swing.text.JTextComponent) return;
         if (side == null) {
             music.setMuted(!music.isMuted());
         } else {

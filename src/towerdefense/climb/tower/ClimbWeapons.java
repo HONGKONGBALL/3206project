@@ -114,6 +114,7 @@ public final class ClimbWeapons {
     private static void venom(ClimbTower tower, Enemy target, World world) {
         boolean corrosion = tower.getMastery() == Mastery.CORROSION;
         double damage = base(tower, world, ClimbTowerConfig.venom(tower.getLevel())) * (corrosion ? CORROSION_FACTOR : 1);
+        WeaponFlash.venom(world, tower, target);
         world.strike(target, 0, DamageKind.HIT, tower);
         target.getStatus().poison(outgoing(tower, world, damage),
                 world.getModifier().poisonDuration(DOSE_SECONDS), corrosion, tower, tower.getMastery() == Mastery.PLAGUE);

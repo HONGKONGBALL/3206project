@@ -11,6 +11,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import javax.swing.JComponent;
 import towerdefense.entity.Sprite;
+import towerdefense.climb.tower.ClimbTower;
 import towerdefense.entity.tower.Tower;
 
 final class TowerCard extends JComponent {
@@ -27,6 +28,14 @@ final class TowerCard extends JComponent {
             turret = tower.isElite() ? tower.getType().getEliteTurretSprite() : tower.getType().getTurretSprite();
             name = tower.getType().getDisplayName();
             level = tower.isElite() ? "Elite" : "Level " + tower.getLevel();
+            if (tower instanceof ClimbTower) {
+                ClimbTower climb = (ClimbTower) tower;
+                name = climb.getDisplayName();
+                if (climb.getMastery() != null) {
+                    level = climb.getMastery().toString();
+                    turret = tower.getType().getEliteTurretSprite();
+                }
+            }
             details[0] = tower.getStatsLine();
             details[1] = "Range: " + tower.getRange() + " tiles";
             details[2] = "Interval: " + tower.getInterval() + " s";

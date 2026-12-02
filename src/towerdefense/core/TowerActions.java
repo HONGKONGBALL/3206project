@@ -29,6 +29,7 @@ public final class TowerActions {
     // Neighbours in fusion priority order: north, east, south, west.
     private static final int[][] FUSION_OFFSETS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final ClimbEconomy economy = new ClimbEconomy();
+    private int nextTowerId;
     private final World world;
     private final GameObjectManager<Tower> towers;
 
@@ -48,7 +49,10 @@ public final class TowerActions {
         }
     }
 
-    void reset() { economy.reset(); }
+    void reset() {
+        economy.reset();
+        nextTowerId = 0;
+    }
 
     private int countdown() {
         return world.getState() == GameState.BUILD ? world.getCurrentWave() : -1;
@@ -68,12 +72,13 @@ public final class TowerActions {
             throw new InvalidPlacementException("Choose a tower from the available blueprints.");
         }
         int price = buildCost(type);
-        world.getPlayer().spend(price);
+        int proceeds = world.getPlayer().payForTower(price);
         Tower tower = type.create(col, row, world.getModifier());
         towers.add(tower);
         towers.commit();
         if (world.isClimbBattle()) {
-            economy.built(tower, price, countdown());
+            tower.assignCreationId(nextTowerId++);
+            economy.built(tower, price, proceeds, countdown());
             resetClock(tower);
         }
         world.addEffect(Burst.dust(tower.getX(), tower.getY()));
@@ -87,10 +92,10 @@ public final class TowerActions {
             throw new InvalidActionException("This tower is already at its maximum level.");
         }
         int price = tower.getUpgradeCost();
-        world.getPlayer().spend(price);
+        int proceeds = world.getPlayer().payForTower(price);
         tower.upgrade();
         if (world.isClimbBattle()) {
-            economy.paid(tower, price, countdown());
+            economy.paid(tower, price, proceeds, countdown());
             resetClock(tower);
         }
     }
@@ -146,9 +151,9 @@ public final class TowerActions {
         String reason = masteryProblem(tower, mastery);
         if (!reason.isEmpty()) { throw new InvalidActionException(reason); }
         int price = getMasteryCost(mastery);
-        world.getPlayer().spend(price);
+        int proceeds = world.getPlayer().payForTower(price);
         ((ClimbTower) tower).selectMastery(mastery);
-        economy.paid(tower, price, countdown());
+        economy.paid(tower, price, proceeds, countdown());
         resetClock(tower);
     }
 
@@ -199,8 +204,9 @@ public final class TowerActions {
         if (!problem.isEmpty()) { throw new InvalidActionException(problem); }
         ClimbTower result = ClimbTower.fusionOf((ClimbTower) selected, (ClimbTower) partner);
         int fee = getFusionCost();
-        world.getPlayer().spend(fee);
-        economy.fused(selected, partner, result, fee, countdown());
+        int proceeds = world.getPlayer().payForTower(fee);
+        result.assignCreationId(nextTowerId++);
+        economy.fused(selected, partner, result, fee, proceeds, countdown());
         selected.markDead();
         partner.markDead();
         towers.add(result);
@@ -246,10 +252,10 @@ public final class TowerActions {
     int sellTower(Tower tower) throws InvalidActionException {
         checkTowerAction(tower);
         int refund = getRefund(tower);
-        if (world.isClimbBattle()) { economy.sold(tower); }
+        int proceeds = world.isClimbBattle() ? economy.sold(tower, refund, countdown()) : 0;
         tower.markDead();
         towers.commit();
-        world.getPlayer().earn(refund);
+        world.getPlayer().refund(refund, proceeds);
         return refund;
     }
 

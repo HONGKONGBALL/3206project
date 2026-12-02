@@ -74,6 +74,11 @@ public abstract class ClimbEnemy extends Enemy {
     }
 
     @Override
+    protected double championHp() {
+        return stats.hp(form, ClimbConfig.CHAMPION_HP);
+    }
+
+    @Override
     protected double afterArmor(double amount) {
         return Math.max(GameConfig.MIN_ARMORED_DAMAGE, amount - armor());
     }

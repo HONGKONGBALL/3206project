@@ -16,9 +16,9 @@ import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
 
 /** Actions and range previews for the selected tower. */
-final class TowerMenu extends MapMenu<TowerMenu.Action> {
+class TowerMenu extends MapMenu<TowerMenu.Action> {
     enum Action {
-        UPGRADE("U"), TARGETING("T"), SELL("S"), FUSE("M");
+        UPGRADE("U"), TARGETING("T"), SELL("S"), FUSE("M"), MASTERY_A("Q"), MASTERY_B("E");
 
         private final String key;
 
@@ -40,7 +40,7 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
     private Tower selected;
 
     TowerMenu(World world) {
-        super(Action.values());
+        super(new Action[]{Action.UPGRADE, Action.TARGETING, Action.SELL, Action.FUSE});
         this.world = world;
     }
 

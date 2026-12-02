@@ -7,50 +7,70 @@
  */
 package towerdefense.ui;
 
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.util.List;
-import java.util.function.IntConsumer;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import towerdefense.core.GameConfig;
-import towerdefense.rogue.Choice;
-import towerdefense.rogue.RunState;
 
 /** Presents the current choices and the resources carried through the climb. */
 final class ChoicePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private final String header;
-    private final RunState run;
+    private final String status;
+    private final int cardCount;
+    private final JPanel actions = new JPanel();
 
-    ChoicePanel(String header, List<? extends Choice> choices, RunState run, IntConsumer choose) {
+    ChoicePanel(String header, String status, List<RunCard> choices) {
         this.header = header;
-        this.run = run;
+        this.status = status;
+        cardCount = choices.size();
         setLayout(null);
+        actions.setOpaque(false);
         for (int i = 0; i < choices.size(); i++) {
-            int index = i;
+            RunCard choice = choices.get(i);
             String key = Integer.toString(i + 1);
-            Card card = new Card(choices.get(i), key);
-            card.addActionListener(event -> choose.accept(index));
+            Card card = new Card(choice, key);
+            card.addActionListener(event -> choice.choose());
+            card.setEnabled(choice.isEnabled());
             add(card);
-            registerKeyboardAction(event -> choose.accept(index), KeyStroke.getKeyStroke(key),
-                    WHEN_IN_FOCUSED_WINDOW);
+            bind(key, card);
         }
+        add(actions);
+    }
+
+    void action(String key, String text, boolean enabled, Runnable perform) {
+        PixelButton button = new PixelButton(text);
+        button.setPreferredSize(new java.awt.Dimension(200, 30));
+        button.setEnabled(enabled);
+        button.addActionListener(e -> perform.run());
+        actions.add(button);
+        bind(key, button);
+    }
+
+    private void bind(String key, JButton button) {
+        registerKeyboardAction(e -> {
+            if (button.isEnabled()) button.doClick(0);
+        }, KeyStroke.getKeyStroke(key), WHEN_IN_FOCUSED_WINDOW);
     }
 
     /** Centres the available cards as one row. */
     @Override
     public void doLayout() {
-        int width = GameConfig.CLIMB_CARD_WIDTH;
+        int width = Math.min(GameConfig.CLIMB_CARD_WIDTH,
+                (getWidth() - (cardCount + 1) * GameConfig.CLIMB_CARD_GAP) / Math.max(1, cardCount));
         int height = GameConfig.CLIMB_CARD_HEIGHT;
         int stride = width + GameConfig.CLIMB_CARD_GAP;
-        int x = (getWidth() - getComponentCount() * stride + GameConfig.CLIMB_CARD_GAP) / 2;
-        for (int i = 0; i < getComponentCount(); i++) {
+        int x = (getWidth() - cardCount * stride + GameConfig.CLIMB_CARD_GAP) / 2;
+        for (int i = 0; i < cardCount; i++) {
             getComponent(i).setBounds(x + i * stride, (getHeight() - height) / 2, width, height);
         }
+        actions.setBounds(0, (getHeight() + height) / 2 + 5, getWidth(), 46);
     }
 
     @Override
@@ -62,21 +82,16 @@ final class ChoicePanel extends JPanel {
         g.setFont(HudStyle.labelFont().deriveFont(GameConfig.CLIMB_HEADER_SIZE));
         HudStyle.centered(g, header, getWidth(), GameConfig.CLIMB_HEADER_Y);
         HudStyle.value(g);
-        String status = "Lives " + run.getLives() + "   ·   Score " + run.getScore() + "   ·   Relics:";
-        int width = g.getFontMetrics().stringWidth(status);
-        int x = (getWidth() - width - GameConfig.CLIMB_ICON_GAP - HudStyle.relicRowWidth(run.getRelics())) / 2;
-        int y = getHeight() - GameConfig.CLIMB_STATUS_MARGIN;
-        g.drawString(status, x, y + HudStyle.baseline(g, GameConfig.CLIMB_RELIC_ICON));
-        HudStyle.relicRow(g, run.getRelics(), x + width + GameConfig.CLIMB_ICON_GAP, y);
+        HudStyle.centered(g, status, getWidth(), getHeight() - GameConfig.CLIMB_STATUS_MARGIN);
     }
 
     /** Paints a selectable card using the button's mouse rollover state. */
     private static final class Card extends JButton {
         private static final long serialVersionUID = 1L;
-        private final Choice choice;
+        private final RunCard choice;
         private final String key;
 
-        Card(Choice choice, String key) {
+        Card(RunCard choice, String key) {
             super(choice.getTitle());
             this.choice = choice;
             this.key = key;
@@ -91,7 +106,7 @@ final class ChoicePanel extends JPanel {
         protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics;
             int inset = GameConfig.CLIMB_CARD_INSET;
-            int size = GameConfig.CLIMB_CARD_ICON;
+            int size = GameConfig.CLIMB_CARD_ICON - 12;
             HudStyle.box(g, 0, 0, getWidth(), getHeight());
             g.setColor(HudStyle.light());
             if (getModel().isRollover()) {
@@ -102,26 +117,46 @@ final class ChoicePanel extends JPanel {
             choice.getIcon().drawInto(g, (getWidth() - size) / 2, inset, size, size);
             g.setFont(HudStyle.labelFont().deriveFont(GameConfig.CLIMB_CARD_TITLE_SIZE));
             int y = inset + size + inset + g.getFontMetrics().getAscent();
+            while (g.getFontMetrics().stringWidth(choice.getTitle()) > getWidth() - 12) {
+                g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() - 1));
+            }
             HudStyle.centered(g, choice.getTitle(), getWidth(), y);
             HudStyle.value(g);
-            drawDescription(g, y + inset + g.getFontMetrics().getAscent());
+            g.setFont(HudStyle.labelFont().deriveFont(13f));
+            drawDescription(g, y + g.getFontMetrics().getHeight());
+            if (!isEnabled()) {
+                g.setColor(new Color(0, 0, 0, 115));
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
         }
 
         private void drawDescription(Graphics g, int y) {
-            FontMetrics metrics = g.getFontMetrics();
+            List<String> lines = wrap(g.getFontMetrics());
+            while (y + (lines.size() - 1) * g.getFontMetrics().getHeight() > getHeight() - 6) {
+                g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() - 1));
+                lines = wrap(g.getFontMetrics());
+            }
+            for (String line : lines) {
+                HudStyle.centered(g, line, getWidth(), y);
+                y += g.getFontMetrics().getHeight();
+            }
+        }
+
+        private List<String> wrap(FontMetrics metrics) {
+            List<String> lines = new java.util.ArrayList<>();
             int width = getWidth() - 2 * GameConfig.CLIMB_CARD_INSET;
             String line = "";
             for (String word : choice.getDescription().split(" ")) {
                 String next = line.isEmpty() ? word : line + " " + word;
                 if (metrics.stringWidth(next) > width && !line.isEmpty()) {
-                    HudStyle.centered(g, line, getWidth(), y);
-                    y += metrics.getHeight();
+                    lines.add(line);
                     line = word;
                 } else {
                     line = next;
                 }
             }
-            HudStyle.centered(g, line, getWidth(), y);
+            lines.add(line);
+            return lines;
         }
     }
 }

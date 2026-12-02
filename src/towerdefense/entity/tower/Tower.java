@@ -32,6 +32,7 @@ public abstract class Tower extends GameObject {
     private final Modifier modifier;
     private Targeting targeting = Targeting.FIRST;
     private int frozenTicks;
+    private int creationId;
     private double cooldown;
     private double aimAngle;
     private double buildAge;
@@ -90,6 +91,26 @@ public abstract class Tower extends GameObject {
     /** Sets the current target-selection rule. */
     protected void setTargeting(Targeting mode) {
         targeting = mode;
+    }
+
+    /** Assigns the next placement or fusion ID at installation. */
+    public void assignCreationId(int id) {
+        creationId = id;
+    }
+
+    /** Returns the placement order on this floor. */
+    public int getCreationId() {
+        return creationId;
+    }
+
+    /** Returns the number of frozen fixed steps remaining. */
+    public int getFrozenTicks() {
+        return frozenTicks;
+    }
+
+    /** Carries both parents' remaining freeze state into the result. */
+    protected void inheritFreeze(Tower first, Tower second) {
+        frozenTicks = Math.max(first.frozenTicks, second.frozenTicks);
     }
 
     /** Suspends attacks and aura projection for the longest remaining freeze. */

@@ -80,6 +80,46 @@ public class Modifier {
         return factor;
     }
 
+    /** Returns the immediate life gain on acquisition. */
+    public int acquisitionLives(int lives) {
+        return lives;
+    }
+
+    /** Returns the life gain after a cleared floor. */
+    public int floorLives(int lives) {
+        return lives;
+    }
+
+    /** Returns the life gain on a later boss kill. */
+    public int bossKillHealing(int heal) {
+        return heal;
+    }
+
+    /** Returns the life cost of an ordinary escape. */
+    public int escapeCost(int cost) {
+        return cost;
+    }
+
+    /** Returns the remaining lives after an ordinary escape. */
+    public int rescueLives(int lives) {
+        return lives;
+    }
+
+    /** Returns the number of doors to deal. */
+    public int doorCount(int count) {
+        return count;
+    }
+
+    /** Returns the shard multiplier at settlement. */
+    public double shardFactor(double factor) {
+        return factor;
+    }
+
+    /** Returns the duration of a projected slow in ticks. */
+    public int auraSlowTicks(int ticks) {
+        return ticks;
+    }
+
     /** Adjusts the first successful tower purchase on this floor. */
     public int firstBuildCost(int cost) {
         return cost;

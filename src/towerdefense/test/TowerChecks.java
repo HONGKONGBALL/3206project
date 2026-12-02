@@ -276,6 +276,7 @@ final class TowerChecks {
         ClimbTower beacon = max(CHILL_BEACON, 9, 4);
         beacon.selectMastery(Mastery.DEEP_FREEZE);
         beacon.resetClock(world, true);
+        world.startNextWave();
         Enemy a = enemy(world, Form.GOBLIN, 0, 13);
         for (int i = 0; i < 360; i++) beacon.update(GameConfig.STEP, world);
         near(a.getCurrentSpeed(), a.getSpeed());

@@ -61,6 +61,17 @@ public final class ClimbSimulation {
         TowerChecks.run();
         CommerceChecks.run();
         new ResolverChecks().run();
+        BattleRevisionChecks.run();
+        RelicChecks.run();
+        towerdefense.climb.run.OfferChecks.run();
+        RunChecks.run();
+        ClimbScoreChecks.run();
+        System.out.println("C84 PASS");
+        MapCoverageChecks.run();
+        BalanceExampleChecks.run();
+        towerdefense.ui.ClimbUiChecks.run();
+        towerdefense.climb.run.DrawVectorChecks.run();
+        ReplayChecks.run();
         System.out.println("ALL CLIMB TESTS PASSED");
     }
 
@@ -218,7 +229,7 @@ public final class ClimbSimulation {
         world.startNextWave();
         world.update(GameConfig.STEP);
         assert world.getEnemies().get(0).isChampion();
-        assert world.getEnemies().get(0).getMaxHp() == 4 * Form.DIRE_WOLF.spawn(lane, 10, 1, 1, 1).getHp();
+        assert world.getEnemies().get(0).getMaxHp() == Math.round(30 * 2.26 * 4);
         System.out.println("C5 PASS");
     }
 

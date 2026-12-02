@@ -24,6 +24,78 @@ abstract class ClimbModifierChain extends Modifier {
         return parts;
     }
 
+    /** Returns the immediate life gain on acquisition. */
+    @Override
+    public int acquisitionLives(int lives) {
+        for (Modifier part : parts) {
+            lives = part.acquisitionLives(lives);
+        }
+        return lives;
+    }
+
+    /** Returns the life gain after a cleared floor. */
+    @Override
+    public int floorLives(int lives) {
+        for (Modifier part : parts) {
+            lives = part.floorLives(lives);
+        }
+        return lives;
+    }
+
+    /** Returns the life gain on a later boss kill. */
+    @Override
+    public int bossKillHealing(int heal) {
+        for (Modifier part : parts) {
+            heal = part.bossKillHealing(heal);
+        }
+        return heal;
+    }
+
+    /** Returns the life cost of an ordinary escape. */
+    @Override
+    public int escapeCost(int cost) {
+        for (Modifier part : parts) {
+            cost = part.escapeCost(cost);
+        }
+        return cost;
+    }
+
+    /** Returns the remaining lives after an ordinary escape. */
+    @Override
+    public int rescueLives(int lives) {
+        for (Modifier part : parts) {
+            lives = part.rescueLives(lives);
+        }
+        return lives;
+    }
+
+    /** Returns the number of doors to deal. */
+    @Override
+    public int doorCount(int count) {
+        for (Modifier part : parts) {
+            count = part.doorCount(count);
+        }
+        return count;
+    }
+
+    /** Returns the shard multiplier at settlement. */
+    @Override
+    public double shardFactor(double factor) {
+        for (Modifier part : parts) {
+            factor = part.shardFactor(factor);
+        }
+        return factor;
+    }
+
+    /** Returns the duration of a projected slow in ticks. */
+    @Override
+    public int auraSlowTicks(int ticks) {
+        for (Modifier part : parts) {
+            ticks = part.auraSlowTicks(ticks);
+        }
+        return ticks;
+    }
+
     /** Adjusts the first successful tower purchase on this floor. */
     @Override
     public int firstBuildCost(int cost) {

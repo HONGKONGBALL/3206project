@@ -90,18 +90,22 @@ final class WaveSession {
 
     /** Advances the active simulation by dt seconds and resolves the end of the frame. */
     void update(double dt) {
-        if (state != GameState.BUILD && state != GameState.WAVE) {
+        if (state == GameState.VICTORY || state == GameState.GAME_OVER) return;
+        if (!combat.usesClimbOrder()) {
+            if (state != GameState.PAUSED) updateStep(dt);
             return;
         }
-        if (combat.usesClimbOrder()) {
-            accumulated += dt;
-            while (accumulated + GameConfig.TIME_EPSILON >= GameConfig.STEP
-                    && (state == GameState.WAVE || state == GameState.BUILD)) {
-                accumulated -= GameConfig.STEP;
-                updateStep(GameConfig.STEP);
+        accumulated += dt;
+        while (accumulated + GameConfig.TIME_EPSILON >= GameConfig.STEP) {
+            accumulated -= GameConfig.STEP;
+            for (GameListener listener : listeners) listener.beforeStep();
+            if (state == GameState.PAUSED) {
+                accumulated = 0;
+                return;
             }
-        } else {
-            updateStep(dt);
+            updateStep(GameConfig.STEP);
+            for (GameListener listener : listeners) listener.afterStep();
+            if (state == GameState.VICTORY || state == GameState.GAME_OVER) return;
         }
     }
 
@@ -112,21 +116,32 @@ final class WaveSession {
                 startNextWave();
             }
         }
-        if (state == GameState.WAVE) {
+        if (state == GameState.WAVE && !combat.wardenKilled()) {
             waves.update(dt, world);
         }
         combat.update(dt);
-        if (state == GameState.WAVE && world.getPlayer().getLives() > 0
-                && waves.isSpawningFinished() && combat.isClear()) {
+        if (combat.wardenKilled()) {
+            finishSummit();
+        } else if (combat.wardenEscaped() || world.getPlayer().getLives() == 0) {
+            endGame(false);
+        } else if (state == GameState.WAVE && waves.isSpawningFinished() && combat.isClear()) {
             clearWave();
         }
-        if (world.getPlayer().getLives() == 0) {
-            endGame(false);
-        }
+    }
+
+    void finishSummit() {
+        if (state != GameState.WAVE) return;
+        waves.cancelSpawns();
+        clearWave();
     }
 
     private void clearWave() {
         int wave = waves.getCurrentWave();
+        boolean finalWave = wave == waves.getTotalWaves() || combat.wardenKilled();
+        if (world.isClimbBattle()) {
+            if (finalWave) world.getStats().snapshotWallet(world.getPlayer());
+            combat.waveCleared();
+        }
         int base = world.isClimbBattle() ? ClimbConfig.WAVE_BASE : GameConfig.WAVE_GOLD_BASE;
         int bonus = base + GameConfig.WAVE_GOLD_PER_WAVE * wave;
         lastWaveBonus = world.getModifier().waveBonus(bonus, world.getPlayer().getGold());
@@ -135,8 +150,10 @@ final class WaveSession {
         for (GameListener listener : listeners) {
             listener.onWaveCleared(wave);
         }
-        if (wave == waves.getTotalWaves()) {
-            world.getPlayer().addScore(world.getPlayer().getLives() * GameConfig.VICTORY_SCORE_PER_LIFE);
+        if (finalWave) {
+            if (!world.isClimbBattle()) {
+                world.getPlayer().addScore(world.getPlayer().getLives() * GameConfig.VICTORY_SCORE_PER_LIFE);
+            }
             endGame(true);
         } else {
             state = GameState.BUILD;

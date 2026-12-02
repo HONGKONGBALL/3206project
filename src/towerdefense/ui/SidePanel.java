@@ -24,8 +24,11 @@ import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Enemy;
-import towerdefense.rogue.Relic;
-import towerdefense.rogue.RunState;
+import towerdefense.climb.run.Relic;
+import towerdefense.climb.run.RunConfig;
+import towerdefense.climb.run.CommandAction;
+import towerdefense.climb.ClimbConfig;
+import towerdefense.climb.run.ClimbRun;
 
 /** The game HUD and its mouse controls. */
 public final class SidePanel extends JPanel implements GameListener {
@@ -68,12 +71,15 @@ public final class SidePanel extends JPanel implements GameListener {
     private final PixelButton speed = new PixelButton("Speed: 1x (F)");
     private final PixelButton save = new PixelButton("Save (K)");
     private final PixelButton load = new PixelButton("Load (L)");
-    private final RunState run;
-    private final String floorLabel;
+    private final ClimbRun run;
+    private final StatChip shards = new StatChip(Sprite.SHARD);
+    private final javax.swing.JLabel progress = new javax.swing.JLabel();
     private final Timer refreshTimer;
     private Consumer<Boolean> gameEnded;
     private GamePanel mapPanel;
     private GameLoop loop;
+    private PreviewFocus previewFocus;
+    private final BattleOrders orders;
     private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
     private final JTextArea message = new JTextArea(BUILD_HINT);
 
@@ -82,9 +88,9 @@ public final class SidePanel extends JPanel implements GameListener {
         this(world, music, null);
     }
 
-    SidePanel(World world, MusicPlayer music, RunState run) {
+    SidePanel(World world, MusicPlayer music, ClimbRun run) {
         this.run = run;
-        floorLabel = run == null ? "" : "Floor " + run.getFloor() + " / " + GameConfig.ROGUE_FLOORS;
+        orders = run == null ? null : new BattleOrders(world, run, this::showMessage);
         refreshTimer = new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh());
         this.world = world;
         this.music = music;
@@ -100,17 +106,29 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     private void placeControls() {
-        place(gold, LEFT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
-        place(lives, RIGHT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
-        place(wave, LEFT, SECOND_STATS_Y, HALF, ROW_HEIGHT);
-        place(score, RIGHT, SECOND_STATS_Y, HALF, ROW_HEIGHT);
+        if (run != null) {
+            int third = (WIDTH - 2 * GAP) / 3;
+            place(gold, LEFT, FIRST_STATS_Y, third, ROW_HEIGHT);
+            place(lives, LEFT + third + GAP, FIRST_STATS_Y, third, ROW_HEIGHT);
+            place(shards, LEFT + 2 * (third + GAP), FIRST_STATS_Y, third, ROW_HEIGHT);
+            progress.setFont(HudStyle.labelFont());
+            progress.setForeground(HudStyle.light());
+            place(progress, LEFT, SECOND_STATS_Y, WIDTH, ROW_HEIGHT);
+        } else {
+            place(gold, LEFT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
+            place(lives, RIGHT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
+            place(wave, LEFT, SECOND_STATS_Y, HALF, ROW_HEIGHT);
+            place(score, RIGHT, SECOND_STATS_Y, HALF, ROW_HEIGHT);
+        }
         place(state, LEFT, STATE_Y, WIDTH, STATE_HEIGHT);
         place(preview, LEFT, PREVIEW_Y, WIDTH, PREVIEW_HEIGHT);
         place(start, LEFT, START_Y, WIDTH, ROW_HEIGHT);
         place(pause, LEFT, PLAY_Y, HALF, ROW_HEIGHT);
         place(speed, RIGHT, PLAY_Y, HALF, ROW_HEIGHT);
-        place(save, LEFT, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
-        place(load, LOAD_X, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
+        if (run == null) {
+            place(save, LEFT, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
+            place(load, LOAD_X, FILE_Y, FILE_WIDTH, ROW_HEIGHT);
+        }
         place(musicButton, MUSIC_X, FILE_Y, ROW_HEIGHT, ROW_HEIGHT);
         place(selected, LEFT, CARD_Y, WIDTH, CARD_HEIGHT);
         message.setLineWrap(true);
@@ -120,7 +138,7 @@ public final class SidePanel extends JPanel implements GameListener {
         message.setOpaque(false);
         message.setFont(HudStyle.labelFont());
         message.setForeground(HudStyle.light());
-        int messageHeight = run == null ? MESSAGE_HEIGHT - 2 * PADDING : progressTop() - MESSAGE_Y - PADDING;
+        int messageHeight = MESSAGE_HEIGHT - 2 * PADDING;
         place(message, LEFT + PADDING, MESSAGE_Y + PADDING, WIDTH - 2 * PADDING, messageHeight);
     }
 
@@ -142,31 +160,21 @@ public final class SidePanel extends JPanel implements GameListener {
         }
     }
 
-    private int progressTop() {
-        int labelWidth = getFontMetrics(HudStyle.labelFont()).stringWidth(floorLabel);
-        int iconSpace = WIDTH - 3 * PADDING - labelWidth;
-        int stride = GameConfig.CLIMB_HUD_ICON + GameConfig.CLIMB_ICON_GAP;
-        int firstRow = (iconSpace + GameConfig.CLIMB_ICON_GAP) / stride;
-        int top = MESSAGE_Y + MESSAGE_HEIGHT - PADDING - GameConfig.CLIMB_HUD_ICON;
-        return run.getRelics().size() > firstRow ? top - stride : top;
+    private void drawProgress(Graphics2D g) {
+        synchronized (world) {
+            int size = 12;
+            int columns = (MUSIC_X - LEFT) / size;
+            int i = 0;
+            for (Relic relic : run.getRelics()) {
+                relic.getIcon().drawInto(g, LEFT + (i % columns) * size,
+                        FILE_Y + (i / columns) * size, size, size);
+                i++;
+            }
+        }
     }
 
-    private void drawProgress(Graphics2D g) {
-        int left = LEFT + PADDING;
-        int y = progressTop();
-        int size = GameConfig.CLIMB_HUD_ICON;
-        g.setFont(HudStyle.labelFont());
-        g.setColor(HudStyle.light());
-        g.drawString(floorLabel, left, y + HudStyle.baseline(g, size));
-        int x = left + g.getFontMetrics().stringWidth(floorLabel) + PADDING;
-        for (Relic relic : run.getRelics()) {
-            if (x + size > LEFT + WIDTH - PADDING) {
-                x = left;
-                y += size + GameConfig.CLIMB_ICON_GAP;
-            }
-            relic.getIcon().drawInto(g, x, y, size, size);
-            x += size + GameConfig.CLIMB_ICON_GAP;
-        }
+    void connectPreview(JPanel battle) {
+        previewFocus = new PreviewFocus(world, preview, mapPanel, this, battle);
     }
 
     void connectControls(GamePanel panel, GameLoop gameLoop, Consumer<Boolean> ended) {
@@ -191,6 +199,11 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void toggleMusic() {
+        if (run == null) applyMusic();
+        else orders.submit(CommandAction.MUSIC, this::applyMusic);
+    }
+
+    private void applyMusic() {
         music.setMuted(!music.isMuted());
         musicButton.setStruck(music.isMuted());
         String problem = music.getProblem();
@@ -198,7 +211,8 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void toggleSpeed() {
-        loop.setSpeedMultiplier(loop.getSpeedMultiplier() == 1 ? 2 : 1);
+        if (run == null) loop.setSpeedMultiplier(loop.getSpeedMultiplier() == 1 ? 2 : 1);
+        else orders.send(CommandAction.SPEED, "Speed changed.");
     }
 
     void showMessage(String text) {
@@ -215,10 +229,19 @@ public final class SidePanel extends JPanel implements GameListener {
             gold.setValue(Integer.toString(world.getPlayer().getGold()));
             lives.setValue(Integer.toString(world.getPlayer().getLives()));
             wave.setValue(world.getCurrentWave() + " / " + world.getTotalWaves());
+            if (run != null) {
+                shards.setValue(Integer.toString(run.getShards()));
+                String[] acts = {"Act I", "Act II", "Act III", "Summit"};
+                progress.setText(acts[run.getAct().ordinal()] + " · Floor " + run.getFloor()
+                        + "/" + RunConfig.floors() + " · Wave " + world.getCurrentWave() + "/" + world.getTotalWaves());
+            }
             score.setValue(Integer.toString(world.getPlayer().getScore()));
             state.repaint();
+            if (previewFocus != null) previewFocus.waveChanged();
             preview.repaint();
-            speed.setText("Speed: " + loop.getSpeedMultiplier() + "x (F)");
+            int multiplier = run == null ? loop.getSpeedMultiplier() : run.getCommands().getSpeedMultiplier();
+            speed.setText("Speed: " + multiplier + "x (F)");
+            if (run != null && phase == GameState.BUILD) start.setText("Call · +" + callBonus() + " gold (Space)");
             selected.showTower(phase == GameState.BUILD || phase == GameState.WAVE ? mapPanel.getSelectedTower() : null);
             save.setEnabled(run == null && phase == GameState.BUILD);
             load.setEnabled(run == null && phase == GameState.BUILD);
@@ -226,6 +249,13 @@ public final class SidePanel extends JPanel implements GameListener {
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");
         }
+    }
+
+    private int callBonus() {
+        boolean first = world.getCurrentWave() == 0;
+        double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
+        if (world.getSecondsToNextWave() + GameConfig.TIME_EPSILON < half) return 0;
+        return world.getModifier().earlyCallBonus(first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL);
     }
 
     private void postMessage(String text) {

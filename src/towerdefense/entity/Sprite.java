@@ -23,6 +23,8 @@ import towerdefense.core.GameConfig;
 
 /** The sprite images used by the game. */
 public enum Sprite {
+    CLIMB_BOLT("climb/bolt.png"), CLIMB_BOMB("climb/bomb.png"),
+    VENOM_GLOB("climb/venom_glob.png"), FIRE_PATCH("climb/fire_patch.png"), SHARD("climb/shard.png"),
     BALLISTA_MASTERED("towers/ballista_mastered.png"),
     BALLISTA("towers/ballista.png"),
     TESLA_COIL_MASTERED("towers/tesla_coil_mastered.png"),
@@ -69,6 +71,17 @@ public enum Sprite {
     ICON_GOLD("ui/icon_gold.png"), ICON_LIVES("ui/icon_lives.png"),
     ICON_WAVE("ui/icon_wave.png"), ICON_SCORE("ui/icon_score.png"),
     ICON_MUSIC("ui/icon_music.png"), PANEL("ui/panel.png"), TITLE("ui/title.png"),
+    DOOR_FOG("climb/fog.png"),
+    DOOR_CHAMPIONS("climb/champions.png"),
+    RELIC_WHETSTONE("climb/whetstone.png"),
+    RELIC_TIGHT_RANKS("climb/tight_ranks.png"),
+    RELIC_FIELD_RATIONS("climb/field_rations.png"),
+    RELIC_CONDUCTOR("climb/conductor.png"),
+    RELIC_LINGERING_VENOM("climb/lingering_venom.png"),
+    RELIC_GILDED_BANNER("climb/gilded_banner.png"),
+    RELIC_EXECUTIONER("climb/executioner.png"),
+    RELIC_CARTOGRAPHER("climb/cartographer.png"),
+    RELIC_GLASS_SPIRE("climb/glass_spire.png"),
     RELIC_ARROWS("relics/arrows.png"),
     RELIC_SHELLS("relics/shells.png"),
     RELIC_EYE("relics/eye.png"),

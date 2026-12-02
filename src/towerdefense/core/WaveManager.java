@@ -109,6 +109,10 @@ public final class WaveManager {
         return true;
     }
 
+    void cancelSpawns() {
+        for (int i = 0; i < groups.size(); i++) spawned[i] = groups.get(i).getCount();
+    }
+
     /** Returns zero before play and the latest wave number during play. */
     public int getCurrentWave() {
         return currentWave;

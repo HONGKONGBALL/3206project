@@ -103,6 +103,21 @@ public final class EnemyStatus {
         }
     }
 
+    /** Applies a projected slow until its last active or lingering tick expires. */
+    public void projectSlow(double factor, int ticks) {
+        if (!owner.isTargetable() || owner.isImmune(Control.SLOW)) {
+            return;
+        }
+        int expiry = age + ticks;
+        for (TimedFactor slow : slows) {
+            if (slow.factor == factor) {
+                slow.until = Math.max(slow.until, expiry);
+                return;
+            }
+        }
+        slows.add(new TimedFactor(factor, expiry));
+    }
+
     void slow(StatusEffect effect, boolean campaign) {
         if (!campaign) {
             slows.add(new TimedFactor(effect.getSpeedFactor(), expiry(effect.getRemainingDuration())));
@@ -164,7 +179,7 @@ public final class EnemyStatus {
 
     private static final class TimedFactor {
         private final double factor;
-        private final int until;
+        private int until;
 
         private TimedFactor(double factor, int until) {
             this.factor = factor;

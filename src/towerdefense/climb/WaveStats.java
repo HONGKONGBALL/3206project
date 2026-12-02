@@ -7,35 +7,43 @@
  */
 package towerdefense.climb;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import towerdefense.climb.ClimbConfig.Form;
 
 /** Immutable spawn statistics shared by a parent and its offspring. */
 public final class WaveStats {
-    private final double waveFactor;
-    private final double floorFactor;
-    private final double hpFactor;
+    private final BigDecimal regularFactor;
+    private final BigDecimal hpFactor;
     private final double speedFactor;
 
     /** Captures the combined difficulty and omen factors for this wave. */
     public WaveStats(int floor, int wave, double hpFactor, double speedFactor) {
-        waveFactor = 1 + ClimbConfig.WAVE_HP * (wave - 1);
-        floorFactor = 1 + ClimbConfig.FLOOR_HP * (floor - 1);
-        this.hpFactor = hpFactor;
+        BigDecimal waveGrowth = BigDecimal.valueOf(ClimbConfig.WAVE_HP).multiply(BigDecimal.valueOf(wave - 1));
+        BigDecimal floorGrowth = BigDecimal.valueOf(ClimbConfig.FLOOR_HP).multiply(BigDecimal.valueOf(floor - 1));
+        this.hpFactor = BigDecimal.valueOf(hpFactor);
+        regularFactor = BigDecimal.ONE.add(waveGrowth).multiply(BigDecimal.ONE.add(floorGrowth)).multiply(this.hpFactor);
         this.speedFactor = speedFactor;
     }
 
     /** Returns the rounded health of an ordinary or boss spawn. */
     public long hp(Form form) {
-        return form.isBoss() ? Math.round(form.getBaseHp() * hpFactor) : regularHp(form.getBaseHp());
+        return hp(form, 1);
+    }
+
+    /** Returns the final health after multiplying every spawn factor, rounded once. */
+    public long hp(Form form, int championFactor) {
+        BigDecimal factor = form.isBoss() ? hpFactor : regularFactor;
+        return rounded(factor, form.getBaseHp() * championFactor);
     }
 
     /** Returns the rounded shield capacity at this wave's regular scaling. */
     public long shield() {
-        return regularHp(ClimbConfig.SHIELD_HP);
+        return rounded(regularFactor, ClimbConfig.SHIELD_HP);
     }
 
-    private long regularHp(int base) {
-        return Math.round(base * waveFactor * floorFactor * hpFactor);
+    private long rounded(BigDecimal factor, int base) {
+        return factor.multiply(BigDecimal.valueOf(base)).setScale(0, RoundingMode.HALF_UP).longValueExact();
     }
 
     /** Returns the spawn speed in tiles per second. */

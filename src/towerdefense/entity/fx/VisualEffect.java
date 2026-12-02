@@ -30,6 +30,10 @@ public abstract class VisualEffect extends GameObject {
         }
     }
 
+    /** Ends a wave-bound effect at the combat boundary. */
+    public void waveCleared() {
+    }
+
     /** Returns the fraction of the effect's lifetime that has elapsed. */
     protected double progress() {
         return age / duration;

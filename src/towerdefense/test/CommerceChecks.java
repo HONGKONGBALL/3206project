@@ -207,7 +207,7 @@ final class CommerceChecks {
         Tower b = max(world, TESLA_COIL, 5, 0);
         assert world.getTowerActions().getPaid(b) == 80 + 60 + 90;
         Tower result = world.fuseTowers(a, b);
-        assert world.sellTower(result) == 390;
+        assert world.sellTower(result) == 273;
         System.out.println("C46 PASS");
     }
 

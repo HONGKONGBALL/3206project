@@ -10,8 +10,7 @@ package towerdefense.climb.tower;
 import static towerdefense.climb.tower.ClimbTowerConfig.*;
 
 import java.awt.Graphics2D;
-import java.awt.Color;
-import java.awt.Polygon;
+import towerdefense.entity.Sprite;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -98,8 +97,10 @@ final class Bolt extends Projectile {
         for (Enemy enemy : world.getEnemies()) {
             double along = along(enemy);
             double lateral = (enemy.getY() - originY) * dx - (enemy.getX() - originX) * dy;
-            if (enemy.isTargetable() && !struck.contains(enemy) && along >= distance - EPSILON
-                    && along <= end + EPSILON && Math.abs(lateral) <= width + EPSILON) {
+            double outside = Math.max(distance - along, Math.max(0, along - end));
+            boolean contact = blastRadius > 0 ? Math.hypot(outside, lateral) <= width + EPSILON
+                    : outside <= EPSILON && Math.abs(lateral) <= width + EPSILON;
+            if (enemy.isTargetable() && !struck.contains(enemy) && contact) {
                 contacts.add(enemy);
             }
         }
@@ -139,13 +140,6 @@ final class Bolt extends Projectile {
     /** Draws the bolt pointing along its firing ray. */
     @Override
     public void render(Graphics2D g) {
-        Graphics2D bolt = (Graphics2D) g.create();
-        bolt.translate(getX() * GameConfig.TILE_SIZE, getY() * GameConfig.TILE_SIZE);
-        bolt.rotate(getHeading());
-        bolt.setColor(new Color(142, 87, 45));
-        bolt.fillRect(-10, -1, 11, 3);
-        bolt.setColor(new Color(229, 220, 182));
-        bolt.fill(new Polygon(new int[]{-2, 5, -2}, new int[]{-3, 0, 3}, 3));
-        bolt.dispose();
+        Sprite.CLIMB_BOLT.draw(g, getX(), getY(), getHeading());
     }
 }

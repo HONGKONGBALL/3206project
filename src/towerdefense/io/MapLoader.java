@@ -44,8 +44,17 @@ public final class MapLoader {
         MapLoader loader = new MapLoader(file);
         loader.readTerrain();
         if (loader.routes.isEmpty()) {
+            if (loader.entrances.size() > 1) throw loader.error(loader.entrances.get(1).y, "Duplicate spawn S.");
             return new GameMap(loader.tiles, loader.traceRoute());
         }
+        return new GameMap(loader.tiles, loader.routes);
+    }
+
+    /** Loads a climb map and requires the explicit lane declarations for this mode. */
+    public static GameMap loadClimb(File file) throws IOException, ConfigFormatException {
+        MapLoader loader = new MapLoader(file);
+        loader.readTerrain();
+        if (loader.routes.isEmpty()) throw loader.error(GameConfig.MAP_ROWS, "Missing route: declaration.");
         return new GameMap(loader.tiles, loader.routes);
     }
 
@@ -93,8 +102,6 @@ public final class MapLoader {
         }
         if (!routes.isEmpty()) {
             checkCoverage();
-        } else if (entrances.size() > 1) {
-            throw error(entrances.get(1).y, "Duplicate spawn S.");
         }
     }
 

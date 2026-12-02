@@ -169,7 +169,7 @@ final class ClimbCombatChecks {
         treant.applyEffect(new SlowEffect(.5, 4));
         near(treant.getCurrentSpeed(), .3);
         world.update(.5);
-        near(treant.getExactHp(), 2356);
+        near(treant.getExactHp(), 2355.8);
         System.out.println("C10 PASS");
     }
 

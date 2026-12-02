@@ -22,9 +22,15 @@ final class WavePreview extends JComponent {
     private static final int LANE_SPRITE_SIZE = 20;
     private static final int SPRITE_Y = 17;
     private final World world;
+    private int selection = -1;
 
     WavePreview(World world) {
         this.world = world;
+    }
+
+    void highlight(int index) {
+        selection = index;
+        repaint();
     }
 
     @Override
@@ -54,6 +60,11 @@ final class WavePreview extends JComponent {
             SpawnGroup group = groups.get(i);
             String count = "x" + group.getCount();
             int width = getWidth() / cells;
+            if (selection == i) {
+                g.setColor(java.awt.Color.YELLOW);
+                g.drawRect(i * width, SPRITE_Y - 1, width - 1, getHeight() - SPRITE_Y);
+                g.setColor(HudStyle.light());
+            }
             int countWidth = g.getFontMetrics().stringWidth(count);
             int labelWidth = Math.min(countWidth, width - size - 2);
             int x = i * width + (width - size - labelWidth) / 2;
