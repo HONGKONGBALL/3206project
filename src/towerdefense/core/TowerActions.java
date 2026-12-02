@@ -112,6 +112,14 @@ public final class TowerActions {
         return world.isClimbBattle() ? economy.refund(tower, world.getModifier(), countdown()) : tower.getSellValue();
     }
 
+    /** Quotes a sale in the underlying countdown or combat phase while inspecting a tower. */
+    public int getInspectionRefund(Tower tower) {
+        if (world.isClimbBattle() && world.getState() == GameState.PAUSED && world.getSecondsToNextWave() > 0) {
+            return economy.refund(tower, world.getModifier(), world.getCurrentWave());
+        }
+        return getRefund(tower);
+    }
+
     /** Lists the two named specializations for this base tower in choice order. */
     public List<Mastery> masteryChoices(Tower tower) {
         if (!(tower instanceof ClimbTower) || ((ClimbTower) tower).isHybrid()) { return List.of(); }

@@ -24,6 +24,7 @@ public final class MusicPlayer {
     private final File directory;
     private final Map<String, Clip> clips = new HashMap<>();
     private String currentTrack;
+    private String wantedTrack;
     private boolean muted;
     private String problem;
 
@@ -34,9 +35,12 @@ public final class MusicPlayer {
 
     /** Selects a track and starts its loop when music is enabled. */
     public void play(String track) {
-        if (track.equals(currentTrack)) {
+        if (track.equals(wantedTrack)) {
             return;
         }
+        wantedTrack = track;
+        if (!new File(directory, track + ".wav").isFile()) track = GameConfig.BATTLE_TRACK;
+        if (track.equals(currentTrack)) return;
         if (currentTrack != null) {
             clips.get(currentTrack).stop();
             currentTrack = null;
@@ -102,6 +106,7 @@ public final class MusicPlayer {
             clip.close();
         }
         clips.clear();
+        wantedTrack = null;
         currentTrack = null;
     }
 }

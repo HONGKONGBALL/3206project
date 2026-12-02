@@ -17,15 +17,18 @@ import towerdefense.core.World;
 
 final class WavePreview extends JComponent {
     private static final long serialVersionUID = 1L;
-    private static final int MAX_CELLS = 4;
     private static final int SPRITE_SIZE = 32;
     private static final int LANE_SPRITE_SIZE = 20;
     private static final int SPRITE_Y = 17;
+    private static final int HEADER_X = 5;
+    private static final int HEADER_BASELINE = 13;
     private final World world;
+    private final boolean climb;
     private int selection = -1;
 
-    WavePreview(World world) {
+    WavePreview(World world, boolean climb) {
         this.world = world;
+        this.climb = climb;
     }
 
     void highlight(int index) {
@@ -33,24 +36,41 @@ final class WavePreview extends JComponent {
         repaint();
     }
 
+    private boolean countdown() {
+        return world.getState() == GameState.BUILD || (climb && world.getState() == GameState.PAUSED
+                && (world.getSecondsToNextWave() > 0 || world.getCurrentWave() == 0));
+    }
+
+    int waveNumber() { return world.getCurrentWave() + (countdown() ? 1 : 0); }
+
+    List<SpawnGroup> groups() {
+        GameState state = world.getState();
+        if (state == GameState.GAME_OVER || state == GameState.VICTORY || waveNumber() > world.getTotalWaves()) {
+            return List.of();
+        }
+        return world.getWaveGroups(waveNumber());
+    }
+
+    int cellAt(int x, int y) {
+        int cells = groups().size();
+        if (x < 0 || y < SPRITE_Y || x >= getWidth() || y >= getHeight() || cells == 0) return -1;
+        return Math.min(cells - 1, x / Math.max(1, getWidth() / cells));
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         synchronized (world) {
-            GameState state = world.getState();
-            boolean next = state == GameState.BUILD;
-            int number = world.getCurrentWave() + (next ? 1 : 0);
-            if (number > world.getTotalWaves() || state == GameState.VICTORY || state == GameState.GAME_OVER) {
-                return;
-            }
+            List<SpawnGroup> groups = groups();
+            if (groups.isEmpty()) return;
             HudStyle.box(g, 0, 0, getWidth(), getHeight());
             HudStyle.header(g);
-            g.drawString((next ? "NEXT: WAVE " : "WAVE ") + number, 5, 13);
-            drawGroups((Graphics2D) g, world.getWaveGroups(number));
+            g.drawString((countdown() ? "NEXT: WAVE " : "WAVE ") + waveNumber(), HEADER_X, HEADER_BASELINE);
+            drawGroups((Graphics2D) g, groups);
         }
     }
 
     private void drawGroups(Graphics2D g, List<SpawnGroup> groups) {
-        int cells = Math.min(MAX_CELLS, groups.size());
+        int cells = groups.size();
         g.setFont(HudStyle.labelFont());
         g.setColor(HudStyle.light());
         int lanes = world.getMap().getLanes().size();

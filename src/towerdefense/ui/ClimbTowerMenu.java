@@ -23,8 +23,8 @@ import towerdefense.entity.tower.Tower;
 
 /** A compact action list with prices and the reason currently blocking each purchase. */
 final class ClimbTowerMenu extends TowerMenu {
-    private static final int WIDTH = 280;
-    private static final int HEIGHT = 32;
+    private static final int WIDTH = ClimbMapLayout.towerWidth();
+    private static final int HEIGHT = ClimbMapLayout.actionHeight();
     private final World world;
     private final TowerActions shop;
 
@@ -34,7 +34,7 @@ final class ClimbTowerMenu extends TowerMenu {
         this.shop = world.getTowerActions();
     }
 
-    private List<Action> actions() {
+    List<Action> actions() {
         return getSelected().getLevel() == GameConfig.MAX_TOWER_LEVEL && !shop.masteryChoices(getSelected()).isEmpty()
                 ? List.of(Action.UPGRADE, Action.MASTERY_A, Action.MASTERY_B, Action.FUSE, Action.TARGETING, Action.SELL)
                 : List.of(Action.UPGRADE, Action.FUSE, Action.TARGETING, Action.SELL);
@@ -78,6 +78,7 @@ final class ClimbTowerMenu extends TowerMenu {
         return "";
     }
 
+    @Override
     void handle(Action action, FusionPicker fusion, BattleOrders orders, Consumer<String> message) throws GameException {
         String problem = reason(action);
         if (!problem.isEmpty()) {
@@ -101,6 +102,18 @@ final class ClimbTowerMenu extends TowerMenu {
         if (action == Action.SELL) close();
     }
 
+    String description(Action action) {
+        String problem = reason(action);
+        if (!problem.isEmpty()) return problem;
+        if (action == Action.MASTERY_A || action == Action.MASTERY_B) {
+            return mastery(action) + " · " + ClimbMapOptions.effect(mastery(action));
+        }
+        if (action == Action.FUSE) return "Choose an adjacent partner to inspect the fusion.";
+        if (action == Action.TARGETING) return "Cycle First, Last, Strongest and Nearest.";
+        if (action == Action.SELL) return "Remove this tower and recover " + shop.getRefund(getSelected()) + " gold.";
+        return "Advance to level " + (getSelected().getLevel() + 1) + " for " + getSelected().getUpgradeCost() + " gold.";
+    }
+
     private String text(Action action) {
         if (action == Action.MASTERY_A || action == Action.MASTERY_B) {
             Mastery choice = mastery(action);
@@ -116,6 +129,9 @@ final class ClimbTowerMenu extends TowerMenu {
     void draw(Graphics2D g, int gold, Point pointer) {
         if (getSelected() == null) return;
         drawRange(g, getSelected().getRange(), false);
+        double minimum = getSelected().getType().stats().minimum();
+        if (minimum > 0) drawRange(g, minimum, true);
+        Action highlighted = displayed(pointer);
         List<Action> choices = actions();
         for (int i = 0; i < choices.size(); i++) {
             Action action = choices.get(i);
@@ -123,7 +139,7 @@ final class ClimbTowerMenu extends TowerMenu {
             String reason = reason(action);
             g.setColor(new Color(32, 28, 23));
             g.fill(box);
-            g.setColor(pointer != null && box.contains(pointer) ? Color.YELLOW : HudStyle.dim());
+            g.setColor(action == highlighted ? Color.YELLOW : HudStyle.dim());
             g.drawRect(box.x, box.y, box.width - 1, box.height - 1);
             g.setFont(HudStyle.labelFont());
             g.setColor(reason.isEmpty() ? HudStyle.light() : HudStyle.dim());

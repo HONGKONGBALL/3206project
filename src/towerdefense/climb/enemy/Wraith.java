@@ -32,6 +32,12 @@ public final class Wraith extends ClimbEnemy {
         return super.isTargetable() && ageTicks() % PERIOD < SOLID;
     }
 
+    /** Returns the fraction elapsed in the shimmer leading into the next solid phase. */
+    public double getShimmerProgress() {
+        double left = (PERIOD - ageTicks() % PERIOD) * GameConfig.STEP;
+        return Math.max(0, 1 - left / ClimbConfig.SHIMMER_TIME);
+    }
+
     /** Draws the phased sprite with a shimmer before materialization. */
     @Override
     public void render(Graphics2D graphics) {

@@ -14,6 +14,8 @@ import towerdefense.entity.Sprite;
 
 final class StatChip extends JComponent {
     private static final long serialVersionUID = 1L;
+    private static final int VALUE_X = 28;
+    private static final int RIGHT_PAD = 3;
     private final Sprite icon;
     private String value = "";
 
@@ -33,6 +35,11 @@ final class StatChip extends JComponent {
         HudStyle.box(g, 0, 0, getWidth(), getHeight());
         icon.drawInto((Graphics2D) g, 4, 3, 20, 20);
         HudStyle.value(g);
-        g.drawString(value, 28, HudStyle.baseline(g, getHeight()));
+        int available = getWidth() - VALUE_X - RIGHT_PAD;
+        int width = g.getFontMetrics().stringWidth(value);
+        if (getWidth() < towerdefense.core.GameConfig.SIDE_PANEL_WIDTH / 3 && width > available) {
+            g.setFont(g.getFont().deriveFont(g.getFont().getSize2D() * available / width));
+        }
+        g.drawString(value, VALUE_X, HudStyle.baseline(g, getHeight()));
     }
 }

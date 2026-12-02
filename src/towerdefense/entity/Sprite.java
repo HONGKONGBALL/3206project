@@ -73,15 +73,15 @@ public enum Sprite {
     ICON_MUSIC("ui/icon_music.png"), PANEL("ui/panel.png"), TITLE("ui/title.png"),
     DOOR_FOG("climb/fog.png"),
     DOOR_CHAMPIONS("climb/champions.png"),
-    RELIC_WHETSTONE("climb/whetstone.png"),
-    RELIC_TIGHT_RANKS("climb/tight_ranks.png"),
-    RELIC_FIELD_RATIONS("climb/field_rations.png"),
-    RELIC_CONDUCTOR("climb/conductor.png"),
-    RELIC_LINGERING_VENOM("climb/lingering_venom.png"),
-    RELIC_GILDED_BANNER("climb/gilded_banner.png"),
-    RELIC_EXECUTIONER("climb/executioner.png"),
-    RELIC_CARTOGRAPHER("climb/cartographer.png"),
-    RELIC_GLASS_SPIRE("climb/glass_spire.png"),
+    RELIC_WHETSTONE("relics/whetstone.png"),
+    RELIC_TIGHT_RANKS("relics/tight_ranks.png"),
+    RELIC_FIELD_RATIONS("relics/field_rations.png"),
+    RELIC_CONDUCTOR("relics/conductor.png"),
+    RELIC_LINGERING_VENOM("relics/lingering_venom.png"),
+    RELIC_GILDED_BANNER("relics/gilded_banner.png"),
+    RELIC_EXECUTIONER("relics/executioner.png"),
+    RELIC_CARTOGRAPHER("relics/cartographer.png"),
+    RELIC_GLASS_SPIRE("relics/glass_spire.png"),
     RELIC_ARROWS("relics/arrows.png"),
     RELIC_SHELLS("relics/shells.png"),
     RELIC_EYE("relics/eye.png"),
@@ -116,6 +116,7 @@ public enum Sprite {
         for (Sprite sprite : values()) {
             File file = new File(directory, sprite.fileName);
             if (!file.exists() && (sprite.fileName.startsWith("enemies/")
+                    || sprite.fileName.startsWith("relics/")
                     || sprite.fileName.startsWith("towers/") || sprite.fileName.startsWith("climb/"))) {
                 sprite.image = standIn(file.getName());
                 sprite.silhouettes.clear();

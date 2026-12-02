@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.util.List;
+import java.util.function.LongSupplier;
 import towerdefense.core.GameConfig;
 
 /** Shared drawing and pointer handling for a row of map actions. */
@@ -26,13 +27,16 @@ abstract class MapMenu<E extends Enum<E>> {
     private final int columns;
     private Point tile;
     private E hovered;
+    private E focused;
+    private final LongSupplier clock;
     private long openedAt;
 
     MapMenu(E[] options) {
-        this(options, options.length);
+        this(options, options.length, System::nanoTime);
     }
 
-    MapMenu(E[] options, int maxColumns) {
+    MapMenu(E[] options, int maxColumns, LongSupplier clock) {
+        this.clock = clock;
         this.options = List.of(options);
         columns = Math.min(maxColumns, options.length);
     }
@@ -40,16 +44,27 @@ abstract class MapMenu<E extends Enum<E>> {
     void open(Point selectedTile) {
         tile = selectedTile;
         hovered = null;
-        openedAt = System.nanoTime();
+        focused = null;
+        openedAt = clock.getAsLong();
     }
 
     void close() {
         tile = null;
         hovered = null;
+        focused = null;
     }
 
     Point getTile() {
         return tile;
+    }
+
+    void focus(E option) { focused = option; }
+
+    E focus() { return focused; }
+
+    E displayed(Point pointer) {
+        E mouse = optionAt(pointer);
+        return mouse == null ? focused : mouse;
     }
 
     private Point center(E option) {
@@ -67,7 +82,7 @@ abstract class MapMenu<E extends Enum<E>> {
     }
 
     private double optionScale(E option) {
-        double progress = Math.min(1.0, (System.nanoTime() - openedAt) / (double) OPEN_NANOS);
+        double progress = Math.min(1.0, (clock.getAsLong() - openedAt) / (double) OPEN_NANOS);
         return (0.6 + 0.4 * progress) * (option == hovered ? 1.1 : 1.0);
     }
 
@@ -86,7 +101,7 @@ abstract class MapMenu<E extends Enum<E>> {
         if (tile == null) {
             return;
         }
-        hovered = optionAt(pointer);
+        hovered = displayed(pointer);
         g.setStroke(new BasicStroke(2f));
         drawRanges(g, hovered);
         g.setColor(Color.WHITE);
