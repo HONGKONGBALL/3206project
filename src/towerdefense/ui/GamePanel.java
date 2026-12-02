@@ -9,19 +9,15 @@ package towerdefense.ui;
 
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.AffineTransform;
 import java.io.File;
 import java.io.IOException;
-import java.util.Collection;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import towerdefense.io.SaveData;
@@ -29,7 +25,6 @@ import towerdefense.io.SaveGameStore;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
-import towerdefense.entity.Renderable;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.GameException;
@@ -39,26 +34,27 @@ import towerdefense.exception.InvalidPlacementException;
 public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color MAP_BACKGROUND = new Color(30, 53, 35);
-    private final Ambience ambience = new Ambience();
-    private final RouteHint routeHint = new RouteHint();
-    private final ScreenFeedback feedback = new ScreenFeedback();
     private final ScoreBoard scores = new ScoreBoard();
     private final World world;
+    private final boolean climb;
     private final SidePanel sidePanel;
     private final BuildMenu menu;
     private final TowerMenu towerMenu;
     private Point pointer;
-    private Point rejectedTile;
-    private long rejectedAt;
-    private static final long REJECTION_NANOS = 300_000_000L;
+    private final BattlePainter painter;
 
     /** Sizes the drawing area to fit every tile of the world. */
     public GamePanel(World world, SidePanel sidePanel) {
+        this(world, sidePanel, false);
+    }
+
+    GamePanel(World world, SidePanel sidePanel, boolean climb) {
+        this.climb = climb;
         this.world = world;
         this.sidePanel = sidePanel;
         menu = new BuildMenu(world);
         towerMenu = new TowerMenu(world);
-        world.addListener(feedback);
+        painter = new BattlePainter(world, menu, towerMenu, scores, climb);
         setBackground(MAP_BACKGROUND);
         setFocusable(true);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
@@ -105,7 +101,7 @@ public final class GamePanel extends JPanel {
         addMouseMotionListener(mouse);
     }
 
-    private Point tileUnderPointer() {
+    static Point tileAt(Point pointer) {
         return new Point(Math.floorDiv(pointer.x, GameConfig.TILE_SIZE),
                 Math.floorDiv(pointer.y, GameConfig.TILE_SIZE));
     }
@@ -125,7 +121,7 @@ public final class GamePanel extends JPanel {
                 } else if (option != null) {
                     build(option);
                 } else {
-                    selectTile(tileUnderPointer());
+                    selectTile(tileAt(pointer));
                 }
             }
         }
@@ -138,7 +134,7 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 if (buildingAllowed()) {
                     if (menu.getTile() == null && pointer != null) {
-                        openBuildMenu(tileUnderPointer());
+                        openBuildMenu(tileAt(pointer));
                     }
                     if (menu.getTile() != null) {
                         build(types[index]);
@@ -147,17 +143,15 @@ public final class GamePanel extends JPanel {
             }
         } else if (key == KeyEvent.VK_ESCAPE) {
             togglePause();
-        } else if (key == KeyEvent.VK_B) {
-            sidePanel.toggleMusic();
         } else if (key == KeyEvent.VK_F) {
             sidePanel.toggleSpeed();
         } else if (key == KeyEvent.VK_SPACE) {
             startWave();
-        } else if (key == KeyEvent.VK_K) {
+        } else if (!climb && key == KeyEvent.VK_K) {
             saveGame();
-        } else if (key == KeyEvent.VK_L) {
+        } else if (!climb && key == KeyEvent.VK_L) {
             loadGame();
-        } else if (key == KeyEvent.VK_R) {
+        } else if (!climb && key == KeyEvent.VK_R) {
             restartGame();
         } else {
             synchronized (world) {
@@ -176,7 +170,7 @@ public final class GamePanel extends JPanel {
                 world.restart();
                 scores.reset();
                 closeMenus();
-                rejectedTile = null;
+                painter.clearRejection();
                 sidePanel.showBuildHint();
             }
         }
@@ -212,8 +206,7 @@ public final class GamePanel extends JPanel {
             menu.open(tile);
         } catch (InvalidPlacementException e) {
             closeMenus();
-            rejectedTile = tile;
-            rejectedAt = System.nanoTime();
+            painter.reject(tile);
             sidePanel.showMessage(e.getMessage());
         }
     }
@@ -222,7 +215,7 @@ public final class GamePanel extends JPanel {
         Point tile = menu.getTile();
         try {
             world.placeTower(type, tile.x, tile.y);
-            feedback.shake(GameConfig.BUILD_SHAKE_PX);
+            painter.towerBuilt();
             sidePanel.showMessage(type.getDisplayName() + " tower built.");
             closeMenus();
         } catch (GameException e) {
@@ -294,7 +287,7 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 world.restore(snapshot);
                 closeMenus();
-                rejectedTile = null;
+                painter.clearRejection();
             }
             sidePanel.showMessage("Game loaded.");
         } catch (GameException | IOException e) {
@@ -322,90 +315,6 @@ public final class GamePanel extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        Graphics2D g = (Graphics2D) graphics;
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        synchronized (world) {
-            AffineTransform original = g.getTransform();
-            feedback.applyShake(g);
-            world.getMap().render(g);
-            if (world.getState() == GameState.BUILD && world.getCurrentWave() == 0) {
-                routeHint.draw(g, world.getMap().getRoute());
-            }
-            renderAll(g, world.getTowers());
-            renderAll(g, world.getEnemies());
-            world.getMap().renderForeground(g);
-            renderAll(g, world.getProjectiles());
-            renderAll(g, world.getEffects());
-            ambience.draw(g, GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
-                    GameConfig.MAP_ROWS * GameConfig.TILE_SIZE);
-            g.setTransform(original);
-            feedback.drawFlash(g, getWidth(), getHeight());
-            drawBuildControls(g);
-            drawStateOverlay(g);
-        }
-    }
-
-    private void renderAll(Graphics2D g, Collection<? extends Renderable> items) {
-        for (Renderable item : items) {
-            item.render(g);
-        }
-    }
-
-    private void drawBuildControls(Graphics2D g) {
-        if (!buildingAllowed()) {
-            closeMenus();
-            return;
-        }
-        int size = GameConfig.TILE_SIZE;
-        if (menu.getTile() == null && getSelectedTower() == null && pointer != null) {
-            Point tile = tileUnderPointer();
-            if (world.canPlace(tile.x, tile.y)) {
-                g.setColor(new Color(255, 255, 255, 30));
-                g.fillRect(tile.x * size, tile.y * size, size, size);
-                g.setColor(new Color(255, 255, 255, 155));
-                g.drawRect(tile.x * size, tile.y * size, size - 1, size - 1);
-            }
-        }
-        if (rejectedTile != null) {
-            double remaining = 1 - (System.nanoTime() - rejectedAt) / (double) REJECTION_NANOS;
-            if (remaining > 0) {
-                g.setColor(new Color(220, 35, 45, (int) (150 * remaining)));
-                g.fillRect(rejectedTile.x * size, rejectedTile.y * size, size, size);
-            } else {
-                rejectedTile = null;
-            }
-        }
-        int gold = world.getPlayer().getGold();
-        menu.draw(g, gold, pointer);
-        towerMenu.draw(g, gold, pointer);
-    }
-
-    private void drawStateOverlay(Graphics2D g) {
-        GameState state = world.getState();
-        if (state == GameState.BUILD || state == GameState.WAVE) {
-            return;
-        }
-        g.setColor(new Color(0, 0, 0, 175));
-        g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(Color.WHITE);
-        g.setFont(getFont().deriveFont(Font.BOLD, 32f));
-        int middle = getHeight() / 2;
-        if (state == GameState.PAUSED) {
-            drawCentered(g, "PAUSED", middle);
-            return;
-        }
-        drawCentered(g, state == GameState.VICTORY ? "VICTORY" : "GAME OVER", 50);
-        g.setFont(getFont().deriveFont(18f));
-        drawCentered(g, "Score: " + world.getPlayer().getScore(), 80);
-        drawCentered(g, "Waves cleared: " + world.getStats().getWavesCleared()
-                + "    Kills: " + world.getStats().getKills(), 105);
-        scores.draw(g, getWidth() / 2);
-        drawCentered(g, "Press R to restart", getHeight() - 28);
-    }
-
-    private void drawCentered(Graphics2D g, String text, int baseline) {
-        int x = (getWidth() - g.getFontMetrics().stringWidth(text)) / 2;
-        g.drawString(text, x, baseline);
+        painter.draw((Graphics2D) graphics, this, pointer);
     }
 }

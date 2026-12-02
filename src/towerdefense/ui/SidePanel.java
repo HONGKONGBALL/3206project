@@ -10,6 +10,7 @@ package towerdefense.ui;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
@@ -23,6 +24,8 @@ import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.rogue.Relic;
+import towerdefense.rogue.RunState;
 
 /** The game HUD and its mouse controls. */
 public final class SidePanel extends JPanel implements GameListener {
@@ -65,6 +68,10 @@ public final class SidePanel extends JPanel implements GameListener {
     private final PixelButton speed = new PixelButton("Speed: 1x (F)");
     private final PixelButton save = new PixelButton("Save (K)");
     private final PixelButton load = new PixelButton("Load (L)");
+    private final RunState run;
+    private final String floorLabel;
+    private final Timer refreshTimer;
+    private Consumer<Boolean> gameEnded;
     private GamePanel mapPanel;
     private GameLoop loop;
     private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
@@ -72,6 +79,13 @@ public final class SidePanel extends JPanel implements GameListener {
 
     /** Creates the status labels, tower details and controls. */
     public SidePanel(World world, MusicPlayer music) {
+        this(world, music, null);
+    }
+
+    SidePanel(World world, MusicPlayer music, RunState run) {
+        this.run = run;
+        floorLabel = run == null ? "" : "Floor " + run.getFloor() + " / " + GameConfig.ROGUE_FLOORS;
+        refreshTimer = new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh());
         this.world = world;
         this.music = music;
         musicButton.setStruck(music.isMuted());
@@ -79,6 +93,13 @@ public final class SidePanel extends JPanel implements GameListener {
         setPreferredSize(new Dimension(GameConfig.SIDE_PANEL_WIDTH, GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
         state = new StateBlock(world);
         preview = new WavePreview(world);
+        placeControls();
+        synchronized (world) {
+            world.addListener(this);
+        }
+    }
+
+    private void placeControls() {
         place(gold, LEFT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
         place(lives, RIGHT, FIRST_STATS_Y, HALF, ROW_HEIGHT);
         place(wave, LEFT, SECOND_STATS_Y, HALF, ROW_HEIGHT);
@@ -99,8 +120,8 @@ public final class SidePanel extends JPanel implements GameListener {
         message.setOpaque(false);
         message.setFont(HudStyle.labelFont());
         message.setForeground(HudStyle.light());
-        place(message, LEFT + PADDING, MESSAGE_Y + PADDING, WIDTH - 2 * PADDING, MESSAGE_HEIGHT - 2 * PADDING);
-        world.addListener(this);
+        int messageHeight = run == null ? MESSAGE_HEIGHT - 2 * PADDING : progressTop() - MESSAGE_Y - PADDING;
+        place(message, LEFT + PADDING, MESSAGE_Y + PADDING, WIDTH - 2 * PADDING, messageHeight);
     }
 
     private void place(JComponent component, int x, int y, int width, int height) {
@@ -116,10 +137,41 @@ public final class SidePanel extends JPanel implements GameListener {
         g.setColor(HudStyle.outline());
         g.fillRect(0, 0, 2, getHeight());
         HudStyle.box(g, LEFT, MESSAGE_Y, WIDTH, MESSAGE_HEIGHT);
+        if (run != null) {
+            drawProgress((Graphics2D) g);
+        }
     }
 
-    void connectControls(GamePanel panel, GameLoop gameLoop) {
+    private int progressTop() {
+        int labelWidth = getFontMetrics(HudStyle.labelFont()).stringWidth(floorLabel);
+        int iconSpace = WIDTH - 3 * PADDING - labelWidth;
+        int stride = GameConfig.CLIMB_HUD_ICON + GameConfig.CLIMB_ICON_GAP;
+        int firstRow = (iconSpace + GameConfig.CLIMB_ICON_GAP) / stride;
+        int top = MESSAGE_Y + MESSAGE_HEIGHT - PADDING - GameConfig.CLIMB_HUD_ICON;
+        return run.getRelics().size() > firstRow ? top - stride : top;
+    }
+
+    private void drawProgress(Graphics2D g) {
+        int left = LEFT + PADDING;
+        int y = progressTop();
+        int size = GameConfig.CLIMB_HUD_ICON;
+        g.setFont(HudStyle.labelFont());
+        g.setColor(HudStyle.light());
+        g.drawString(floorLabel, left, y + HudStyle.baseline(g, size));
+        int x = left + g.getFontMetrics().stringWidth(floorLabel) + PADDING;
+        for (Relic relic : run.getRelics()) {
+            if (x + size > LEFT + WIDTH - PADDING) {
+                x = left;
+                y += size + GameConfig.CLIMB_ICON_GAP;
+            }
+            relic.getIcon().drawInto(g, x, y, size, size);
+            x += size + GameConfig.CLIMB_ICON_GAP;
+        }
+    }
+
+    void connectControls(GamePanel panel, GameLoop gameLoop, Consumer<Boolean> ended) {
         mapPanel = panel;
+        gameEnded = run == null ? victory -> panel.recordScore() : ended;
         loop = gameLoop;
         save.addActionListener(event -> panel.saveGame());
         load.addActionListener(event -> panel.loadGame());
@@ -127,8 +179,15 @@ public final class SidePanel extends JPanel implements GameListener {
         pause.addActionListener(event -> panel.togglePause());
         musicButton.addActionListener(event -> toggleMusic());
         speed.addActionListener(event -> toggleSpeed());
-        refresh(panel);
-        new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh(panel)).start();
+        refresh();
+        refreshTimer.start();
+    }
+
+    /** Stops the HUD clock when the frame removes this battle. */
+    @Override
+    public void removeNotify() {
+        refreshTimer.stop();
+        super.removeNotify();
     }
 
     void toggleMusic() {
@@ -150,7 +209,7 @@ public final class SidePanel extends JPanel implements GameListener {
         showMessage(BUILD_HINT);
     }
 
-    private void refresh(GamePanel panel) {
+    private void refresh() {
         synchronized (world) {
             GameState phase = world.getState();
             gold.setValue(Integer.toString(world.getPlayer().getGold()));
@@ -160,9 +219,9 @@ public final class SidePanel extends JPanel implements GameListener {
             state.repaint();
             preview.repaint();
             speed.setText("Speed: " + loop.getSpeedMultiplier() + "x (F)");
-            selected.showTower(phase == GameState.BUILD || phase == GameState.WAVE ? panel.getSelectedTower() : null);
-            save.setEnabled(phase == GameState.BUILD);
-            load.setEnabled(phase == GameState.BUILD);
+            selected.showTower(phase == GameState.BUILD || phase == GameState.WAVE ? mapPanel.getSelectedTower() : null);
+            save.setEnabled(run == null && phase == GameState.BUILD);
+            load.setEnabled(run == null && phase == GameState.BUILD);
             start.setEnabled(phase == GameState.BUILD);
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");
@@ -198,7 +257,7 @@ public final class SidePanel extends JPanel implements GameListener {
     public void onGameEnded(boolean victory) {
         SwingUtilities.invokeLater(() -> {
             showMessage(victory ? "All waves cleared." : "The base has fallen.");
-            mapPanel.recordScore();
+            gameEnded.accept(victory);
         });
     }
 

@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Paints the title screen and handles its Play and music controls.
+ * Description: Paints the title screen and handles the campaign and climb controls.
  */
 package towerdefense.ui;
 
@@ -20,24 +20,29 @@ import towerdefense.entity.Sprite;
 final class TitlePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private final PixelButton play = new PixelButton("Play");
+    private final PixelButton climb = new PixelButton("Tower Climb");
 
-    TitlePanel(Runnable startGame, Runnable toggleMusic) {
+    TitlePanel(Runnable startGame, Runnable startClimb) {
         setLayout(null);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE + GameConfig.SIDE_PANEL_WIDTH,
                 GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
         play.addActionListener(event -> startGame.run());
         add(play);
+        climb.addActionListener(event -> startClimb.run());
+        add(climb);
         registerKeyboardAction(event -> startGame.run(), KeyStroke.getKeyStroke("released ENTER"), WHEN_IN_FOCUSED_WINDOW);
         registerKeyboardAction(event -> startGame.run(), KeyStroke.getKeyStroke("released SPACE"), WHEN_IN_FOCUSED_WINDOW);
-        registerKeyboardAction(event -> toggleMusic.run(), KeyStroke.getKeyStroke("B"), WHEN_IN_FOCUSED_WINDOW);
+        registerKeyboardAction(event -> startClimb.run(), KeyStroke.getKeyStroke("C"), WHEN_IN_FOCUSED_WINDOW);
     }
 
-    /** Centres Play with space for another button below it. */
+    /** Centres the two game modes below the title. */
     @Override
     public void doLayout() {
         play.setBounds((getWidth() - GameConfig.TITLE_BUTTON_WIDTH) / 2,
                 (int) (getHeight() * GameConfig.TITLE_PLAY_TOP_FRACTION),
                 GameConfig.TITLE_BUTTON_WIDTH, GameConfig.TITLE_BUTTON_HEIGHT);
+        climb.setBounds(play.getX(), play.getY() + play.getHeight() + GameConfig.TITLE_BUTTON_GAP,
+                play.getWidth(), play.getHeight());
     }
 
     @Override
@@ -50,7 +55,7 @@ final class TitlePanel extends JPanel {
         g.setFont(HudStyle.labelFont().deriveFont(GameConfig.TITLE_FONT_SIZE));
         drawCentered(g, "TOWER DEFENSE", GameConfig.TITLE_BASELINE_FRACTION, GameConfig.TITLE_SHADOW_PX);
         g.setFont(HudStyle.labelFont());
-        drawCentered(g, "Enter or Space to play   ·   B toggles music",
+        drawCentered(g, "Enter or Space to play   ·   C for Tower Climb   ·   B toggles music",
                 GameConfig.TITLE_HINT_BASELINE_FRACTION, GameConfig.TEXT_SHADOW_OFFSET_PX);
     }
 

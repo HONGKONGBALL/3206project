@@ -9,11 +9,12 @@ package towerdefense;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
-import towerdefense.core.World;
+import towerdefense.core.SpawnGroup;
 import towerdefense.entity.Sprite;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.MapLoader;
@@ -34,10 +35,9 @@ public final class Main {
             GameMap map = MapLoader.load(level);
             MapLoader.loadPaintings(new File(root, GameConfig.BACKGROUND_DIR), level, map);
             Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
-            World world = new World(map, WaveLoader.load(new File(root, GameConfig.WAVE_FILE)));
-            world.enableAutoStart();
+            List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
             MusicPlayer music = new MusicPlayer(new File(root, GameConfig.MUSIC_DIR));
-            SwingUtilities.invokeLater(() -> new GameFrame(world, music).start());
+            SwingUtilities.invokeLater(() -> new GameFrame(map, groups, List.of("level1"), music).start());
         } catch (IOException | ConfigFormatException e) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",
