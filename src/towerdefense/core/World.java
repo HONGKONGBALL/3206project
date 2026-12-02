@@ -139,13 +139,18 @@ public final class World {
         return placementProblem(col, row) == null;
     }
 
-    /** Builds a tower after its tile and payment have been accepted. */
-    public Tower placeTower(TowerType type, int col, int row)
-            throws InvalidPlacementException, InsufficientGoldException {
+    /** Reports the reason a tile cannot be used for building. */
+    public void checkPlacement(int col, int row) throws InvalidPlacementException {
         String problem = placementProblem(col, row);
         if (problem != null) {
             throw new InvalidPlacementException(problem);
         }
+    }
+
+    /** Builds a tower after its tile and payment have been accepted. */
+    public Tower placeTower(TowerType type, int col, int row)
+            throws InvalidPlacementException, InsufficientGoldException {
+        checkPlacement(col, row);
         player.spend(type.getCost());
         Tower tower = type.create(col, row);
         towers.add(tower);

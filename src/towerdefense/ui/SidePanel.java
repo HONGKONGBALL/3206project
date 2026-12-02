@@ -24,7 +24,6 @@ import towerdefense.core.GameListener;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.Enemy;
-import towerdefense.entity.tower.TowerType;
 
 /** The game HUD and its mouse controls. */
 public final class SidePanel extends JPanel implements GameListener {
@@ -35,10 +34,10 @@ public final class SidePanel extends JPanel implements GameListener {
     private final JLabel wave = new JLabel();
     private final JLabel score = new JLabel();
     private final JLabel state = new JLabel();
-    private final JButton build = new JButton("Build Arrow (" + TowerType.ARROW.getCost() + "g) [1]");
     private final JButton start = new JButton("Start Wave (Space)");
     private final JButton pause = new JButton();
-    private final JTextArea message = new JTextArea("Build on grass, then start the wave.");
+    private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
+    private final JTextArea message = new JTextArea(BUILD_HINT);
 
     /** Creates the controls and starts the periodic HUD refresh on the EDT. */
     public SidePanel(World world) {
@@ -54,7 +53,7 @@ public final class SidePanel extends JPanel implements GameListener {
             label.setFont(label.getFont().deriveFont(Font.BOLD, 15f));
             rows.add(label);
         }
-        for (JButton button : new JButton[] {build, start, pause}) {
+        for (JButton button : new JButton[] {start, pause}) {
             button.setFocusable(false);
             rows.add(button);
         }
@@ -72,13 +71,16 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void connectControls(GamePanel panel) {
-        build.addActionListener(event -> panel.beginBuild());
         start.addActionListener(event -> panel.startWave());
         pause.addActionListener(event -> panel.togglePause());
     }
 
     void showMessage(String text) {
         message.setText(text);
+    }
+
+    void showBuildHint() {
+        showMessage(BUILD_HINT);
     }
 
     private void refresh() {
@@ -89,7 +91,6 @@ public final class SidePanel extends JPanel implements GameListener {
             wave.setText("Wave " + world.getCurrentWave() + " / " + world.getTotalWaves());
             score.setText("Score: " + world.getPlayer().getScore());
             state.setText(phase.getDisplayLabel());
-            build.setEnabled(phase == GameState.BUILD || phase == GameState.WAVE);
             start.setEnabled(phase == GameState.BUILD);
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (P)" : "Pause (P)");

@@ -7,7 +7,6 @@
  */
 package towerdefense.ui;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -28,14 +27,18 @@ import towerdefense.core.World;
 import towerdefense.entity.Renderable;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.GameException;
+import towerdefense.exception.InvalidPlacementException;
 
 /** The Swing drawing surface for the map area. */
 public final class GamePanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private final World world;
     private final SidePanel sidePanel;
-    private TowerType buildType;
-    private Point hoveredTile;
+    private final BuildMenu menu = new BuildMenu();
+    private Point pointer;
+    private Point rejectedTile;
+    private long rejectedAt;
+    private static final long REJECTION_NANOS = 300_000_000L;
 
     /** Sizes the drawing area to fit every tile of the world. */
     public GamePanel(World world, SidePanel sidePanel) {
@@ -60,57 +63,71 @@ public final class GamePanel extends JPanel {
             @Override
             public void mousePressed(MouseEvent event) {
                 requestFocusInWindow();
+                pointer = event.getPoint();
                 handlePress(event);
             }
 
             /** Tracks the tile beneath the pointer. */
             @Override
             public void mouseMoved(MouseEvent event) {
-                hoveredTile = tileAt(event);
+                pointer = event.getPoint();
             }
 
             /** Tracks the pointer while a button is held. */
             @Override
             public void mouseDragged(MouseEvent event) {
-                hoveredTile = contains(event.getPoint()) ? tileAt(event) : null;
+                pointer = contains(event.getPoint()) ? event.getPoint() : null;
             }
 
             /** Clears the preview when the pointer leaves the map. */
             @Override
             public void mouseExited(MouseEvent event) {
-                hoveredTile = null;
+                pointer = null;
             }
         };
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
     }
 
-    private Point tileAt(MouseEvent event) {
-        return new Point(Math.floorDiv(event.getX(), GameConfig.TILE_SIZE),
-                Math.floorDiv(event.getY(), GameConfig.TILE_SIZE));
+    private Point tileUnderPointer() {
+        return new Point(Math.floorDiv(pointer.x, GameConfig.TILE_SIZE),
+                Math.floorDiv(pointer.y, GameConfig.TILE_SIZE));
     }
 
     private void handlePress(MouseEvent event) {
         if (SwingUtilities.isRightMouseButton(event)) {
-            cancelBuild();
-        } else if (SwingUtilities.isLeftMouseButton(event) && buildType != null) {
-            Point tile = tileAt(event);
+            menu.close();
+        } else if (SwingUtilities.isLeftMouseButton(event)) {
             synchronized (world) {
-                try {
-                    world.placeTower(buildType, tile.x, tile.y);
-                    sidePanel.showMessage(buildType.getDisplayName() + " tower built.");
-                } catch (GameException e) {
-                    sidePanel.showMessage(e.getMessage());
+                if (!buildingAllowed()) {
+                    return;
+                }
+                TowerType option = menu.optionAt(pointer);
+                if (option == null) {
+                    selectTile(tileUnderPointer());
+                } else {
+                    build(option);
                 }
             }
         }
     }
 
     private void handleKey(int key) {
-        if (key == KeyEvent.VK_1) {
-            beginBuild();
+        int index = key - KeyEvent.VK_1;
+        TowerType[] types = TowerType.values();
+        if (index >= 0 && index < types.length) {
+            synchronized (world) {
+                if (buildingAllowed()) {
+                    if (menu.getTile() == null && pointer != null) {
+                        selectTile(tileUnderPointer());
+                    }
+                    if (menu.getTile() != null) {
+                        build(types[index]);
+                    }
+                }
+            }
         } else if (key == KeyEvent.VK_ESCAPE) {
-            cancelBuild();
+            menu.close();
         } else if (key == KeyEvent.VK_SPACE) {
             startWave();
         } else if (key == KeyEvent.VK_P) {
@@ -119,19 +136,38 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) {
                     world.restart();
-                    buildType = null;
-                    sidePanel.showMessage("Build on grass, then start the wave.");
+                    menu.close();
+                    rejectedTile = null;
+                    sidePanel.showBuildHint();
                 }
             }
         }
     }
 
-    void beginBuild() {
-        synchronized (world) {
-            if (world.getState() == GameState.BUILD || world.getState() == GameState.WAVE) {
-                buildType = TowerType.ARROW;
-                sidePanel.showMessage("Press a grass tile to build an Arrow tower. Esc cancels.");
-            }
+    private boolean buildingAllowed() {
+        return world.getState() == GameState.BUILD || world.getState() == GameState.WAVE;
+    }
+
+    private void selectTile(Point tile) {
+        try {
+            world.checkPlacement(tile.x, tile.y);
+            menu.open(tile);
+        } catch (InvalidPlacementException e) {
+            menu.close();
+            rejectedTile = tile;
+            rejectedAt = System.nanoTime();
+            sidePanel.showMessage(e.getMessage());
+        }
+    }
+
+    private void build(TowerType type) {
+        Point tile = menu.getTile();
+        try {
+            world.placeTower(type, tile.x, tile.y);
+            sidePanel.showMessage(type.getDisplayName() + " tower built.");
+            menu.close();
+        } catch (GameException e) {
+            sidePanel.showMessage(e.getMessage());
         }
     }
 
@@ -147,12 +183,8 @@ public final class GamePanel extends JPanel {
     void togglePause() {
         synchronized (world) {
             world.togglePause();
+            menu.close();
         }
-    }
-
-    private void cancelBuild() {
-        buildType = null;
-        sidePanel.showMessage("Build cancelled.");
     }
 
     /** Paints the map, objects and overlays from the same simulation frame. */
@@ -167,7 +199,7 @@ public final class GamePanel extends JPanel {
             renderAll(g, world.getTowers());
             renderAll(g, world.getEnemies());
             renderAll(g, world.getProjectiles());
-            drawBuildPreview(g);
+            drawBuildControls(g);
             drawStateOverlay(g);
         }
     }
@@ -178,24 +210,32 @@ public final class GamePanel extends JPanel {
         }
     }
 
-    private void drawBuildPreview(Graphics2D g) {
-        GameState state = world.getState();
-        if (buildType == null || hoveredTile == null || (state != GameState.BUILD && state != GameState.WAVE)) {
+    private void drawBuildControls(Graphics2D g) {
+        if (!buildingAllowed()) {
+            menu.close();
             return;
         }
         int size = GameConfig.TILE_SIZE;
-        int x = hoveredTile.x * size;
-        int y = hoveredTile.y * size;
-        int radius = (int) Math.round(buildType.getRange() * size);
-        boolean valid = world.canPlace(hoveredTile.x, hoveredTile.y);
-        g.setColor(valid ? new Color(0, 160, 60, 45) : new Color(210, 35, 45, 45));
-        g.fillOval(x + size / 2 - radius, y + size / 2 - radius, 2 * radius, 2 * radius);
-        g.setColor(valid ? new Color(0, 160, 60, 115) : new Color(210, 35, 45, 115));
-        g.fillRect(x, y, size, size);
-        g.setStroke(new BasicStroke(2f));
-        g.setColor(valid ? new Color(0, 110, 35) : new Color(180, 20, 32));
-        g.drawOval(x + size / 2 - radius, y + size / 2 - radius, 2 * radius, 2 * radius);
-        g.drawRect(x, y, size, size);
+        if (menu.getTile() == null && pointer != null) {
+            Point tile = tileUnderPointer();
+            if (world.canPlace(tile.x, tile.y)) {
+                g.setColor(new Color(255, 255, 255, 30));
+                g.fillRect(tile.x * size, tile.y * size, size, size);
+                g.setColor(new Color(255, 255, 255, 155));
+                g.drawRect(tile.x * size, tile.y * size, size - 1, size - 1);
+            }
+        }
+        if (rejectedTile != null) {
+            double remaining = 1 - (System.nanoTime() - rejectedAt) / (double) REJECTION_NANOS;
+            if (remaining > 0) {
+                g.setColor(new Color(220, 35, 45, (int) (150 * remaining)));
+                g.fillRect(rejectedTile.x * size, rejectedTile.y * size, size, size);
+            } else {
+                rejectedTile = null;
+            }
+        }
+        menu.updateHover(pointer);
+        menu.draw(g, world.getPlayer().getGold());
     }
 
     private void drawStateOverlay(Graphics2D g) {

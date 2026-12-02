@@ -52,11 +52,16 @@ public enum Sprite {
 
     /** Draws the image centred at (x, y) in tiles, rotated clockwise in radians. */
     public void draw(Graphics2D g, double x, double y, double angle) {
+        draw(g, x, y, angle, 1);
+    }
+
+    /** Draws the sprite at a multiple of its usual map size. */
+    public void draw(Graphics2D g, double x, double y, double angle, double scale) {
         AffineTransform original = g.getTransform();
-        double scale = (double) GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
+        double pixelScale = scale * GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
         g.translate(x * GameConfig.TILE_SIZE, y * GameConfig.TILE_SIZE);
         g.rotate(angle);
-        g.scale(scale, scale);
+        g.scale(pixelScale, pixelScale);
         g.translate(-image.getWidth() / 2.0, -image.getHeight() / 2.0);
         g.drawImage(image, 0, 0, null);
         g.setTransform(original);
