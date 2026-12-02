@@ -40,8 +40,8 @@ public final class ClimbConfig {
     public static final int WAVE_BASE = 25;
     public static final int FIRST_CALL = 30;
     public static final int LATER_CALL = 15;
-    public static final int BASE_GOLD = 240;
-    public static final int FLOOR_GOLD = 30;
+    public static final int BASE_GOLD = 405;
+    public static final int FLOOR_GOLD = 65;
     public static final int LEAN_PERCENT = 70;
     public static final int REFUND_PERCENT = 70;
     public static final int FULL_PERCENT = 100;
@@ -179,7 +179,7 @@ public final class ClimbConfig {
                 Shaman::new),
         ELDER_TREANT(2400, 0.6, 80, 5, 0, 0, Sprite.ELDER_TREANT,
                 ElderTreant::new),
-        RAIDER(110, 1.4, 6, 1, 7, 0.9, Sprite.RAIDER,
+        RAIDER(190, 1.4, 6, 1, 7, 0.9, Sprite.RAIDER,
                 Raider::new),
         SNOW_STALKER(70, 2.6, 6, 1, 6, 0.6, Sprite.SNOW_STALKER,
                 SnowStalker::new),
@@ -197,7 +197,7 @@ public final class ClimbConfig {
                 Wraith::new),
         MAGMA_COLOSSUS(4800, 0.5, 200, 8, 0, 0, Sprite.MAGMA_COLOSSUS,
                 MagmaColossus::new),
-        SPIRE_WARDEN(4500, 0.45, 0, 0, 0, 0, Sprite.SPIRE_WARDEN,
+        SPIRE_WARDEN(2200, 0.45, 0, 0, 0, 0, Sprite.SPIRE_WARDEN,
                 SpireWarden::new);
 
         private final int hp;

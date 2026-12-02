@@ -35,6 +35,9 @@ public class Modifier {
         return factor;
     }
 
+    /** Returns the continuous vulnerability supplied by a slowing aura. */
+    public double vulnerability(double fraction) { return fraction; }
+
     /** Returns the shell blast radius under these rules. */
     public double blastRadius(double radius) {
         return radius;

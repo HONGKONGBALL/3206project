@@ -1,0 +1,43 @@
+fixtureLabel	statManifest	fixture	quantity	expected	unit
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Opening	four Ballista DPS	94.55	HP/s
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Opening	incoming Goblin HP	68.75	HP/s
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Opening	hits per Goblin	3	hits
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Opening	four Ballista shot rate	3.64	shots/s
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Floor 5 wave 5 Shieldbearer	HP	568	HP
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Floor 5 wave 5 Shieldbearer	shield	262	HP
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Floor 5 wave 5 Shieldbearer	Ballista level 3 damage	52	HP
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Floor 5 wave 5 Shieldbearer	level 3 hits with continuous pressure	16	hits
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Railgun confirmation	starting gold	465	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Build then call	wallet	210	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Call then build	wallet	210	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Camp	common relic	8	shards
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Camp	uncommon relic	12	shards
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Camp	rare relic	18	shards
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	initial wallet	510	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	wave 1–5 full kill gold	905	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	wave 1–5 clear gold	200	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	wave 6 purchasing power	1615	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	two Railguns, Brittle, L3 Venom, L1 Ballista	1515	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	wallet after kit	100	gold
+v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43	Summit	Warden max HP	4500	HP
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Opening	four Ballista DPS	94.55	HP/s
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Opening	incoming Goblin HP	68.75	HP/s
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Opening	hits per Goblin	3	hits
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Opening	four Ballista shot rate	3.64	shots/s
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Floor 5 wave 5 Shieldbearer	HP	568	HP
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Floor 5 wave 5 Shieldbearer	shield	262	HP
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Floor 5 wave 5 Shieldbearer	Ballista level 3 damage	104	HP
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Floor 5 wave 5 Shieldbearer	level 3 hits with continuous pressure	8	hits
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Railgun confirmation	starting gold	465	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Build then call	wallet	375	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Call then build	wallet	375	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Camp	common relic	8	shards
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Camp	uncommon relic	15	shards
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Camp	rare relic	24	shards
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	initial wallet	990	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	wave 1–5 full kill gold	905	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	wave 1–5 clear gold	200	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	wave 6 purchasing power	2095	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	two Railguns, Brittle, L3 Venom, L1 Ballista	1365	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	wallet after kit	730	gold
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	Summit	Warden max HP	2200	HP

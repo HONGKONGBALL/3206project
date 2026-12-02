@@ -82,7 +82,7 @@ final class ResolverChecks {
         Enemy dosed = spawn(world, Form.RAIDER);
         world.strike(dosed, 0, DamageKind.HIT, tower);
         world.strike(dosed, 10, DamageKind.HIT, tower);
-        near(dosed.getExactHp(), 103);
+        near(dosed.getExactHp(), dosed.getExactMaxHp() - 7);
         Enemy ghost = spawn(world, Form.WRAITH);
         ghost.update(2, world);
         world.strike(ghost, 10, DamageKind.HIT, tower);
@@ -113,7 +113,7 @@ final class ResolverChecks {
         world.damageEnemy(neighbour, 50);
         world.damageEnemy(first, 92);
         assert processed.equals(List.of(0, 1));
-        near(witness.getExactHp(), 110 - 9.2 - 5.5);
+        near(witness.getExactHp(), witness.getExactMaxHp() - 9.2 - 5.5);
         assert world.getStats().getKills() == 2;
         System.out.println("C51 PASS");
     }

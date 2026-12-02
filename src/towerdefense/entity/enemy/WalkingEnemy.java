@@ -95,6 +95,7 @@ abstract class WalkingEnemy extends GameObject {
 
     private void turnTowards(double targetHeading, double dt) {
         double difference = targetHeading - heading;
+        if (difference == 0) return;
         double shortestArc = Math.atan2(Math.sin(difference), Math.cos(difference));
         double maxTurn = GameConfig.ENEMY_TURN_RATE * dt;
         heading += Math.copySign(Math.min(Math.abs(shortestArc), maxTurn), shortestArc);

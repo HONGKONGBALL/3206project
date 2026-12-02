@@ -39,6 +39,12 @@ public final class DrawVectorChecks {
                 .get(0).getRarity() == Rarity.COMMON;
         assert OfferDeck.blueprints(pack.unlocked(), 2, RunConfig.Stream.BLUEPRINT.draw(0, 3, 0)).get(0) == TowerType.WAR_BANNER;
         assert new Camp(pack, RunConfig.Stream.CAMP.draw(0, 1, 0)).getOffer(0).orElseThrow().getBlueprint() != null;
+        long high = 1L << 56;
+        assert RunConfig.Stream.DOORS.mixedSeed(high, 1, 0) == 0x1F0AB903BADE96C0L;
+        java.util.Random highDoors = RunConfig.Stream.DOORS.draw(high, 1, 0);
+        java.util.Random zeroDoors = RunConfig.Stream.DOORS.draw(0, 1, 0);
+        assert highDoors.nextInt(6) == 4 && highDoors.nextInt(5) == 1;
+        assert zeroDoors.nextInt(6) == 5 && zeroDoors.nextInt(5) == 0;
         patterns();
         thickHides(pack);
         System.out.println("C92 PASS");

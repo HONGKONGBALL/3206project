@@ -106,9 +106,9 @@ final class TowerLevelChecks {
         ClimbTower receiver = (ClimbTower) world.placeTower(TESLA_COIL, 2, 4);
         Enemy victim = target(world, 2);
         world.update(GameConfig.STEP);
-        near(receiver.getInterval(), .8 / (1 + speed));
+        near(receiver.getInterval(), TESLA_COIL.stats().interval() / (1 + speed));
         near(lost(victim), 14);
-        int ticks = (int) Math.ceil(48 / (1 + speed));
+        int ticks = (int) Math.ceil(60 * TESLA_COIL.stats().interval() / (1 + speed));
         world.update((ticks - 1) * GameConfig.STEP);
         near(lost(victim), 14);
         world.update(GameConfig.STEP);

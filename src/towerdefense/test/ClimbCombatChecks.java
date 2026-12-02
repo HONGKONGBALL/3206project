@@ -71,7 +71,7 @@ final class ClimbCombatChecks {
         }
         near(shield.getShield(), 62.8);
         near(shield.getExactHp(), 260);
-        near(raider.getExactHp(), 110 - 53.9);
+        near(raider.getExactHp(), raider.getExactMaxHp() - 53.9);
         world.update(2.99);
         near(shield.getShield(), 62.8);
         world.update(.01 + GameConfig.STEP);
@@ -212,14 +212,15 @@ final class ClimbCombatChecks {
             near(ghost.getDistanceTravelled(), 8 * .45 + ghost.getSpeed() * GameConfig.STEP);
         }
         warden.freeze(5);
-        world.damageEnemy(warden, 2258);
-        near(warden.getExactHp(), 2250);
+        double half = warden.getExactMaxHp() / 2;
+        world.damageEnemy(warden, half + 8, DamageKind.HIT, null);
+        near(warden.getExactHp(), half);
         near(warden.getCurrentSpeed(), .45 * 1.5);
         warden.stun(5);
         warden.applyEffect(new SlowEffect(.2, 5));
         near(warden.getCurrentSpeed(), .45 * 1.5);
         world.damageEnemy(warden, 10);
-        near(warden.getExactHp(), 2240);
+        near(warden.getExactHp(), half - 10);
         world.damageEnemy(warden, 10000);
         world.update(GameConfig.STEP);
         assert world.getState() == GameState.WAVE;

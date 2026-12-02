@@ -1,0 +1,4 @@
+seed	slot	map	omen	wavesCleared	championKills	lives	outcome	base	clean	eligibleGold	savings	omenBonus	championBonus	shardsPosted	replay	fixtureLabel	statManifest
+0	2	Mill Stream	CHAMPIONS	2	2	0	LOSS	0	0	0	0	0	0	0	IDENTICAL	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+0	1	Mill Stream	CALM	3	0	0	LOSS	0	0	0	0	0	0	0	IDENTICAL	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+0	fixture	settlement	CHAMPIONS	4	4	-	CLEAR	4	0	0	0	2	3	9	CAP_CHECK	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43

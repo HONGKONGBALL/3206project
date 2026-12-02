@@ -10,6 +10,7 @@ package towerdefense.test;
 import java.util.List;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.ClimbTowerConfig;
 import towerdefense.climb.tower.ClimbWeapons;
 import towerdefense.climb.tower.Mastery;
 import towerdefense.core.GameConfig;
@@ -101,7 +102,7 @@ final class BattleRevisionChecks {
             List<Enemy> line = List.of(target(world, 1), target(world, 2), target(world, 3));
             ClimbWeapons.fire(gun, line.get(0), world);
             world.update(1);
-            double damage = new double[] {26, 52, 31.2}[i];
+            double damage = i == 0 ? ClimbTowerConfig.bolt(1) : ClimbTowerConfig.bolt(3) * (i == 1 ? 1 : .6);
             int victims = new int[] {2, 3, 1}[i];
             for (int j = 0; j < line.size(); j++) near(lost(line.get(j)), j < victims ? damage : 0);
         }
@@ -110,12 +111,24 @@ final class BattleRevisionChecks {
             ClimbTower siege = tower(world, SIEGE_ENGINE, null);
             Enemy aim = target(world, 4);
             Enemy beside = target(world, lane(2, true), 5 + offset, 0);
+            Enemy bystander = target(world, lane(2, true), 5 + offset + 1.2, 0);
             ClimbWeapons.fire(siege, aim, world);
             aim.markDead();
             world.update(1);
             near(lost(beside), offset < .35 ? 110 : 0);
+            near(lost(bystander), 0);
             assert world.getProjectiles().isEmpty();
         }
+        World order = field();
+        Enemy aim = target(order, 4);
+        target(order, lane(2,true), 5.2, 0);
+        Enemy firstContact = target(order, 2.04);
+        Enemy edge = target(order, 3.10);
+        ClimbWeapons.fire(tower(order,SIEGE_ENGINE,null), aim, order);
+        aim.markDead();
+        order.update(1);
+        near(lost(firstContact), 110);
+        near(lost(edge), 0);
         System.out.println("C57 PASS");
     }
 

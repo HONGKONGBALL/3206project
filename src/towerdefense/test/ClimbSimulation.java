@@ -72,6 +72,35 @@ public final class ClimbSimulation {
         towerdefense.ui.ClimbUiChecks.run();
         towerdefense.climb.run.DrawVectorChecks.run();
         ReplayChecks.run();
+        CombatBoundaryChecks.run();
+        towerdefense.entity.enemy.BossFixtureChecks.run(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+        System.out.println("C101 PASS");
+        System.out.println("C102 PASS");
+        if (Boolean.getBoolean("climb.baseline")) {
+            towerdefense.climb.sim.PolicyChecks.run();
+            System.out.println("C104 PASS");
+            PurchaseOrderChecks.run();
+            System.out.println("C109 PASS");
+            FiringSnapshotChecks.run(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+            System.out.println("C110 PASS");
+            BoundaryEvidence.summitScoreChecks(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+            System.out.println("C111 PASS");
+            System.out.println("V2.8 BASELINE RULE CHECKS PASSED");
+            return;
+        }
+        SummitReplay.verify(null);
+        towerdefense.climb.sim.PolicyChecks.run();
+        System.out.println("C104 PASS");
+        towerdefense.climb.sim.ResultReplayChecks.run();
+        towerdefense.climb.sim.ShopHoldChecks.run();
+        System.out.println("C106 PASS");
+        towerdefense.climb.sim.ReleaseFixtureChecks.run();
+        PurchaseOrderChecks.run();
+        System.out.println("C109 PASS");
+        FiringSnapshotChecks.run(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+        System.out.println("C110 PASS");
+        BoundaryEvidence.summitScoreChecks(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+        System.out.println("C111 PASS");
         System.out.println("ALL CLIMB TESTS PASSED");
     }
 

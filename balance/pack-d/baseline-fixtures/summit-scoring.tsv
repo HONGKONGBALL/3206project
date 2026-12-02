@@ -1,0 +1,6 @@
+fixture	tick	action	phase	screen	wave	activeIDs	scheduledComplete	kills	escapes	wavesCleared	floorsCleared	bossKilled	lives	wallet	snapshotEligible	lastWaveBonus	shards	battleScore	score	fixtureLabel	statManifest
+summit-imp-score	6	40 killed, 2 escaped, 8 alive, 40 queued; kill points=800	WAVE	BATTLE	6	0,43,44,45,46,47,48,49,50	false	40	2	5	0	false	18	895	0	50	0	0	0	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+summit-imp-score	6	Warden victory; Imp victory points=960; total Imp points=1760	VICTORY	RESULT	6		true	41	2	6	1	true	18	950	895	55	20	3860	6560	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+summoned-wraith-tithe	487	summoned Wraith admitted; eligible wallet=190	WAVE	BATTLE	6	0,1,2	true	0	0	5	0	false	20	190	0	50	0	0	0	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+summoned-wraith-tithe	487	covered kill; Tithe=0; gold and score change=0	WAVE	BATTLE	6	0,2	true	1	0	5	0	false	20	190	0	50	0	0	0	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43
+summoned-wraith-tithe	487	victory; savings shards=4	VICTORY	RESULT	6		true	2	0	6	1	true	20	245	190	55	22	2100	5040	v2.8 baseline	f35f2ead8b3979b8596e73114f07715091802734777aa44099a8028a3dfa8f43

@@ -46,7 +46,8 @@ final class CommerceChecks {
         suite.refunds();
         suite.discounts();
         suite.waveClock();
-        suite.earlyCalls();
+        callThresholds(new java.io.PrintWriter(java.io.Writer.nullWriter()));
+        System.out.println("C48 PASS");
         suite.clearIncome();
     }
 
@@ -66,13 +67,14 @@ final class CommerceChecks {
     private void roster() throws Exception {
         List<TowerType> offered = List.of(CHILL_BEACON, BALLISTA);
         World floor = World.climb(map, List.of(), Modifier.NONE, 4, 16, true, offered);
-        assert floor.getPlayer().getGold() == 231 && floor.getBuildTypes().equals(offered);
+        int leanGold = (towerdefense.climb.ClimbConfig.BASE_GOLD + 3 * towerdefense.climb.ClimbConfig.FLOOR_GOLD) * 7 / 10;
+        assert floor.getPlayer().getGold() == leanGold && floor.getBuildTypes().equals(offered);
         for (TowerType locked : List.of(TESLA_COIL, RAILGUN, ARROW)) {
             try {
                 floor.placeTower(locked, 4, 0);
                 throw new AssertionError("Locked blueprint " + locked);
             } catch (InvalidPlacementException expected) {
-                assert floor.getPlayer().getGold() == 231 && floor.getTowers().isEmpty();
+                assert floor.getPlayer().getGold() == leanGold && floor.getTowers().isEmpty();
             }
         }
         assert new World(map, List.of()).getBuildTypes().equals(List.of(ARROW, CANNON, ICE));
@@ -226,7 +228,7 @@ final class CommerceChecks {
         assert product.getCooldownTicks() == 132;
         world.sellTower(product);
         ClimbTower rebuilt = (ClimbTower) world.placeTower(TESLA_COIL, 4, 0);
-        assert rebuilt.getCooldownTicks() == 48;
+        assert rebuilt.getCooldownTicks() == (int)Math.ceil(60 * TESLA_COIL.stats().interval());
         System.out.println("C47 PASS");
     }
 
@@ -235,27 +237,37 @@ final class CommerceChecks {
         return World.climb(map, groups, modifier, 1, 20, false, BASES);
     }
 
-    private void earlyCalls() {
+    static void callThresholds(java.io.PrintWriter out) throws Exception {
+        CommerceChecks suite = new CommerceChecks();
+        out.println("wave\tearlyBird\tpurchaseFirst\tticksPastHalf\tbonus\twallet" + SummitEvidence.ID_HEADER);
         Modifier bird = new Modifier() {
             @Override public int earlyCallBonus(int bonus) { return 2 * bonus; }
         };
         for (Modifier modifier : List.of(Modifier.NONE, bird)) {
-            for (int late = 0; late <= 1; late++) {
-                World world = twoWaves(modifier);
+            for (boolean purchaseFirst : List.of(false, true)) for (int late = 0; late <= 1; late++) {
+                World world = suite.twoWaves(modifier);
                 world.update(10 + late * GameConfig.STEP);
+                if (purchaseFirst) world.placeTower(BALLISTA,4,0);
                 world.startNextWave();
                 world.startNextWave();
+                if (!purchaseFirst) world.placeTower(BALLISTA,4,0);
                 int first = late == 0 ? modifier.earlyCallBonus(30) : 0;
-                assert world.getPlayer().getGold() == 240 + first;
+                assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60 + first;
+                out.printf("1\t%b\t%b\t%d\t%d\t%d%s%n",modifier==bird,purchaseFirst,late,
+                        world.getPlayer().getGold() + 60 - towerdefense.climb.ClimbConfig.BASE_GOLD,world.getPlayer().getGold(),SummitEvidence.ID);
                 world.update(GameConfig.STEP);
                 world.update(5 + late * GameConfig.STEP);
                 int before = world.getPlayer().getGold();
+                if (purchaseFirst) world.placeTower(BALLISTA,5,0);
                 world.startNextWave();
                 world.startNextWave();
-                assert world.getPlayer().getGold() == before + (late == 0 ? modifier.earlyCallBonus(15) : 0);
+                assert world.getPlayer().getGold() == before - (purchaseFirst ? 60 : 0) + (late == 0 ? modifier.earlyCallBonus(15) : 0);
+                if (!purchaseFirst) world.placeTower(BALLISTA,5,0);
+                assert world.getPlayer().getGold() == before - 60 + (late == 0 ? modifier.earlyCallBonus(15) : 0);
+                out.printf("2\t%b\t%b\t%d\t%d\t%d%s%n",modifier==bird,purchaseFirst,late,
+                        world.getPlayer().getGold()+60-before,world.getPlayer().getGold(),SummitEvidence.ID);
             }
         }
-        System.out.println("C48 PASS");
     }
 
     private void clearIncome() throws Exception {
@@ -263,7 +275,7 @@ final class CommerceChecks {
         Tower old = world.placeTower(BALLISTA, 4, 0);
         world.update(20);
         assert world.getState() == GameState.BUILD && world.getCurrentWave() == 1;
-        assert world.getLastWaveBonus() == 30 && world.getPlayer().getGold() == 240 - 60 + 30;
+        assert world.getLastWaveBonus() == 30 && world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60 + 30;
         Tower current = world.placeTower(TESLA_COIL, 5, 0);
         assert world.sellTower(current) == 80;
         world.upgradeTower(old);

@@ -40,6 +40,7 @@ public final class ClimbWeapons {
 
     /** Fires the carried weapon at the selected living, solid target. */
     public static void fire(ClimbTower tower, Enemy target, World world) {
+        world.towerFired(tower, target);
         ATTACKS.get(tower.getType()).fire(tower, target, world);
     }
 
@@ -111,12 +112,17 @@ public final class ClimbWeapons {
         return next;
     }
 
+    static double doseRate(ClimbTower tower, World world) {
+        double rate = tower.rules().towerDamage(tower.getType(), ClimbTowerConfig.venom(tower.getLevel()));
+        if (tower.getMastery() == Mastery.CORROSION) rate *= CORROSION_FACTOR;
+        return world == null ? rate : outgoing(tower, world, rate);
+    }
+
     private static void venom(ClimbTower tower, Enemy target, World world) {
         boolean corrosion = tower.getMastery() == Mastery.CORROSION;
-        double damage = base(tower, world, ClimbTowerConfig.venom(tower.getLevel())) * (corrosion ? CORROSION_FACTOR : 1);
         WeaponFlash.venom(world, tower, target);
         world.strike(target, 0, DamageKind.HIT, tower);
-        target.getStatus().poison(outgoing(tower, world, damage),
+        target.getStatus().poison(doseRate(tower, world),
                 world.getModifier().poisonDuration(DOSE_SECONDS), corrosion, tower, tower.getMastery() == Mastery.PLAGUE);
     }
 }

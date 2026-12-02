@@ -22,6 +22,7 @@ public final class EnemyStatus {
     private StatusEffect campaignSlow;
     private final Enemy owner;
     private int age;
+    private double exposureThisTick;
     private int stoppedUntil;
     private int poisonUntil;
     private double poisonRate;
@@ -38,12 +39,13 @@ public final class EnemyStatus {
     /** Applies extra damage taken for the specified interval. */
     public void expose(double bonus, double seconds) {
         if (owner.isTargetable()) {
-            vulnerabilities.add(new TimedFactor(bonus, expiry(seconds)));
+            if (seconds == GameConfig.STEP) exposureThisTick = Math.max(exposureThisTick, bonus);
+            else vulnerabilities.add(new TimedFactor(bonus, expiry(seconds)));
         }
     }
 
     double vulnerability() {
-        double strongest = 0;
+        double strongest = exposureThisTick;
         for (TimedFactor effect : vulnerabilities) {
             strongest = Math.max(strongest, effect.factor);
         }
@@ -86,6 +88,9 @@ public final class EnemyStatus {
         firstHit = false;
         return result;
     }
+
+    /** Returns the stored outgoing strength for refresh eligibility. */
+    public double getPoisonRate() { return age < poisonUntil ? poisonRate : 0; }
 
     /** Returns the time left on the active poison. */
     public double getPoisonLeft() {
@@ -160,6 +165,7 @@ public final class EnemyStatus {
 
     void advance() {
         age++;
+        exposureThisTick = 0;
         slows.removeIf(s -> s.until <= age);
         vulnerabilities.removeIf(v -> v.until <= age);
         if (age == poisonUntil) {

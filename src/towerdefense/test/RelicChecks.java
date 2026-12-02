@@ -18,6 +18,7 @@ import towerdefense.climb.run.Omen;
 import towerdefense.climb.run.Relic;
 import towerdefense.climb.tower.ClimbAuras;
 import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.ClimbTowerConfig;
 import towerdefense.climb.tower.ClimbWeapons;
 import towerdefense.climb.tower.Mastery;
 import towerdefense.core.GameConfig;
@@ -61,10 +62,17 @@ final class RelicChecks {
         Enemy shield = Form.SHIELDBEARER.spawn(world.getMap().getRoute(), 1, 1, 1, 0);
         world.addEnemy(shield);
         ClimbTower source = tower(world, BALLISTA, null);
-        world.strike(shield, 52, DamageKind.HIT, source);
-        near(shield.getShield(), 16);
-        world.strike(shield, 52, DamageKind.HIT, source);
-        near(lost(shield), 36);
+        source.upgrade();
+        source.upgrade();
+        world.startNextWave();
+        ClimbWeapons.fire(source, shield, world);
+        world.update(2 * GameConfig.STEP);
+        int damage = ClimbTowerConfig.bolt(3);
+        near(shield.getShield(), Math.max(0, 120 - 2 * damage));
+        near(lost(shield), Math.max(0, 2 * damage - 120));
+        ClimbWeapons.fire(source, shield, world);
+        world.update(2 * GameConfig.STEP);
+        near(lost(shield), Math.max(0, 3 * damage - 120));
         Enemy dose = target(world, 2);
         ClimbWeapons.fire(tower(world, VENOM_SPIRE, null), dose, world);
         world.strike(dose, 26, DamageKind.HIT, source);
@@ -86,10 +94,10 @@ final class RelicChecks {
         tower = world.placeTower(TESLA_COIL, 4, 4);
         world.placeTower(BALLISTA, 3, 3);
         ClimbAuras.evaluate(world);
-        near(tower.getInterval(), .8);
+        near(tower.getInterval(), TESLA_COIL.stats().interval());
         world.placeTower(BALLISTA, 5, 3);
         ClimbAuras.evaluate(world);
-        near(tower.getInterval(), .8 / 1.15);
+        near(tower.getInterval(), TESLA_COIL.stats().interval() / 1.15);
         System.out.println("C67 PASS");
     }
 
@@ -129,9 +137,9 @@ final class RelicChecks {
         ClimbTower standard = (ClimbTower) world.fuseTowers(tower, banner);
         ClimbAuras.evaluate(world);
         near(standard.getInterval(), 1.1 / 1.30);
-        near(receiver.getInterval(), .8 / 1.40);
+        near(receiver.getInterval(), TESLA_COIL.stats().interval() / 1.40);
         world = board(WIDE_BEACON.newModifier());
-        near(tower(world, CHILL_BEACON, null).getRange(), 2.75);
+        near(tower(world, CHILL_BEACON, null).getRange(), CHILL_BEACON.stats().range(1) + .75);
         near(tower(world, FROSTBITE_SPIRE, null).getRange(), 3.50);
         near(tower(world, WAR_BANNER, null).getRange(), Math.sqrt(2));
         world = board(MASTER_SMITH.newModifier());
@@ -149,8 +157,8 @@ final class RelicChecks {
         Enemy a = target(world, 1), b = target(world, 2), c = target(world, 3);
         ClimbWeapons.fire(tower(world, BALLISTA, Mastery.REPEATER), a, world);
         world.update(.5);
-        near(lost(a), 31.2);
-        near(lost(b), 31.2);
+        near(lost(a), ClimbTowerConfig.bolt(3) * .60);
+        near(lost(b), ClimbTowerConfig.bolt(3) * .60);
         near(lost(c), 0);
         world = board(CONDUCTOR.newModifier());
         List<Enemy> line = new ArrayList<>();
@@ -174,8 +182,9 @@ final class RelicChecks {
             World world = board(HEAVY_POWDER.newModifier());
             Enemy centre = target(world, 2);
             double edge = type == BOMBARD ? 1.5 : 1.8;
-            Enemy inside = target(world, 2 + edge - .001);
-            Enemy outside = target(world, 2 + edge + .001);
+            double impact = type == SIEGE_ENGINE ? 2 - .35 : 2;
+            Enemy inside = target(world, impact + edge - .001);
+            Enemy outside = target(world, impact + edge + .001);
             ClimbWeapons.fire(tower(world, type, null), centre, world);
             world.update(1);
             assert lost(inside) > 0 && lost(outside) == 0;

@@ -11,6 +11,7 @@ import towerdefense.climb.ClimbConfig;
 
 /** The health and shield pools of one enemy. */
 final class EnemyHealth {
+    private static final double ZERO_RESIDUE = 1e-9;
     private double hp;
     private double maximum;
     private double shield;
@@ -43,6 +44,8 @@ final class EnemyHealth {
         }
         double before = hp;
         hp = Math.max(0, hp - amount);
+        if (shield <= ZERO_RESIDUE) shield = 0;
+        if (hp <= ZERO_RESIDUE) hp = 0;
         if (hp < maximum * executeBelow) {
             hp = 0;
         }

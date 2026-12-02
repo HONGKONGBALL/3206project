@@ -13,6 +13,7 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
+import towerdefense.climb.run.ClimbLaunch;
 import towerdefense.core.GameConfig;
 import towerdefense.core.SpawnGroup;
 import towerdefense.entity.Sprite;
@@ -30,7 +31,9 @@ public final class Main {
     /** Loads the level and schedules the window or a startup error on the EDT. */
     public static void main(String[] args) {
         try {
-            File root = args.length == 0 ? null : new File(args[0]);
+            ClimbLaunch options = new ClimbLaunch(args);
+            options.configureInteractive();
+            File root = options.positional().isEmpty() ? null : new File(options.positional().getFirst());
             File level = new File(root, GameConfig.LEVEL_FILE);
             GameMap map = MapLoader.load(level);
             MapLoader.loadPaintings(new File(root, GameConfig.BACKGROUND_DIR), level, map);
@@ -38,7 +41,7 @@ public final class Main {
             List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
             MusicPlayer music = new MusicPlayer(new File(root, GameConfig.MUSIC_DIR));
             SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music).start());
-        } catch (IOException | ConfigFormatException e) {
+        } catch (IOException | ConfigFormatException | IllegalArgumentException e) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",
                         JOptionPane.ERROR_MESSAGE);

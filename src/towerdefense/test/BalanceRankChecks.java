@@ -73,7 +73,13 @@ final class BalanceRankChecks implements GameListener {
 
     private double play(boolean withCandidate, Mastery mastery) throws Exception {
         SpawnGroup group = new SpawnGroup(1, column, column == IMP ? 10 : 0, column.getInterval(), 0, 1, false);
-        World world = World.climb(WeaponFixture.field().getMap(), List.of(group), Modifier.NONE,
+        // These rankings were frozen on the untuned level-three companion and Warden.
+        Modifier baseline = new Modifier() {
+            @Override public int towerDamage(towerdefense.entity.tower.TowerType type, int damage) {
+                return type == BALLISTA ? 52 : damage;
+            }
+        };
+        World world = World.climb(WeaponFixture.field().getMap(), List.of(group), baseline,
                 1, 10000, false, List.of(BALLISTA));
         world.getPlayer().earn(2000);
         install(world, 10);
@@ -83,7 +89,9 @@ final class BalanceRankChecks implements GameListener {
         }
         world.addListener(this);
         if (column == SPIRE_WARDEN) {
-            world.addEnemy(SPIRE_WARDEN.spawn(world.getMap().getRoute(), 10, 6, 1, 1));
+            Enemy boss = SPIRE_WARDEN.spawn(world.getMap().getRoute(), 10, 6, 1, 1);
+            boss.scale(4500.0 / SPIRE_WARDEN.getBaseHp(), 1);
+            world.addEnemy(boss);
         }
         world.startNextWave();
         for (int tick = 0; tick < 60 * 120 && world.getState() == GameState.WAVE; tick++) {

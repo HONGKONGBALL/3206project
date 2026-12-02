@@ -119,10 +119,13 @@ final class FloorBoundaryChecks {
         world.masterTower(old, towerdefense.climb.tower.Mastery.BRITTLE);
         world.startNextWave();
         int before = world.getPlayer().getGold();
-        assert old.getSellValue() == 217 && world.sellTower(old) == 217;
+        int paid = CHILL_BEACON.getCost() + CHILL_BEACON.stats().upgrade(1)
+                + CHILL_BEACON.stats().upgrade(2) + towerdefense.climb.tower.Mastery.BRITTLE.getCost();
+        int refund = paid * 7 / 10;
+        assert old.getSellValue() == refund && world.sellTower(old) == refund;
         Tower rebuilt = BattleRevisionChecks.max(world, CHILL_BEACON, 3, 4);
         world.masterTower(rebuilt, towerdefense.climb.tower.Mastery.BRITTLE);
-        assert world.getPlayer().getGold() == before - 93;
+        assert world.getPlayer().getGold() == before - paid + refund;
     }
 
     private static void finalLeak() throws Exception {
@@ -164,7 +167,7 @@ final class FloorBoundaryChecks {
         }
         assert world.getStats().wasBossKilled() && world.getState() == GameState.VICTORY;
         assert world.getEnemies().isEmpty() && world.isSpawningFinished();
-        assert world.getStats().getEligibleGold() == 1615 + 30 + 5 * 15;
+        assert world.getStats().getEligibleGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 9 * towerdefense.climb.ClimbConfig.FLOOR_GOLD + 905 + 200 + 30 + 5 * 15;
         int score = world.getPlayer().getScore();
         int gold = world.getPlayer().getGold();
         world.update(30);

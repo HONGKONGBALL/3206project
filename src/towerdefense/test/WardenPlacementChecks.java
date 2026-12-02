@@ -9,6 +9,8 @@ package towerdefense.test;
 
 import static towerdefense.climb.ClimbConfig.Form.SPIRE_WARDEN;
 import java.util.ArrayList;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.List;
 import towerdefense.core.GameConfig;
@@ -27,13 +29,14 @@ final class WardenPlacementChecks extends Modifier implements GameListener {
     private final double[] damage = new double[GameConfig.MAP_COLS];
     private Enemy warden;
     private int tick;
+    private boolean checkpoint;
 
     static void run(GameMap gate) throws Exception {
         for (int lane = 0; lane < gate.getLanes().size(); lane++) {
             WardenPlacementChecks first = new WardenPlacementChecks();
             WardenPlacementChecks replay = new WardenPlacementChecks();
-            first.play(gate, lane);
-            replay.play(gate, lane);
+            first.play(gate, lane, null);
+            replay.play(gate, lane, null);
             assert first.ledger.equals(replay.ledger);
             assert Arrays.equals(first.shots, replay.shots);
             assert Arrays.equals(first.damage, replay.damage);
@@ -41,31 +44,63 @@ final class WardenPlacementChecks extends Modifier implements GameListener {
             assert first.warden.getExactHp() == replay.warden.getExactHp();
             assert first.warden.getDistanceTravelled() == replay.warden.getDistanceTravelled();
             assert first.shots[8] > 0 && first.shots[10] > 0;
-            WeaponFixture.near(Arrays.stream(first.damage).sum(), 4500 - first.warden.getExactHp());
+            WeaponFixture.near(Arrays.stream(first.damage).sum(), first.warden.getExactMaxHp() - first.warden.getExactHp());
         }
         System.out.println("C90 PASS");
     }
 
-    private void play(GameMap gate, int lane) throws Exception {
+    static void publish(GameMap gate, SummitEvidence evidence) throws Exception {
+        for (int lane = 0; lane < 2; lane++) {
+            WardenPlacementChecks fixture = new WardenPlacementChecks();
+            StringWriter first = new StringWriter(), replay = new StringWriter();
+            fixture.play(gate, lane, new PrintWriter(first));
+            new WardenPlacementChecks().play(gate, lane, new PrintWriter(replay));
+            if (!first.toString().equals(replay.toString())) throw new AssertionError("Placement replay " + lane);
+            evidence.save("placement-" + lane, first.toString());
+        }
+    }
+
+    private void play(GameMap gate, int lane, PrintWriter out) throws Exception {
         World world = BalanceExampleChecks.summitKit(gate, this);
         warden = SPIRE_WARDEN.spawn(gate.getLanes().get(lane), 10, 6, 1, 1);
+        BattleLedger trace = out == null ? null : new BattleLedger(world, out);
         world.addListener(this);
         world.addEnemy(warden);
         world.startNextWave();
         while (world.getState() == GameState.WAVE && tick < 60 * 120) {
+            double d = warden.getDistanceTravelled();
+            double x = warden.getX() - .5, y = warden.getY() - .5;
             world.update(GameConfig.STEP);
+            if (!checkpoint && d < 6 && warden.getDistanceTravelled() >= 6) {
+                // The entrance segment runs east. Split this recorded movement at its first turn.
+                double cornerX = x + (6 - d);
+                WeaponFixture.near(cornerX, 6);
+                WeaponFixture.near(y, lane == 0 ? 1 : 10);
+                WeaponFixture.near(warden.getX() - .5, cornerX);
+                double gap = Math.hypot(8 - cornerX, 4 - y);
+                WeaponFixture.near(gap, Math.sqrt(lane == 0 ? 13 : 40));
+                assert (gap <= world.getTowerAt(8,4).getRange()) == (lane == 0);
+                checkpoint = true;
+                String entry = "checkpoint lane=" + lane + " x=" + cornerX + " y=" + y + " distance=" + gap;
+                ledger.add(tick + " " + entry);
+                if (trace != null) trace.input(entry);
+            }
             tick++;
         }
+        assert checkpoint;
         assert world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER;
+        if (trace != null) {
+            for (Tower source : world.getTowers()) trace.input("source=" + source.getType() + " col="
+                    + source.getCol() + " shots=" + shots[source.getCol()] + " damageToWarden=" + damage[source.getCol()]);
+        }
         ledger.add(tick + " " + world.getState() + " " + warden.getX() + " " + warden.getY());
     }
 
-    /** Records each emitted weapon payload without changing the firing stats. */
+    /** Counts actual launches, including poison applications. */
     @Override
-    public double outgoingDamage(Tower source, World world, double amount) {
+    public void onTowerFired(Tower source, Enemy target) {
         shots[source.getCol()]++;
-        ledger.add(tick + " shot " + source.getCol());
-        return amount;
+        ledger.add(tick + " shot " + source.getCol() + " " + target.getSpawnId());
     }
 
     /** Records the attacking tower and actual Warden HP removed. */

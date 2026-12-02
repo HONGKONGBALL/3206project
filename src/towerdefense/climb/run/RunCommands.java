@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
@@ -25,13 +26,14 @@ public final class RunCommands {
     private final List<Runnable> pending = new ArrayList<>();
     private long tick;
     private int sequence;
+    private BiConsumer<CommandRecord, Integer> receipt;
     private int speed = 1;
     private boolean muted;
 
     RunCommands(ClimbRun run) { this.run = run; }
 
     void chooseDifficulty(Difficulty difficulty) {
-        history.add(new CommandRecord(0, sequence++, 0, 0, "DIFFICULTY", CommandAction.DIFFICULTY, List.of(difficulty.name())));
+        history.add(new CommandRecord(0, sequence++, 0, 0, "DIFFICULTY", CommandAction.DIFFICULTY, List.of(difficulty.name(), Long.toString(run.getSeed()))));
     }
 
     private CommandRecord stamp(CommandAction action, List<String> args) {
@@ -48,7 +50,15 @@ public final class RunCommands {
     }
 
     void recordChoice(CommandAction action, String... args) {
-        history.add(stamp(action, List.of(args)));
+        CommandRecord record = stamp(action, List.of(args));
+        history.add(record);
+        if (receipt != null) {
+            int price = 0;
+            if (action == CommandAction.BUY) price = run.getCamp().getOffer(Integer.parseInt(args[0])).orElseThrow().getPrice();
+            if (action == CommandAction.MEND) price = run.getCamp().getMendPrice();
+            if (action == CommandAction.REROLL) price = RunConfig.REROLL_PRICE;
+            receipt.accept(record, price);
+        }
         sequence++;
     }
 
@@ -68,16 +78,22 @@ public final class RunCommands {
     private void applyBattle(CommandAction action, List<String> args) throws GameException {
         if (!action.inBattle() || run.getStage() != RunStage.BATTLE) throw new InvalidActionException("Battle has ended.");
         if (run.getWorld().getState() == GameState.PAUSED && action != CommandAction.PAUSE
-                && action != CommandAction.SPEED && action != CommandAction.MUSIC) {
+                && action != CommandAction.MUSIC) {
             throw new InvalidActionException("Resume the battle first.");
         }
         CommandRecord record = stamp(action, args);
+        int before = run.getWorld().getPlayer().getGold();
         action.applyBattle(run.getWorld(), this, args);
+        if (receipt != null) receipt.accept(record, before - run.getWorld().getPlayer().getGold());
         history.add(record);
         sequence++;
     }
 
-    void drain() {
+    /** Observes accepted commands with their wallet charge, including negative sale receipts. */
+    public void observeReceipts(BiConsumer<CommandRecord, Integer> observer) { receipt = observer; }
+
+    /** Applies the current input batch in arrival order before advancing the simulation. */
+    public void drain() {
         if (!pending.isEmpty()) {
             List<Runnable> batch = List.copyOf(pending);
             pending.clear();
@@ -101,10 +117,24 @@ public final class RunCommands {
     /** Recreates a recorded run and advances through the supplied final simulation tick. */
     public static ClimbRun replay(File root, long seed, List<CommandRecord> records, long endTick)
             throws IOException, GameException {
+        return replay(root, seed, records, endTick, (run, record) -> { });
+    }
+
+    /** Replays recorded actions and reports the resulting state immediately after each accepted input. */
+    public static ClimbRun replay(File root, long seed, List<CommandRecord> records, long endTick,
+                                  BiConsumer<ClimbRun, CommandRecord> observer) throws IOException, GameException {
         CommandRecord first = records.get(0);
-        ClimbRun copy = new ClimbRun(Difficulty.valueOf(first.getArguments().get(0)), seed, root);
+        boolean legacy = first.getArguments().size() == 1;
+        long recorded = legacy ? seed : Long.parseLong(first.getArguments().get(1));
+        ClimbRun copy = new ClimbRun(Difficulty.valueOf(first.getArguments().get(0)), recorded, root, true);
         RunCommands inputs = copy.getCommands();
+        if (legacy) {
+            CommandRecord header = inputs.history.getFirst();
+            inputs.history.set(0, new CommandRecord(header.getTick(), header.getSequence(), header.getFloor(),
+                    header.getWave(), header.getPhase(), header.getAction(), List.of(header.getArguments().getFirst())));
+        }
         inputs.check(first, inputs.history.get(0));
+        observer.accept(copy, first);
         for (int i = 1; i < records.size(); i++) {
             CommandRecord expected = records.get(i);
             inputs.advanceTo(expected.getTick());
@@ -113,6 +143,7 @@ public final class RunCommands {
             if (expected.getAction().inBattle()) inputs.applyBattle(expected.getAction(), expected.getArguments());
             else expected.getAction().applyChoice(copy, expected.getArguments());
             if (inputs.history.size() != before + 1) throw new IllegalArgumentException("Replay action was unavailable.");
+            observer.accept(copy, expected);
         }
         inputs.advanceTo(endTick);
         return copy;

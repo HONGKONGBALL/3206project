@@ -1,0 +1,38 @@
+fixture	tick	wave	event	detail	gold	lives	fixtureLabel	statManifest
+summit-standalone	7942	6	spawn	id=154 x=0.0 y=1.0 hp=2200.0 shield=0.0 type=SpireWarden lane=0 champion=false summoned=false	134	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	8315	6	enter	id=154 x=2.804999999999988 y=1.0 hp=2149.4776812500363 shield=0.0 source=0:BOMBARD@8,4	158	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	8764	6	enter	id=154 x=6.0 y=1.1725000000000447 hp=2110.9776812500713 shield=0.0 source=7:ARC_BLIGHT@7,4	222	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	8867	6	enter	id=154 x=6.0 y=1.945000000000074 hp=2110.9776812500713 shield=0.0 source=4:TESLA_COIL@10,4	244	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	9157	6	warden-phase-two	id=154 x=6.0 y=3.572500000000135 hp=1021.5331885417376 shield=0.0	282	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	9362	6	exit	id=154 x=6.890000000000223 y=5.0 hp=211.0063343750682 shield=0.0 source=0:BOMBARD@8,4	314	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	9458	6	enter	id=154 x=7.9700000000002635 y=5.0 hp=51.831334375068124 shield=0.0 source=2:TESLA_COIL@12,7	314	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	9492	6	enter	id=154 x=8.352500000000278 y=5.0 hp=13.898001041734766 shield=0.0 source=3:BOMBARD@14,7	314	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+summit-standalone	9504	6	death	id=154 x=8.476250000000283 y=5.0 hp=0.0 shield=0.0 source=2:TESLA_COIL@12,7	314	19	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	0	0	spawn	id=0 x=0.0 y=1.0 hp=2200.0 shield=0.0 type=SpireWarden lane=0 champion=false summoned=false	250	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	619	1	enter	id=0 x=4.649999999999987 y=1.0 hp=2200.0 shield=0.0 source=2:RAILGUN@8,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	692	1	enter	id=0 x=5.197500000000008 y=1.0 hp=2058.0 shield=0.0 source=6:CHILL_BEACON@7,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	872	1	input	checkpoint lane=0 x=6.0 y=1.0 distance=3.605551275463989	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1079	1	enter	id=0 x=6.0 y=1.9390000000000738 hp=1660.4 shield=0.0 source=5:RAILGUN@10,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1310	1	warden-phase-two	id=0 x=6.0 y=2.974000000000113 hp=1064.0000000000002 shield=0.0	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1636	1	enter	id=0 x=7.6527500000002515 y=5.0 hp=224.00000000000023 shield=0.0 source=7:VENOM_SPIRE@11,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1706	1	death	id=0 x=8.429000000000281 y=5.0 hp=0.0 shield=0.0 source=2:RAILGUN@8,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1707	1	input	source=RAILGUN col=8 shots=10 damageToWarden=1168.9233333333332	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1707	1	input	source=RAILGUN col=10 shots=7 damageToWarden=1016.3999999999999	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1707	1	input	source=CHILL_BEACON col=7 shots=0 damageToWarden=0.0	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1707	1	input	source=VENOM_SPIRE col=11 shots=3 damageToWarden=14.67666666666699	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-0	1707	1	input	source=BALLISTA col=12 shots=1 damageToWarden=0.0	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	0	0	spawn	id=0 x=0.0 y=10.0 hp=2200.0 shield=0.0 type=SpireWarden lane=1 champion=false summoned=false	250	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	800	1	input	checkpoint lane=1 x=6.0 y=10.0 distance=6.324555320336759	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1062	1	enter	id=0 x=6.0 y=8.027499999999886 hp=2058.0 shield=0.0 source=2:RAILGUN@8,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1152	1	enter	id=0 x=6.0 y=7.352499999999862 hp=1916.0 shield=0.0 source=6:CHILL_BEACON@7,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1439	1	enter	id=0 x=6.0 y=6.060999999999813 hp=1518.4 shield=0.0 source=5:RAILGUN@10,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1789	1	warden-phase-two	id=0 x=7.509500000000246 y=6.0 hp=922.0000000000002 shield=0.0	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1843	1	enter	id=0 x=8.12825000000027 y=6.0 hp=712.0000000000002 shield=0.0 source=7:VENOM_SPIRE@11,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	1999	1	exit	id=0 x=9.883250000000336 y=6.0 hp=230.1200000000024 shield=0.0 source=6:CHILL_BEACON@7,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2027	1	enter	id=0 x=10.198250000000348 y=6.0 hp=222.1866666666691 shield=0.0 source=8:BALLISTA@12,3	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2100	1	death	id=0 x=11.008250000000379 y=6.0 hp=0.0 shield=0.0 source=5:RAILGUN@10,4	280	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2101	1	input	source=RAILGUN col=8 shots=11 damageToWarden=1041.6	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2101	1	input	source=RAILGUN col=10 shots=8 damageToWarden=1042.186666666669	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2101	1	input	source=CHILL_BEACON col=7 shots=0 damageToWarden=0.0	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2101	1	input	source=VENOM_SPIRE col=11 shots=13 damageToWarden=90.21333333333098	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+placement-1	2101	1	input	source=BALLISTA col=12 shots=3 damageToWarden=26.0	310	20	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849

@@ -41,7 +41,7 @@ public final class RunConfig {
             List.of("Frozen Lake", "Twin Passes"), List.of("Lava Switchback", "Caldera Fork"), List.of("Spire Gate"));
 
     private static final int[] RARITY_WEIGHTS = {60, 30, 10};
-    private static final int[] RELIC_PRICES = {8, 12, 18};
+    private static final int[] RELIC_PRICES = {8, 15, 24};
 
     private RunConfig() { }
 
@@ -76,8 +76,12 @@ public final class RunConfig {
         }
 
         long mixedSeed(long seed, int floor, int set) {
-            long packed = ((seed * 11 + floor) * 8 + ordinal()) * 32 + set;
-            long z = (packed ^ (packed >>> 30)) * 0xBF58476D1CE4E5B9L;
+            long fields = ((long) floor * 8 + ordinal()) * 32 + set;
+            return mix64(mix64(seed) ^ fields);
+        }
+
+        private static long mix64(long z) {
+            z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
             z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
             return z ^ (z >>> 31);
         }

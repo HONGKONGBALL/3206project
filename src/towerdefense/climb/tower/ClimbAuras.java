@@ -30,7 +30,7 @@ public final class ClimbAuras {
             for (Enemy enemy : world.getEnemies()) {
                 if (covers(beacon, enemy)) {
                     enemy.getStatus().projectSlow(slow(beacon), beacon.rules().auraSlowTicks(1));
-                    enemy.getStatus().expose(exposure(beacon), GameConfig.STEP);
+                    enemy.getStatus().expose(beacon.rules().vulnerability(exposure(beacon)), GameConfig.STEP);
                 }
             }
         }
@@ -78,13 +78,20 @@ public final class ClimbAuras {
 
     /** Returns whether the credited source tile is covered by any active Tithe. */
     public static boolean tithe(World world, Tower source) {
-        if (source == null) return false;
+        return titheOwner(world, source) != null;
+    }
+
+    /** Returns the oldest active Tithe covering this killer's tile. */
+    public static ClimbTower titheOwner(World world, Tower source) {
+        if (source == null) return null;
+        ClimbTower earliest = null;
         for (Tower tower : world.getTowers()) {
             if (!(tower instanceof ClimbTower)) continue;
             ClimbTower banner = (ClimbTower) tower;
-            if (banner.getMastery() == Mastery.TITHE && projectsTo(banner, source)) return true;
+            if (banner.getMastery() == Mastery.TITHE && projectsTo(banner, source)
+                    && (earliest == null || banner.getCreationId() < earliest.getCreationId())) earliest = banner;
         }
-        return false;
+        return earliest;
     }
 
     private static boolean covers(ClimbTower tower, Enemy enemy) {

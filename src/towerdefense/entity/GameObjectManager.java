@@ -57,8 +57,10 @@ public final class GameObjectManager<T extends GameObject> {
 
     /** Merges additions in order and removes objects marked dead. */
     public void commit() {
-        live.addAll(pending);
-        pending.clear();
+        if (!pending.isEmpty()) {
+            live.addAll(pending);
+            pending.clear();
+        }
         live.removeIf(object -> !object.isAlive());
     }
 }

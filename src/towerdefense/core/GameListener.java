@@ -17,6 +17,12 @@ public interface GameListener {
     /** Records one elapsed climb simulation step. */
     default void afterStep() { }
 
+    /** Reports admission before this enemy can attack, move or take damage. */
+    default void onEnemySpawned(Enemy enemy) { }
+
+    /** Reports a weapon launch and its original target. */
+    default void onTowerFired(Tower source, Enemy target) { }
+
     /** Reports HP removed by a hit and its credited tower to combat observers. */
     default void onEnemyDamaged(Enemy enemy, Tower source, double hpLost) {
     }

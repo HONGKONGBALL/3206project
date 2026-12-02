@@ -58,6 +58,9 @@ public final class TowerActions {
         return world.getState() == GameState.BUILD ? world.getCurrentWave() : -1;
     }
 
+    /** Returns whether this floor has consumed its first accepted build. */
+    public boolean hasBuiltThisFloor() { return economy.hasBuiltThisFloor(); }
+
     int buildCost(TowerType type) {
         Modifier modifier = world.getModifier();
         int price = modifier.buildCost(type, type.getCost());

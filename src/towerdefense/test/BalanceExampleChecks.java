@@ -17,6 +17,8 @@ import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.WaveGenerator;
 import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.ClimbTowerConfig;
+import towerdefense.climb.ClimbConfig;
 import towerdefense.climb.tower.ClimbWeapons;
 import towerdefense.climb.tower.Mastery;
 import towerdefense.core.GameConfig;
@@ -36,6 +38,7 @@ final class BalanceExampleChecks {
 
     static void run() throws Exception {
         opening();
+        beaconDamage();
         summitGold();
         GameMap gate = MapLoader.load(new File("data/maps/climb/spire_gate.txt"));
         bossStats();
@@ -44,7 +47,24 @@ final class BalanceExampleChecks {
         WardenPlacementChecks.run(gate);
     }
 
-    private static void opening() {
+    private static void beaconDamage() throws Exception {
+        World world = BattleRevisionChecks.activeBoard();
+        ClimbTower gun = (ClimbTower) BattleRevisionChecks.max(world, BALLISTA, 0, 4);
+        world.placeTower(CHILL_BEACON, 1, 4);
+        Enemy shield = SHIELDBEARER.spawn(world.getMap().getRoute(), 1, 1, 1, 0);
+        Enemy raider = RAIDER.spawn(world.getMap().getRoute(), 1, 1, 1, 0);
+        world.addEnemy(shield);
+        world.addEnemy(raider);
+        world.startNextWave();
+        for (int tick = 0; tick < 12 && shield.getShield() == 120; tick++) world.update(GameConfig.STEP);
+        double bolt = ClimbTowerConfig.bolt(3);
+        double exposure = 1 + ClimbTowerConfig.exposure(1);
+        near(shield.getShield(), Math.max(0, ClimbConfig.SHIELD_HP - bolt * exposure));
+        near(lost(shield), 0);
+        near(lost(raider), (bolt - ClimbConfig.RAIDER_ARMOR) * exposure);
+    }
+
+    private static void opening() throws Exception {
         World world = field();
         ClimbTower gun = tower(world, BALLISTA, null);
         Enemy goblin = GOBLIN.spawn(world.getMap().getRoute(), 1, 1, 1, 0);
@@ -63,6 +83,24 @@ final class BalanceExampleChecks {
             world.strike(shield, 52, DamageKind.HIT, gun);
             assert shield.isAlive() == (shot < 16);
         }
+        World calibrated = BattleRevisionChecks.activeBoard();
+        BattleRevisionChecks.max(calibrated, BALLISTA, 0, 4);
+        Enemy bearer = SHIELDBEARER.spawn(calibrated.getMap().getRoute(), 5, 5, 1, 0);
+        calibrated.addEnemy(bearer);
+        calibrated.startNextWave();
+        int bolt = ClimbTowerConfig.bolt(3);
+        int required = (int)Math.ceil((bearer.getExactHp() + bearer.getShield()) / bolt);
+        int impacts = 0;
+        for (int tick = 0; bearer.isAlive() && tick < 100 * required; tick++) {
+            double before = bearer.getExactHp() + bearer.getShield();
+            calibrated.update(GameConfig.STEP);
+            double after = bearer.getExactHp() + bearer.getShield();
+            if (after != before) {
+                impacts++;
+                near(before - after, Math.min(bolt, before));
+            }
+        }
+        assert impacts == required && !bearer.isAlive();
         System.out.println("C86 PASS");
     }
 
@@ -99,8 +137,9 @@ final class BalanceExampleChecks {
         SpawnGroup empty = new SpawnGroup(1, SPIRE_WARDEN, 0, 1, 0, 10, false);
         World world = World.climb(gate, List.of(empty), observer, 10, 20, false,
                 List.of(BALLISTA, TESLA_COIL, CHILL_BEACON, BOMBARD, VENOM_SPIRE, WAR_BANNER));
-        assert world.getPlayer().getGold() == 510;
-        world.getPlayer().earn(905 + 200);
+        int funds = 1615 - world.getPlayer().getGold();
+        if (funds >= 0) world.getPlayer().earn(funds);
+        else world.getPlayer().spend(-funds);
         for (int column : List.of(8, 10)) {
             Tower a = max(world, BALLISTA, column, 4);
             Tower b = max(world, TESLA_COIL, 9, 4);
@@ -109,11 +148,14 @@ final class BalanceExampleChecks {
         }
         Tower beacon = max(world, CHILL_BEACON, 7, 4);
         world.masterTower(beacon, Mastery.BRITTLE);
-        assert world.getTowerActions().getPaid(beacon) == 310;
+        int beaconInvestment = CHILL_BEACON.getCost() + CHILL_BEACON.stats().upgrade(1)
+                + CHILL_BEACON.stats().upgrade(2) + Mastery.BRITTLE.getCost();
+        assert world.getTowerActions().getPaid(beacon) == beaconInvestment;
         Tower venom = max(world, VENOM_SPIRE, 11, 4);
-        assert world.getTowerActions().getPaid(venom) == 215;
+        int venomInvestment = VENOM_SPIRE.getCost() + VENOM_SPIRE.stats().upgrade(1) + VENOM_SPIRE.stats().upgrade(2);
+        assert world.getTowerActions().getPaid(venom) == venomInvestment;
         world.placeTower(BALLISTA, 12, 3);
-        assert world.getPlayer().getGold() == 100;
+        assert world.getPlayer().getGold() == 1615 - 930 - beaconInvestment - venomInvestment - 60;
         return world;
     }
 
@@ -140,7 +182,7 @@ final class BalanceExampleChecks {
             ClimbWeapons.fire(venom, boss, world);
             world.update(1);
             near(lost(boss), brittle ? 23.8 : 17);
-            world.damageEnemy(boss, 2250, DamageKind.BYPASS_ARMOR, null);
+            world.damageEnemy(boss, boss.getExactMaxHp()/2, DamageKind.BYPASS_ARMOR, null);
             near(Math.round(100 / boss.getCurrentSpeed()) / 100.0, 1.48);
         }
         System.out.println("C88 PASS");

@@ -1,0 +1,17 @@
+fixtureLabel	statManifest	section	fixture	unit	reference	candidate	calculation
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.2	Railgun parents, single target, simulation cadence	DPS	82.27	167.59	104*60/66 + 28*60/23
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Build before call	wallet	210	375	405 - 60 + 30
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Call before build	wallet	210	375	405 + 30 - 60
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Whetstone L3 Ballista, first hit	damage	104	208	2 * 104
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Whetstone L3 Ballista, shield after first hit	shield	16	0	max(0,120 - 208)
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Whetstone L3 Ballista, first hit through shield	HP lost	0	88	208 - 120
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	Whetstone L3 Ballista, second hit through shield	HP lost	36	104	104 - 0
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	L3 Ballista with L1 Beacon, 120 shield	shield remaining	62.8	5.6	120 - 104 * 1.10
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	4.3	L3 Ballista with L1 Beacon, armored Raider	HP lost	53.9	111.1	(104 - 3) * 1.10
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	5.1	Brittle Beacon redeployment, fully paid	gold	310	235	70 + 30 + 35 + 100
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	5.1	Brittle Beacon combat refund	gold	217	164	floor(235 * 0.70)
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	5.1	Brittle Beacon redeployment net cost	gold	93	71	235 - 164
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	11.2	Floor 5 shield fixture, L3 Ballista	hits	16	8	ceil((568 + 262) / 104)
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	11.3	Purchasing power through wave five	gold	1615	2095	990 + 905 + 200
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	11.3	Isolated Warden placement board	gold	1515	1365	2 * 465 + 235 + 140 + 60
+release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849	11.3	Purchasing power after placement board	gold	100	730	2095 - 1365

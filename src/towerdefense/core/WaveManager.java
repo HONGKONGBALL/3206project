@@ -11,11 +11,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import towerdefense.entity.enemy.EnemyFactory;
+import towerdefense.entity.enemy.Enemy;
+import towerdefense.climb.ClimbConfig.Form;
 
 /** Spawns due enemies in file order using elapsed simulation time. */
 public final class WaveManager {
     private final List<SpawnGroup> groups;
     private final EnemyFactory factory;
+    private final List<Enemy> scheduledImps = new ArrayList<>();
     private final int[] spawned;
     private final int totalWaves;
     private int currentWave;
@@ -52,6 +55,7 @@ public final class WaveManager {
         currentWave++;
         time = 0;
         tick = 0;
+        scheduledImps.clear();
         Arrays.fill(spawned, 0);
     }
 
@@ -80,8 +84,9 @@ public final class WaveManager {
             }
             if (!climb || group.getType().isBoss() == bosses) {
                 while (spawned[i] < group.getCount() && due(i, group, climb)) {
-                    world.addEnemy(factory.create(group, spawned[i], groupIndex));
-                    spawned[i]++;
+                    Enemy enemy = factory.create(group, spawned[i]++, groupIndex);
+                    if (group.getType() == Form.IMP) scheduledImps.add(enemy);
+                    world.addEnemy(enemy);
                     if (climb && spawned[i] < group.getCount()) {
                         dueTicks[i] = group.dueTick(spawned[i]);
                     }
@@ -109,6 +114,20 @@ public final class WaveManager {
         return true;
     }
 
+    int impVictoryScore() {
+        int survivors = 0;
+        for (Enemy imp : scheduledImps) {
+            if (imp.isAlive()) survivors++;
+        }
+        for (int i = 0; i < groups.size(); i++) {
+            SpawnGroup group = groups.get(i);
+            if (group.getWave() == currentWave && group.getType() == Form.IMP) {
+                survivors += group.getCount() - spawned[i];
+            }
+        }
+        return survivors * Form.IMP.getGold() * GameConfig.SCORE_PER_REWARD_GOLD;
+    }
+
     void cancelSpawns() {
         for (int i = 0; i < groups.size(); i++) spawned[i] = groups.get(i).getCount();
     }
@@ -132,6 +151,7 @@ public final class WaveManager {
         currentWave = wave;
         time = 0;
         tick = 0;
+        scheduledImps.clear();
         Arrays.fill(spawned, 0);
     }
 }

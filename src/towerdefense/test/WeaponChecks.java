@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.ClimbTowerConfig;
 import towerdefense.climb.tower.ClimbWeapons;
 import towerdefense.climb.tower.Mastery;
 import towerdefense.core.GameConfig;
@@ -47,7 +48,7 @@ final class WeaponChecks {
             Enemy first = target(world, 0.5);
             ClimbWeapons.fire(gun, last, world);
             world.update(0.5);
-            double damage = new double[]{26, 38, 52}[level - 1];
+            double damage = ClimbTowerConfig.bolt(level);
             near(lost(edge), damage);
             near(lost(first), damage);
             near(lost(last), level == 3 ? damage : 0);
@@ -103,7 +104,7 @@ final class WeaponChecks {
         assert base.selectTarget(world.getEnemies()).orElseThrow() == far;
         world.update(1);
         ClimbWeapons.fire(base, far, world);
-        assert base.selectTarget(world.getEnemies()).orElseThrow() == near;
+        assert base.selectTarget(world.getEnemies()).orElseThrow() == far;
         ClimbWeapons.fire(base, near, world);
         near(near.getStatus().getPoisonLeft(), 3);
         assert near.getStatus().isCorroded();
@@ -127,7 +128,7 @@ final class WeaponChecks {
             world.update(0.5);
             boolean siege = mastery == Mastery.SIEGE_BOLT;
             near(gun.getInterval(), siege ? 1.4 : 0.45);
-            for (int i = 0; i < line.size(); i++) near(lost(line.get(i)), siege ? 78 : (i == 0 ? 31.2 : 0));
+            for (int i = 0; i < line.size(); i++) near(lost(line.get(i)), ClimbTowerConfig.bolt(3) * (siege ? 1.5 : i == 0 ? .60 : 0));
         }
         System.out.println("C25 PASS");
     }
@@ -223,7 +224,7 @@ final class WeaponChecks {
                 world = field();
                 Enemy boss = Form.SPIRE_WARDEN.spawn(lane(2, true), 1, 1, 1, 1);
                 world.addEnemy(boss);
-                if (enraged) world.damageEnemy(boss, 2250, DamageKind.BYPASS_ARMOR, null);
+                if (enraged) world.damageEnemy(boss, boss.getExactMaxHp()/2, DamageKind.BYPASS_ARMOR, null);
                 if (brittle) boss.getStatus().expose(.4, 1);
                 double before = boss.getExactHp();
                 ClimbWeapons.fire(gun, boss, world);

@@ -34,6 +34,7 @@ public final class World {
     private final GameMap map;
     private final List<TowerType> buildTypes;
     private final boolean climbBattle;
+    private boolean offscreen;
     private final Modifier modifier;
     private final int startingGold;
     private final int startingLives;
@@ -87,6 +88,12 @@ public final class World {
     /** Returns the buildable types in menu and keyboard order. */
     public List<TowerType> getBuildTypes() { return buildTypes; }
 
+    /** Selects headless playback, omitting visual effects and cosmetic aiming between shots. */
+    public void useOffscreenPlayback() { offscreen = true; }
+
+    /** Returns whether this World is used for headless playback. */
+    public boolean isOffscreenPlayback() { return offscreen; }
+
     boolean isClimbBattle() { return climbBattle; }
 
     void finishSummit() { session.finishSummit(); }
@@ -96,6 +103,11 @@ public final class World {
     /** Registers a listener after all previously registered listeners. */
     public void addListener(GameListener listener) { listeners.add(listener); }
 
+    /** Announces a climb weapon's launch to battle observers. */
+    public void towerFired(Tower source, Enemy target) {
+        for (GameListener listener : listeners) listener.onTowerFired(source, target);
+    }
+
     /** Returns the game's event counters. */
     public GameStats getStats() { return stats; }
 
@@ -104,6 +116,8 @@ public final class World {
 
     /** Returns the scheduled spawn groups for a wave in file order. */
     public List<SpawnGroup> getWaveGroups(int wave) { return waves.getGroups(wave); }
+
+    void creditSummitImps() { player.addScore(waves.impVictoryScore()); }
 
     /** Returns whether every scheduled member of the current wave has spawned. */
     public boolean isSpawningFinished() { return waves.isSpawningFinished(); }

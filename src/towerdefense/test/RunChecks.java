@@ -131,7 +131,7 @@ final class RunChecks {
             int floor = run.getFloor();
             int wallet = run.getShards();
             World world = run.enterDoor(0);
-            assert world.getPlayer().getGold() == 240 + 30 * (floor - 1);
+            assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + towerdefense.climb.ClimbConfig.FLOOR_GOLD * (floor - 1);
             while (run.getStage() == RunStage.BATTLE) {
                 if (world.getState() == GameState.BUILD) world.startNextWave();
                 world.update(.1);

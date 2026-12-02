@@ -12,10 +12,10 @@ import towerdefense.climb.ClimbConfig;
 /** Roster, weapon and mastery tuning for climb towers. */
 public enum ClimbTowerConfig {
     BALLISTA(60, 45, 70, 1.1, 0, 3.5, 3.75, 4),
-    TESLA_COIL(80, 60, 90, .8, 0, 2.5, 2.75, 3),
-    CHILL_BEACON(70, 55, 85, 0, 0, 2, 2.25, 2.5),
-    BOMBARD(110, 85, 130, 2.4, 1.5, 5, 5.5, 6),
-    VENOM_SPIRE(75, 55, 85, .6, 0, 3, 3.25, 3.5),
+    TESLA_COIL(80, 60, 90, .38, 0, 4, 4.25, 4.5),
+    CHILL_BEACON(70, 30, 35, 0, 0, 3, 3.25, 3.5),
+    BOMBARD(110, 55, 65, 2.4, 1.5, 5, 5.5, 6),
+    VENOM_SPIRE(75, 30, 35, .6, 0, 3, 3.25, 3.5),
     WAR_BANNER(90, 70, 100, 0, 0, Math.sqrt(2), Math.sqrt(2), Math.sqrt(2)),
     RAILGUN(0, 0, 0, 2.2, 0, 4.5),
     SIEGE_ENGINE(0, 0, 0, 1.8, 0, 5.5),
@@ -26,7 +26,7 @@ public enum ClimbTowerConfig {
     static final int BALLISTA_MASTERY_COST = 90;
     static final int TESLA_COIL_MASTERY_COST = 110;
     static final int CHILL_BEACON_MASTERY_COST = 100;
-    static final int BOMBARD_MASTERY_COST = 140;
+    static final int BOMBARD_MASTERY_COST = 75;
     static final int VENOM_SPIRE_MASTERY_COST = 100;
     static final int WAR_DRUMS_MASTERY_COST = 120;
     static final int TITHE_MASTERY_COST = 40;
@@ -35,10 +35,13 @@ public enum ClimbTowerConfig {
     static final double PULSE_INTERVAL = 6;
     static final double PULSE_FREEZE = 1.2;
     static final double PULSE_BOSS_FREEZE = .4;
-    static final double BRITTLE_EXPOSURE = .40;
-    static final double FROSTBITE_SLOW = .55;
+    /** Exposure supplied by a Brittle Beacon. */
+    public static final double BRITTLE_EXPOSURE = .40;
+    /** Movement factor supplied by a Frostbite Spire. */
+    public static final double FROSTBITE_SLOW = .55;
     static final int FROSTBITE_RATE = 12;
-    static final double DRUMS_RANGE = .5;
+    /** Range granted to a receiver covered by War Drums. */
+    public static final double DRUMS_RANGE = .5;
     private static final double[] CHILL = { .75, .68, .60 };
     private static final double[] EXPOSURE = { .10, .15, .20 };
     private static final double[] BANNER = { .15, .22, .30 };
@@ -46,7 +49,8 @@ public enum ClimbTowerConfig {
     static final double BOLT_SPEED = 10;
     static final int REPEATER_PIERCE = 1;
     static final double BOLT_WIDTH = 0.35;
-    static final double RAIL_WIDTH = 0.4;
+    /** Half-width of the Railgun ray. */
+    public static final double RAIL_WIDTH = 0.4;
     static final int RAIL_DAMAGE = 150;
     static final int SIEGE_DAMAGE = 110;
     static final double SIEGE_RADIUS = 1.4;
@@ -77,7 +81,7 @@ public enum ClimbTowerConfig {
     static final double BOSS_STUN = 0.1;
     static final double CORROSION_FACTOR = 1.25;
 
-    private static final int[] BOLT = {26, 38, 52};
+    private static final int[] BOLT = {26, 76, 104};
     private static final int[] PIERCE = {2, 2, 3};
     private static final int[] TESLA = {14, 20, 28};
     private static final int[] JUMPS = {2, 3, 3};
@@ -109,10 +113,14 @@ public enum ClimbTowerConfig {
     public double minimum() { return minimum; }
     /** Returns the listed upgrade cost at the current level. */
     public int upgrade(int level) { return level <= upgrades.length ? upgrades[level - 1] : 0; }
-    static double chill(int level) { return CHILL[level - 1]; }
-    static double exposure(int level) { return EXPOSURE[level - 1]; }
-    static double banner(int level) { return BANNER[level - 1]; }
-    static int bolt(int level) { return BOLT[level - 1]; }
+    /** Movement factor supplied by a Chill Beacon. */
+    public static double chill(int level) { return CHILL[level - 1]; }
+    /** Extra damage taken inside the ordinary Beacon aura. */
+    public static double exposure(int level) { return EXPOSURE[level - 1]; }
+    /** Listed speed bonus projected by a banner of this level. */
+    public static double banner(int level) { return BANNER[level - 1]; }
+    /** Returns the base bolt damage at the supplied Ballista level. */
+    public static int bolt(int level) { return BOLT[level - 1]; }
     static int pierce(int level) { return PIERCE[level - 1]; }
     static int tesla(int level) { return TESLA[level - 1]; }
     static int jumps(int level) { return JUMPS[level - 1]; }

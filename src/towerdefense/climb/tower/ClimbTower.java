@@ -31,6 +31,13 @@ public final class ClimbTower extends Tower {
     private double speedBonus;
     private double rangeBonus;
     private int cooldown;
+    private int titheKills;
+
+    /** Records a qualifying paid kill credited to this Tithe mastery. */
+    public void creditTitheKill() { titheKills++; }
+
+    /** Returns the lifetime count of Tithe payments earned by this tower. */
+    public int getTitheKills() { return titheKills; }
     private Enemy focus;
     private World purchaseWorld;
 
@@ -201,13 +208,17 @@ public final class ClimbTower extends Tower {
     /** Finds legal candidates and applies the weapon's tie-breaking priorities. */
     public Optional<Enemy> selectTarget(List<Enemy> enemies) {
         List<Enemy> legal = new ArrayList<>();
+        double outer = getRange();
         for (Enemy enemy : enemies) {
             double gap = Math.hypot(enemy.getX() - getX(), enemy.getY() - getY());
-            if (enemy.isTargetable() && gap >= getType().stats().minimum() && gap <= getRange()) legal.add(enemy);
+            if (enemy.isTargetable() && gap >= getType().stats().minimum() && gap <= outer) legal.add(enemy);
         }
         legal.sort(Comparator.comparingInt(Enemy::getSpawnId));
         Targeting mode = getTargeting();
         if (getType() == VENOM_SPIRE && !legal.isEmpty()) {
+            double strength = ClimbWeapons.doseRate(this, purchaseWorld);
+            legal.removeIf(e -> e.getStatus().getPoisonRate() > strength);
+            if (legal.isEmpty()) return Optional.empty();
             double shortest = legal.stream().mapToDouble(e -> e.getStatus().getPoisonLeft()).min().orElseThrow();
             legal.removeIf(e -> e.getStatus().getPoisonLeft() > shortest);
             if (!standard) {
@@ -227,6 +238,7 @@ public final class ClimbTower extends Tower {
         boolean due = cooldown == 0;
         if (!due) cooldown--;
         if (!aimsAtTargets() && !isChill()) return;
+        if (world.isOffscreenPlayback() && (!due || !aimsAtTargets() && mastery != Mastery.DEEP_FREEZE)) return;
         focus = selectTarget(world.getEnemies()).orElse(null);
         if (mastery == Mastery.DEEP_FREEZE && due) {
             ClimbAuras.pulse(world, this);

@@ -114,6 +114,7 @@ final class WorldCombat {
         enemy.admit(nextSpawnId++, this::enemyKilled);
         enemies.add(enemy);
         enemies.commit();
+        for (GameListener listener : listeners) listener.onEnemySpawned(enemy);
     }
 
     /** Queues a split or summon for the frame boundary before wave clearance. */
@@ -138,7 +139,7 @@ final class WorldCombat {
 
     /** Queues an effect for the end of the simulation step. */
     void addEffect(VisualEffect effect) {
-        effects.add(effect);
+        if (!world.isOffscreenPlayback()) effects.add(effect);
     }
 
     /** Returns a read-only view of active effects in drawing order. */
@@ -184,6 +185,7 @@ final class WorldCombat {
     private void enemyKilled(Enemy enemy) {
         if (world.isClimbBattle() && enemy.endsRunAtGate()) {
             wardenKilled = true;
+            world.creditSummitImps();
             for (Enemy other : getEnemies()) other.markDead();
             births.clear();
         }
@@ -207,8 +209,12 @@ final class WorldCombat {
         }
         int gold = world.getModifier().killReward(enemy.getReward());
         Tower killer = enemy.getKiller();
-        if (climbCombat && killer != null && killer.isAlive() && ClimbAuras.tithe(world, killer)) {
-            gold += ClimbConfig.TITHE_GOLD;
+        if (climbCombat && killer != null && killer.isAlive()) {
+            ClimbTower banner = ClimbAuras.titheOwner(world, killer);
+            if (banner != null) {
+                banner.creditTitheKill();
+                gold += ClimbConfig.TITHE_GOLD;
+            }
         }
         return gold;
     }

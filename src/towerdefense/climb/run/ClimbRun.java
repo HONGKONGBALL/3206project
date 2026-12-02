@@ -29,6 +29,7 @@ public final class ClimbRun {
     private World world;
     private final long seed;
     private final File root;
+    private final boolean painted;
     private final Difficulty difficulty;
     private final RunInventory inventory;
     private RunStage stage;
@@ -43,10 +44,20 @@ public final class ClimbRun {
     private Camp camp;
 
     /** Starts a climb in the current game directory. */
-    public ClimbRun(Difficulty difficulty, long seed) { this(difficulty, seed, new File(".")); }
+    public ClimbRun(Difficulty difficulty, long seed) { this(difficulty, seed, new File("."), true); }
 
     /** Starts a climb with maps and paintings relative to the supplied game directory. */
     public ClimbRun(Difficulty difficulty, long seed, File root) {
+        this(difficulty, ClimbLaunch.interactiveSeed(seed), root, true);
+    }
+
+    /** Starts a balance run with the same simulation and the grid terrain. */
+    public static ClimbRun simulation(Difficulty difficulty, long seed) {
+        return new ClimbRun(difficulty, seed, new File("."), false);
+    }
+
+    ClimbRun(Difficulty difficulty, long seed, File root, boolean painted) {
+        this.painted = painted;
         this.difficulty = difficulty;
         this.seed = seed;
         this.root = root;
@@ -66,12 +77,37 @@ public final class ClimbRun {
         Door door = doors.get(slot);
         File level = new File(new File(root, "data/maps/climb"), door.fileName());
         GameMap map = MapLoader.loadClimb(level);
-        MapLoader.loadPaintings(new File(root, "assets/backgrounds"), level, map);
+        if (painted) MapLoader.loadPaintings(new File(root, "assets/backgrounds"), level, map);
         Omen omen = door.getOmen();
         List<SpawnGroup> waves = WaveGenerator.generate(floor, RunConfig.waves(floor), getAct(),
                 omen.getBudgetFactor(), omen == Omen.CHAMPIONS, wave -> RunConfig.Stream.PATTERNS.draw(seed, floor, wave));
+        return beginBattle(slot, map, waves);
+    }
+
+    /** Starts a fixed Calm floor for deterministic standalone simulation and settlement. */
+    public static ClimbRun standalone(Difficulty difficulty, long seed, int floor, GameMap map,
+            List<SpawnGroup> waves, List<TowerType> blueprints) {
+        return standalone(difficulty, seed, floor, map, waves, blueprints, List.of());
+    }
+
+    /** Starts a fixed floor with the carried relics specified by a fixture. */
+    public static ClimbRun standalone(Difficulty difficulty, long seed, int floor, GameMap map,
+            List<SpawnGroup> waves, List<TowerType> blueprints, List<Relic> relics) {
+        ClimbRun run = new ClimbRun(difficulty, seed);
+        run.floor = floor;
+        for (TowerType type : blueprints) run.inventory.unlock(type);
+        for (Relic relic : relics) run.inventory.acquire(relic);
+        run.dealDoors();
+        run.beginBattle(0, map, waves);
+        return run;
+    }
+
+    private World beginBattle(int slot, GameMap map, List<SpawnGroup> waves) {
+        Door door = doors.get(slot);
+        Omen omen = door.getOmen();
         World board = World.climb(map, waves, door.rules(), floor, inventory.lives(),
                 omen == Omen.LEAN_COFFERS, inventory.unlocked());
+        if (!painted) board.useOffscreenPlayback();
         board.addListener(new BattleEnd(board, door));
         commands.recordChoice(CommandAction.DOOR, Integer.toString(slot));
         world = board;

@@ -22,6 +22,8 @@ final class ClimbEconomy {
         return lean ? normal * LEAN_PERCENT / FULL_PERCENT : normal;
     }
 
+    boolean hasBuiltThisFloor() { return !firstBuild; }
+
     int buildCost(Modifier modifier, int price) {
         return firstBuild ? modifier.firstBuildCost(price) : price;
     }

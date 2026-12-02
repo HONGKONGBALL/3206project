@@ -72,12 +72,15 @@ final class TowerChecks {
     }
 
     private static void levels() throws Exception {
+        boolean baseline = Boolean.getBoolean("climb.baseline");
         int[] costs = {60, 80, 70, 110, 75, 90};
-        double[][] ranges = {{3.5, 3.75, 4}, {2.5, 2.75, 3}, {2, 2.25, 2.5}, {5, 5.5, 6},
+        double[][] ranges = {{3.5, 3.75, 4}, baseline ? new double[]{2.5, 2.75, 3} : new double[]{4, 4.25, 4.5},
+                baseline ? new double[]{2, 2.25, 2.5} : new double[]{3, 3.25, 3.5}, {5, 5.5, 6},
                 {3, 3.25, 3.5}, {Math.sqrt(2), Math.sqrt(2), Math.sqrt(2)}};
-        int[][] upgrades = {{45, 70}, {60, 90}, {55, 85}, {85, 130}, {55, 85}, {70, 100}};
-        double[] intervals = {1.1, .8, 0, 2.4, .6, 0};
-        int[] fees = {90, 90, 110, 110, 100, 100, 140, 140, 100, 100, 120, 40};
+        int[][] upgrades = {{45, 70}, {60, 90}, {CHILL_BEACON.stats().upgrade(1), CHILL_BEACON.stats().upgrade(2)}, {BOMBARD.stats().upgrade(1), BOMBARD.stats().upgrade(2)},
+                {VENOM_SPIRE.stats().upgrade(1), VENOM_SPIRE.stats().upgrade(2)}, {70, 100}};
+        double[] intervals = {1.1, TESLA_COIL.stats().interval(), 0, 2.4, .6, 0};
+        int[] fees = {90, 90, 110, 110, 100, 100, baseline ? 140 : 75, baseline ? 140 : 75, 100, 100, 120, 40};
         for (int i = 0; i < BASES.size(); i++) {
             TowerType type = BASES.get(i);
             assert type.getCost() == costs[i];
@@ -223,7 +226,7 @@ final class TowerChecks {
         ClimbTower neighbour = (ClimbTower) world.placeTower(TESLA_COIL, 10, 4);
         ClimbAuras.evaluate(world);
         near(standard.getInterval(), .6 / 1.3);
-        near(neighbour.getInterval(), .8 / 1.3);
+        near(neighbour.getInterval(), TESLA_COIL.stats().interval() / 1.3);
         assert standard.isStandard() && standard.getMastery() == Mastery.PLAGUE;
         assert !ClimbAuras.tithe(world, neighbour);
         System.out.println("C36 PASS");
@@ -253,7 +256,8 @@ final class TowerChecks {
         Enemy target = enemy(world, Form.SHIELDBEARER, 0, 13);
         ClimbTower gun = tower(TESLA_COIL, 9, 4);
         gun.resetClock(world, true);
-        for (int i = 0; i < 47; i++) gun.update(GameConfig.STEP, world);
+        int intervalTicks = (int)Math.ceil(60 * TESLA_COIL.stats().interval());
+        for (int i = 0; i < intervalTicks - 1; i++) gun.update(GameConfig.STEP, world);
         near(target.getShield(), 120);
         assert gun.getCooldownTicks() == 1;
         gun.freeze(GameConfig.STEP);
@@ -265,7 +269,7 @@ final class TowerChecks {
         assert gun.getCooldownTicks() == 0;
         gun.update(GameConfig.STEP, world);
         near(target.getShield(), 106);
-        assert gun.getCooldownTicks() == 47;
+        assert gun.getCooldownTicks() == intervalTicks - 1;
         gun.resetClock(world, false);
         assert gun.getCooldownTicks() == 0;
         System.out.println("C38 PASS");

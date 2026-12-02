@@ -1,0 +1,9 @@
+omen	wave	spawns	championSpawnIds	championsSpawned	championsKilled	allKills	escapes	cleared	fixtureLabel	statManifest
+CHAMPIONS	1	10	0	1	1	10	0	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CHAMPIONS	2	15	10	1	1	15	0	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CHAMPIONS	3	21	25	1	0	13	8	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CHAMPIONS	4	21	46	1	1	19	2	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CALM	1	10		0	0	10	0	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CALM	2	15		0	0	14	1	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CALM	3	21		0	0	14	7	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849
+CALM	4	21		0	0	21	0	True	release candidate	6335d6311bd44044d9bfe645ac96ccd76cf67f7eaf421f995ee151bf25aac849

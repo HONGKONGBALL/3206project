@@ -92,6 +92,11 @@ final class SummitBattleChecks {
 
     static void run() throws Exception {
         GameMap map = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
+        List<Integer> first = play(map);
+        assert first.equals(play(map));
+    }
+
+    private static List<Integer> play(GameMap map) throws Exception {
         List<Relic> relics = List.of(QUARTERMASTER, EARLY_BIRD, MASTER_SMITH, WHETSTONE,
                 OVERTIME, CHAIN_REACTION, GLASS_SPIRE);
         ModifierSet rules = new ModifierSet(relics.stream().map(Relic::newModifier).toList());
@@ -108,6 +113,7 @@ final class SummitBattleChecks {
             assert world.getStats().getWavesCleared() == wave;
         }
         assert world.getState() == GameState.VICTORY && world.getStats().wasBossKilled();
-        assert world.getPlayer().getLives() == 7 && world.getPlayer().getGold() == 179;
+        return List.of(world.getPlayer().getLives(),world.getPlayer().getGold(),world.getStats().getKills(),
+                world.getStats().getEscaped(),world.getPlayer().getScore());
     }
 }

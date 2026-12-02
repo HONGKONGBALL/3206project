@@ -92,14 +92,40 @@ final class Bolt extends Projectile {
         return (enemy.getX() - originX) * dx + (enemy.getY() - originY) * dy;
     }
 
+    private boolean siegeContact(World world, double end, double width) {
+        Enemy first = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (Enemy enemy : world.getEnemies()) {
+            if (!enemy.isTargetable()) continue;
+            double parallel = along(enemy);
+            double lateral = (enemy.getY() - originY) * dx - (enemy.getX() - originX) * dy;
+            if (Math.abs(lateral) > width + EPSILON) continue;
+            double halfChord = Math.sqrt(Math.max(0, width * width - lateral * lateral));
+            double entry = Math.max(distance, parallel - halfChord);
+            if (parallel + halfChord < distance - EPSILON || entry > end + EPSILON) continue;
+            entry = Math.min(end, entry);
+            if (first == null || entry < nearest || (entry == nearest && enemy.getSpawnId() < first.getSpawnId())) {
+                nearest = entry;
+                first = enemy;
+            }
+        }
+        if (first == null) return false;
+        MortarShell.blast(world, source, originX + dx * nearest, originY + dy * nearest, blastRadius, damage, 0, 0);
+        markDead();
+        return true;
+    }
+
     private void advance(World world, double end, double width) {
+        if (blastRadius > 0) {
+            if (!siegeContact(world, end, width)) moveTo(end, world);
+            return;
+        }
         List<Enemy> contacts = new ArrayList<>();
         for (Enemy enemy : world.getEnemies()) {
             double along = along(enemy);
             double lateral = (enemy.getY() - originY) * dx - (enemy.getX() - originX) * dy;
             double outside = Math.max(distance - along, Math.max(0, along - end));
-            boolean contact = blastRadius > 0 ? Math.hypot(outside, lateral) <= width + EPSILON
-                    : outside <= EPSILON && Math.abs(lateral) <= width + EPSILON;
+            boolean contact = outside <= EPSILON && Math.abs(lateral) <= width + EPSILON;
             if (enemy.isTargetable() && !struck.contains(enemy) && contact) {
                 contacts.add(enemy);
             }
@@ -108,17 +134,17 @@ final class Bolt extends Projectile {
         for (Enemy enemy : contacts) {
             if (enemy.isTargetable()) {
                 struck.add(enemy);
-                if (blastRadius > 0) {
-                    MortarShell.blast(world, source, enemy.getX(), enemy.getY(), blastRadius, damage, 0, 0);
-                } else {
-                    world.strike(enemy, damage, DamageKind.HIT, source);
-                }
+                world.strike(enemy, damage, DamageKind.HIT, source);
                 if (--remaining == 0) {
                     markDead();
                     return;
                 }
             }
         }
+        moveTo(end, world);
+    }
+
+    private void moveTo(double end, World world) {
         distance = end;
         setPosition(originX + dx * distance, originY + dy * distance);
         if (distance >= length) {
