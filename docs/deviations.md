@@ -29,8 +29,17 @@ HANDOFF section 8 asks for a list of every place where the implementation differ
 | 16 | Three tests beyond the HANDOFF list: T14 (automatic wave start), T15 (knockback), T16 (fusion). | HANDOFF 7 | They cover the rules added in items 5, 7 and 8. |
 | 17 | `public static final` constants in `GameConfig` and enum constants are not private. | HANDOFF R3 ("every field is private") | R3's stated purpose is no public mutable state; R6 requires named constants in `GameConfig`. Per-level tables are private arrays behind accessor methods. |
 
+## Added with M5 and the browser build
+
+| # | What differs | Documents affected | Why |
+|---|---|---|---|
+| 18 | A saved game also stores each tower's remaining attack cooldown, its invested gold and the kill / escape counters. | HANDOFF 6 "Save" (lists wave, gold, lives, score and each tower's type, position, level, targeting) | "A saved game loads back exactly" (HANDOFF 5) needs them: without the cooldown the first shot after loading comes at a different time, and Elite towers need the invested gold for their sell value. |
+| 19 | Projectiles still in flight are removed when a wave starts. | PRD 3.4 | Test T17 found a shell left over from the previous wave that hit the next wave in the uninterrupted game but not in the restored one. The Appendix A result is unchanged. |
+| 20 | Save and Load have keys K and L and side-panel buttons; the end screen asks for a name with a dialog. | PRD 3.7 (lists no control for FR-14 / FR-15) | The PRD requires the features but names no control for them. |
+| 21 | `Main` takes an optional folder argument, and the project has `build-web.sh` and `web/index.html`. `GameLoop` takes the world lock in a small method of its own. | HANDOFF 2 ("no build tools"), PRD 1 | The owner asked for a browser version. It runs the same JAR under CheerpJ; the script uses only `javac` and `jar`. CheerpJ raised a NullPointerException when the synchronized block sat inside the long-running loop, so the block moved into its own method. |
+| 22 | Extra classes for M5: `ScoreEntry`, `SavedTower`, `ScoreBoard`. Extra tests T17 and T18. | HANDOFF 3, 7 | Small data holders for the two stores and the end-screen table. |
+
 ## Not done yet
 
-- High scores (FR-14) and save / load (FR-15), which belong to M5.
 - `docs/class-diagram.md`, `docs/oop-mapping.md` and the three-minute demo script from HANDOFF section 8.
 - The name, student ID and section in every file header are still `TODO`, as HANDOFF requires.
