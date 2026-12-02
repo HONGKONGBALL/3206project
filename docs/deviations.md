@@ -1,6 +1,6 @@
 # Differences from PRD.md and HANDOFF.md
 
-HANDOFF section 8 asks for a list of every place where the implementation differs from the two documents, with the reason. This is that list as of milestone M4. Neither document has been edited.
+HANDOFF section 8 asks for a list of every place where the implementation differs from the two documents, with the reason. The tables below record those differences.
 
 ## Decided by the project owner after play-testing
 
@@ -39,7 +39,22 @@ HANDOFF section 8 asks for a list of every place where the implementation differ
 | 21 | `Main` takes an optional folder argument, and the project has `build-web.sh` and `web/index.html`. `GameLoop` takes the world lock in a small method of its own. | HANDOFF 2 ("no build tools"), PRD 1 | The owner asked for a browser version. It runs the same JAR under CheerpJ; the script uses only `javac` and `jar`. CheerpJ raised a NullPointerException when the synchronized block sat inside the long-running loop, so the block moved into its own method. |
 | 22 | Extra classes for M5: `ScoreEntry`, `SavedTower`, `ScoreBoard`. Extra tests T17 and T18. | HANDOFF 3, 7 | Small data holders for the two stores and the end-screen table. |
 
+## Added after M5
+
+| # | What differs | Documents affected | Why |
+|---|---|---|---|
+| 23 | Level 1 has a new painted background and a foreground drawn over towers and enemies. Scenery covers 51 formerly buildable tiles. The map now has 66 `X` tiles. The Appendix A build was run again and won with 17 lives, 402 gold and 20,370 points. | PRD 1, 3.2, HANDOFF R10 and Appendix A | The owner asked for the map repaint. |
+| 24 | The side panel has a wood texture and pixel icons for gold, lives, wave and score. During building, it shows the next wave's enemy groups and counts. During a wave, it shows the current groups. | PRD 3.7 and FR-08, HANDOFF R10 | The preview shows what to build for before the wave starts. |
+| 25 | Desktop music loops a WAV track through `javax.sound.sampled`. B and the side-panel note button toggle mute. The track's origin is in `assets/CREDITS.txt`. | PRD 1, 3.7, HANDOFF R10 | The owner asked for background music. |
+| 26 | The game opens on a title screen with Play and Tower Climb. The first countdown starts when a battle opens. | PRD 3.1, 3.7, HANDOFF 9 | The lead decided to put mode selection before the first battle. |
+| 27 | `Modifier` supplies hooks for towers, enemies, prices and rewards. `ModifierSet` applies them in order. The campaign uses the neutral modifier and keeps its original numbers. | PRD 3.3–3.6, HANDOFF 3 | The lead decided to share the battle rules between modes. |
+| 28 | Tower Climb adds a second mode with 10 floors and generated waves. Each floor offers a quiet door and two different curses. Lives carry over. Clearing a cursed floor earns two extra lives. After floors 1–9 the player chooses a relic for the run. | PRD 3.1, 3.5, 3.6, HANDOFF 9 | The project owner asked for Tower Climb. |
+| 29 | The audio and rogue packages, `TowerFactory`, and separate UI classes handle music, floor rules, screens and battle drawing. T19 and T20 cover music and modifiers. A second test program, `RogueSimulation`, checks climb rules in R1–R6. | HANDOFF 3, 7 | The lead split these jobs into classes and gave the climb its own tests. |
+| 30 | A Music button below the browser game plays the WAV through the page's audio element. | PRD 1, 3.7, HANDOFF R10 | The lead added the button because the browser build has no Java sound output. |
+
 ## Not done yet
 
 - The final report itself, which the group writes (PRD section 8). Its material is in `docs/`: `class-diagram.md`, `oop-mapping.md`, `demo-script.md`, this file and the screenshots.
 - The name, student ID and section in every file header are still `TODO`, as HANDOFF requires.
+- Every Tower Climb floor uses the level 1 map.
+- Tower Climb shows the run score on its result screen. The high-score file stores campaign results only.

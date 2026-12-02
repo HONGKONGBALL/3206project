@@ -1,14 +1,11 @@
-Art in this folder comes from two sources.
+Art and music credits
 
 1. Pixel art generated with an AI image model
    Files: tower_base.png, turret_arrow.png, turret_cannon.png, turret_ice.png,
           turret_arrow_elite.png, turret_cannon_elite.png, turret_ice_elite.png,
           enemy_grunt.png, enemy_runner.png, enemy_tank.png, enemy_boss.png,
-          arrow.png, shell.png, explosion.png, frost_ring.png,
-          backgrounds/level1.png
-   How they were made: the level background was painted by the image model from a
-   render of the level's own tile map, so the road and the blocked tiles sit exactly
-   on the game's grid. The sprites were generated as one sheet on a flat magenta
+          arrow.png, shell.png, explosion.png, frost_ring.png
+   How they were made: the sprites were generated as one sheet on a flat magenta
    background. A script then removed the background colour, cut the sheet into
    single sprites, scaled them with nearest-neighbour sampling and centred each one
    on its pivot.
@@ -20,6 +17,20 @@ Art in this folder comes from two sources.
    painted background in backgrounds/. road_*.png are four half-size terrain tiles
    joined into one road piece per map tile; blocked_*.png are rock and bush tiles on
    the grass tile.
+
+3. AI-generated pixel art produced with OpenAI image generation through Codex
+   Files: ui/title.png, ui/panel.png, ui/icon_*.png, relics/*.png
+   The title painting and wood panel are the screen backgrounds. The HUD, relic
+   and door icons were cut from sheets and colour-keyed by script.
+
+4. AI-generated level painting
+   Files: backgrounds/level1.png, backgrounds/level1_front.png
+   The background shows the road and scenery. The foreground covers parts of
+   the towers and enemies at the cave and castle.
+
+5. Music generated with Google Gemini's music generation
+   File: music/battle.wav
+   The 8-bit style track was trimmed into a loop and stored as 16-bit mono PCM.
 
 Conventions used by the game for every sprite:
 - 128 source pixels correspond to one map tile.

@@ -234,7 +234,11 @@ classDiagram
     GamePanel *-- BuildMenu
     GamePanel *-- TowerMenu
     GamePanel *-- ScoreBoard
-    GamePanel *-- ScreenFeedback
+    GamePanel *-- BattlePainter
+    BattlePainter *-- ScreenFeedback
+    BattlePainter *-- Ambience
+    BattlePainter *-- RouteHint
+    BattlePainter o-- ScoreBoard
     MapMenu <|-- BuildMenu
     MapMenu <|-- TowerMenu
     class MapMenu~E~ {
@@ -245,4 +249,92 @@ classDiagram
     }
 ```
 
-GameFrame connects the two panels and supplies the repaint callback to GameLoop. The menus share hit-testing and disc layout, while their subclasses supply tower choices or actions on a selected tower. GamePanel uses ScreenFeedback while painting and ScoreBoard to collect a name and draw the final rankings.
+GameFrame connects the two panels and supplies the repaint callback to GameLoop. The menus share hit-testing and disc layout, while their subclasses supply tower choices or actions on a selected tower. GamePanel delegates drawing to BattlePainter. The painter draws the route hint, units, foreground and effects in order. ScoreBoard collects the campaign player’s name and draws the final rankings.
+
+## Screens, side panel and audio
+
+```mermaid
+classDiagram
+    GameFrame *-- TitlePanel
+    GameFrame ..> ClimbController : starts run
+    ClimbController *-- RunState
+    ClimbController --> GameFrame : requests screens
+    GameFrame *-- ChoicePanel
+    GameFrame *-- RunResultPanel
+    ChoicePanel ..> Choice : displays cards
+    RunResultPanel o-- RunState
+    GameFrame o-- MusicPlayer
+    SidePanel o-- MusicPlayer
+    SidePanel *-- StatChip
+    SidePanel *-- StateBlock
+    SidePanel *-- WavePreview
+    SidePanel *-- TowerCard
+    SidePanel *-- PixelButton
+    TitlePanel *-- PixelButton
+    RunResultPanel *-- PixelButton
+    PixelButton ..> HudStyle
+    ChoicePanel ..> HudStyle
+    class MusicPlayer {
+        +play(track)
+        +setMuted(muted)
+        +close()
+    }
+```
+
+GameFrame starts on TitlePanel. ClimbController switches between door choices, battles, relic choices and the run result. In the side panel, StatChip shows a resource or counter, StateBlock shows the phase and countdown, WavePreview draws the scheduled groups, and TowerCard shows the selected tower. The frame and side panel share the MusicPlayer from the audio package.
+
+## Rule modifiers and Tower Climb
+
+```mermaid
+classDiagram
+    Modifier <|-- ModifierSet
+    ModifierSet o-- "0..*" Modifier : applies in order
+    World o-- Modifier
+    Tower o-- Modifier
+    EnemyFactory o-- Modifier
+    TowerType o-- TowerFactory
+    class TowerFactory {
+        <<interface>>
+        +create(col, row, modifier) Tower*
+    }
+    Modifier <|-- Curse
+    Modifier <|-- Relic
+    Choice <|.. Relic
+    Choice <|.. FloorOption
+    FloorOption o-- Curse
+    class Choice {
+        <<interface>>
+        +getTitle() String*
+        +getDescription() String*
+        +getIcon() Sprite*
+    }
+    class Relic {
+        <<abstract>>
+        +startingGold(gold) int
+        +onAcquire(run)
+    }
+    RunState ..> RelicCatalog : builds pool
+    RunState o-- "0..*" Relic : acquired relics
+    RunState ..> FloorOption : offers doors
+    RunState ..> WaveGenerator : generates floor waves
+    RunState ..> ModifierSet : combines relics and curse
+    RunState ..> World : creates floor battle
+```
+
+Modifier and ModifierSet belong to core. The campaign uses Modifier.NONE. For a climb floor, RunState combines the acquired relics in pick order and applies the door curse last. The rogue package supplies the cards, run state, catalogue and wave generator.
+
+```mermaid
+classDiagram
+    Relic <|-- DamageRelic
+    Relic <|-- RangeRelic
+    Relic <|-- HasteRelic
+    Relic <|-- FrostRelic
+    Relic <|-- BlastRelic
+    Relic <|-- PriceRelic
+    Relic <|-- BountyRelic
+    Relic <|-- InterestRelic
+    Relic <|-- SupplyRelic
+    Relic <|-- HeartRelic
+```
+
+RelicCatalog creates the named relics from these classes. For example, Rapid Fire and Quick Fuse both use HasteRelic, with a different tower type for each.
