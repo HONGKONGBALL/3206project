@@ -39,7 +39,7 @@ public final class GamePanel extends JPanel {
     private final World world;
     private final SidePanel sidePanel;
     private final BuildMenu menu = new BuildMenu();
-    private final TowerMenu towerMenu = new TowerMenu();
+    private final TowerMenu towerMenu;
     private Point pointer;
     private Point rejectedTile;
     private long rejectedAt;
@@ -49,6 +49,7 @@ public final class GamePanel extends JPanel {
     public GamePanel(World world, SidePanel sidePanel) {
         this.world = world;
         this.sidePanel = sidePanel;
+        towerMenu = new TowerMenu(world);
         world.addListener(feedback);
         setBackground(MAP_BACKGROUND);
         setFocusable(true);
@@ -216,6 +217,9 @@ public final class GamePanel extends JPanel {
             if (action == TowerMenu.Action.UPGRADE) {
                 world.upgradeTower(tower);
                 sidePanel.showMessage(name + " upgraded to level " + tower.getLevel() + ".");
+            } else if (action == TowerMenu.Action.FUSE) {
+                world.fuseTower(tower);
+                sidePanel.showMessage(tower.getType().getDisplayName() + " towers fused into an Elite tower.");
             } else if (action == TowerMenu.Action.SELL) {
                 int refund = world.sellTower(tower);
                 closeMenus();

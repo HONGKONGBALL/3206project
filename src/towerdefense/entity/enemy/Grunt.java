@@ -18,4 +18,10 @@ public final class Grunt extends Enemy {
         super(route, wave, GameConfig.GRUNT_BASE_HP, GameConfig.GRUNT_SPEED,
                 GameConfig.GRUNT_REWARD, GameConfig.GRUNT_LIVES_COST, Sprite.ENEMY_GRUNT);
     }
+
+    /** Keeps this side-view sprite upright along the path. */
+    @Override
+    protected boolean turnsWithPath() {
+        return false;
+    }
 }

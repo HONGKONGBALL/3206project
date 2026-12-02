@@ -9,6 +9,7 @@ package towerdefense.entity.tower;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Polygon;
 import java.util.ArrayList;
 import java.util.List;
 import towerdefense.core.GameConfig;
@@ -99,10 +100,15 @@ public abstract class Tower extends GameObject {
         double scale = buildScale();
         double recoil = GameConfig.RECOIL_DISTANCE * recoilLeft / GameConfig.RECOIL_TIME;
         Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
-        type.getTurretSprite().draw(g, getX() - recoil * Math.cos(aimAngle),
+        Sprite turret = isElite() ? type.getEliteTurretSprite() : type.getTurretSprite();
+        turret.draw(g, getX() - recoil * Math.cos(aimAngle),
                 getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
         int center = (int) Math.round(getX() * GameConfig.TILE_SIZE);
         int top = (row + 1) * GameConfig.TILE_SIZE - 8;
+        if (isElite()) {
+            drawStar(g, center, top + 1);
+            return;
+        }
         for (int i = 0; i < level; i++) {
             int left = center - (level - 1) * 3 + i * 6 - 2;
             g.setColor(Color.DARK_GRAY);
@@ -110,6 +116,20 @@ public abstract class Tower extends GameObject {
             g.setColor(Color.WHITE);
             g.fillOval(left, top, 4, 4);
         }
+    }
+
+    private void drawStar(Graphics2D g, int x, int y) {
+        Polygon star = new Polygon();
+        for (int i = 0; i < 10; i++) {
+            double angle = i * Math.PI / 5 - Math.PI / 2;
+            int radius = i % 2 == 0 ? 6 : 3;
+            star.addPoint(x + (int) Math.round(radius * Math.cos(angle)),
+                    y + (int) Math.round(radius * Math.sin(angle)));
+        }
+        g.setColor(new Color(255, 204, 60));
+        g.fillPolygon(star);
+        g.setColor(Color.DARK_GRAY);
+        g.drawPolygon(star);
     }
 
     private double buildScale() {
@@ -166,7 +186,18 @@ public abstract class Tower extends GameObject {
 
     /** Returns whether this tower has reached its final level. */
     public boolean isMaxLevel() {
-        return level == GameConfig.MAX_TOWER_LEVEL;
+        return level >= GameConfig.MAX_TOWER_LEVEL;
+    }
+
+    /** Returns whether this tower has gained its Elite level through fusion. */
+    public boolean isElite() {
+        return level == GameConfig.ELITE_LEVEL;
+    }
+
+    /** Combines both towers' investments after World approves fusion. */
+    public void fuseWith(Tower partner) {
+        invested += partner.invested;
+        level = GameConfig.ELITE_LEVEL;
     }
 
     /** Returns the refund based on purchase and upgrade payments. */

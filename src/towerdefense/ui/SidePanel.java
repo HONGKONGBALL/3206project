@@ -128,7 +128,7 @@ public final class SidePanel extends JPanel implements GameListener {
         }
         String mode = tower.aimsAtTargets() ? tower.getTargeting().getDisplayLabel() : "All in range";
         selected.setText("<html><b>Selected tower</b><br>" + tower.getType().getDisplayName()
-                + " · Level " + tower.getLevel() + "<br>" + tower.getStatsLine()
+                + " · " + (tower.isElite() ? "Elite" : "Level " + tower.getLevel()) + "<br>" + tower.getStatsLine()
                 + "<br>Range: " + tower.getRange() + " tiles<br>Interval: " + tower.getInterval()
                 + " s<br>Targeting: " + mode + "<br>Sell: " + tower.getSellValue() + " gold</html>");
     }

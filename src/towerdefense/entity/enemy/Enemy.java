@@ -31,6 +31,7 @@ public abstract class Enemy extends GameObject {
     private final PathRoute route;
     private final Sprite sprite;
     private double heading;
+    private boolean mirrored;
     private double hitPopLeft;
     private final int maxHp;
     private int hp;
@@ -46,7 +47,11 @@ public abstract class Enemy extends GameObject {
         super(route.positionAt(0).x, route.positionAt(0).y);
         this.route = route;
         this.sprite = sprite;
-        heading = route.headingAt(0);
+        if (turnsWithPath()) {
+            heading = route.headingAt(0);
+        } else {
+            mirrored = route.positionAt(1).x < getX();
+        }
         double multiplier = 1 + GameConfig.HP_GROWTH_PER_WAVE * (wave - GameConfig.FIRST_WAVE);
         maxHp = (int) Math.round(baseHp * multiplier);
         hp = maxHp;
@@ -69,8 +74,12 @@ public abstract class Enemy extends GameObject {
             world.enemyEscaped(this);
         }
         Point2D.Double position = route.positionAt(distanceTravelled);
+        if (turnsWithPath()) {
+            turnTowards(route.headingAt(distanceTravelled), dt);
+        } else if (position.x != getX()) {
+            mirrored = position.x < getX();
+        }
         setPosition(position.x, position.y);
-        turnTowards(route.headingAt(distanceTravelled), dt);
         flashLeft = Math.max(0, flashLeft - dt);
         trailLeft = Math.max(0, trailLeft - dt);
         hitPopLeft = Math.max(0, hitPopLeft - dt);
@@ -105,12 +114,13 @@ public abstract class Enemy extends GameObject {
     @Override
     public void render(Graphics2D g) {
         double scale = 1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME;
-        sprite.draw(g, getX(), getY(), heading, scale);
+        sprite.draw(g, getX(), getY(), heading, scale, mirrored);
         if (getCurrentSpeed() < speed) {
-            sprite.drawTinted(g, getX(), getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA);
+            sprite.drawTinted(g, getX(), getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored);
         }
         if (flashLeft > 0) {
-            sprite.drawTinted(g, getX(), getY(), heading, scale, Color.WHITE, flashLeft / GameConfig.HIT_FLASH_TIME);
+            sprite.drawTinted(g, getX(), getY(), heading, scale, Color.WHITE,
+                    flashLeft / GameConfig.HIT_FLASH_TIME, mirrored);
         }
         drawHealthBar(g);
     }
@@ -144,6 +154,16 @@ public abstract class Enemy extends GameObject {
     /** Returns the image used for this enemy and its death silhouette. */
     public Sprite getSprite() {
         return sprite;
+    }
+
+    /** Returns whether the sprite rotates along the path. */
+    protected boolean turnsWithPath() {
+        return true;
+    }
+
+    /** Returns whether the upright sprite currently faces left. */
+    public boolean isMirrored() {
+        return mirrored;
     }
 
     /** Returns the current drawing angle in radians. */

@@ -72,6 +72,7 @@ public final class HeadlessSimulation {
         testBadWaves();
         testAutomaticWaveStart();
         testKnockback();
+        testFusion();
         System.out.println("ALL TESTS PASSED");
     }
 
@@ -452,6 +453,55 @@ public final class HeadlessSimulation {
         pushed.update(GameConfig.STEP, world);
         control.update(GameConfig.STEP, world);
         assert Math.abs(control.getDistanceTravelled() - pushed.getDistanceTravelled() - gap) < 1e-9;
+    }
+
+    private static void testFusion() throws IOException, GameException {
+        World world = new World(MapLoader.load(LEVEL), Collections.emptyList());
+        world.getPlayer().earn(1000);
+        ArrowTower arrow = (ArrowTower) world.placeTower(TowerType.ARROW, 1, 0);
+        Tower partner = world.placeTower(TowerType.ARROW, 2, 0);
+        world.upgradeTower(arrow);
+        world.upgradeTower(partner);
+        world.upgradeTower(partner);
+        assert !world.findFusionPartner(arrow).isPresent();
+        expectFusionRefused(world, arrow);
+        world.upgradeTower(arrow);
+        assert world.findFusionPartner(arrow).get() == partner;
+        int gold = world.getPlayer().getGold();
+        world.fuseTower(arrow);
+        assert world.getTowers().size() == 1 && world.getTowerAt(1, 0) == arrow;
+        assert world.canPlace(2, 0) && world.getPlayer().getGold() == gold;
+        assert arrow.isElite() && arrow.getDamage() == 45 && arrow.getRange() == 4.0;
+        expectFusionRefused(world, arrow);
+        try {
+            world.upgradeTower(arrow);
+            assert false : "Expected Elite upgrade to be refused.";
+        } catch (InvalidActionException e) {
+            assert arrow.isElite() && world.getPlayer().getGold() == gold;
+        }
+        int refund = world.sellTower(arrow);
+        assert refund == 180 && world.getPlayer().getGold() == gold + refund;
+
+        Tower cannon = world.placeTower(TowerType.CANNON, 2, 0);
+        Tower other = world.placeTower(TowerType.ARROW, 1, 0);
+        world.upgradeTower(other);
+        world.upgradeTower(other);
+        world.upgradeTower(cannon);
+        world.upgradeTower(cannon);
+        assert !world.findFusionPartner(other).isPresent();
+        expectFusionRefused(world, other);
+        System.out.println("T16 PASS");
+    }
+
+    private static void expectFusionRefused(World world, Tower tower) {
+        int level = tower.getLevel();
+        int gold = world.getPlayer().getGold();
+        try {
+            world.fuseTower(tower);
+            assert false : "Expected fusion to be refused.";
+        } catch (InvalidActionException e) {
+            assert tower.getLevel() == level && world.getPlayer().getGold() == gold;
+        }
     }
 
     private static void testBadWaves() throws IOException {

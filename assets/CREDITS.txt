@@ -1,16 +1,29 @@
-Sprites in this folder are built from the "Tower Defense (top-down)" pack
-by Kenney Vleugels (www.kenney.nl), released under Creative Commons Zero (CC0):
-http://creativecommons.org/publicdomain/zero/1.0/
+Art in this folder comes from two sources.
 
-How the files were prepared from the original tiles:
-- road_*.png    four half-size terrain tiles joined into one road piece per tile
-- blocked_*.png rock and bush tiles placed on the grass tile
-- turret_*.png  turrets re-centred on their pivot and turned to face east
-- turret_ice.png, enemy_runner.png, enemy_boss.png  original tiles with shifted colours
-- enemy_tank.png, enemy_boss.png  tank hull and tank turret joined into one picture
-- spawn.png, base.png  a burrow and a flag drawn in the same flat style
+1. Pixel art generated with an AI image model
+   Files: tower_base.png, turret_arrow.png, turret_cannon.png, turret_ice.png,
+          turret_arrow_elite.png, turret_cannon_elite.png, turret_ice_elite.png,
+          enemy_grunt.png, enemy_runner.png, enemy_tank.png, enemy_boss.png,
+          arrow.png, shell.png, explosion.png, frost_ring.png,
+          backgrounds/level1.png
+   How they were made: the level background was painted by the image model from a
+   render of the level's own tile map, so the road and the blocked tiles sit exactly
+   on the game's grid. The sprites were generated as one sheet on a flat magenta
+   background. A script then removed the background colour, cut the sheet into
+   single sprites, scaled them with nearest-neighbour sampling and centred each one
+   on its pivot.
 
-Conventions used by the game:
+2. "Tower Defense (top-down)" pack by Kenney Vleugels (www.kenney.nl), Creative
+   Commons Zero (CC0): http://creativecommons.org/publicdomain/zero/1.0/
+   Files: ground.png, road_*.png, blocked_*.png, spawn.png, base.png
+   These tiles are the fallback terrain: the game draws them when a map file has no
+   painted background in backgrounds/. road_*.png are four half-size terrain tiles
+   joined into one road piece per map tile; blocked_*.png are rock and bush tiles on
+   the grass tile.
+
+Conventions used by the game for every sprite:
 - 128 source pixels correspond to one map tile.
-- The centre of each picture is the point the game positions and rotates.
-- Pictures that have a direction (enemies, turrets, arrow) face east.
+- The centre of the picture is the point the game positions and rotates.
+- Pictures that have a direction face east.
+- A background in backgrounds/ covers the whole map and is named after its map file
+  (data/maps/level1.txt uses backgrounds/level1.png).

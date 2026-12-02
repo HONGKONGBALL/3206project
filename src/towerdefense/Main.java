@@ -7,8 +7,10 @@
  */
 package towerdefense;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import towerdefense.core.GameConfig;
@@ -28,7 +30,9 @@ public final class Main {
     /** Loads the level and schedules the window or a startup error on the EDT. */
     public static void main(String[] args) {
         try {
-            GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
+            File level = new File(GameConfig.LEVEL_FILE);
+            GameMap map = MapLoader.load(level);
+            loadBackground(level, map);
             Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
             World world = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
             world.enableAutoStart();
@@ -39,6 +43,18 @@ public final class Main {
                         JOptionPane.ERROR_MESSAGE);
                 System.exit(1);
             });
+        }
+    }
+
+    private static void loadBackground(File level, GameMap map) throws IOException {
+        String name = level.getName();
+        File file = new File(GameConfig.BACKGROUND_DIR, name.substring(0, name.lastIndexOf('.')) + ".png");
+        if (file.exists()) {
+            BufferedImage image = ImageIO.read(file);
+            if (image == null) {
+                throw new IOException("Cannot decode background " + file);
+            }
+            map.setBackground(image);
         }
     }
 }

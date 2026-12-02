@@ -9,6 +9,7 @@ package towerdefense.map;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.Renderable;
 import towerdefense.entity.Sprite;
@@ -19,6 +20,7 @@ public final class GameMap implements Renderable {
     private static final Sprite[] BLOCKED = {Sprite.BLOCKED_0, Sprite.BLOCKED_1, Sprite.BLOCKED_2};
     private final TileType[][] tiles;
     private final PathRoute route;
+    private BufferedImage background;
 
     /** Copies the validated terrain rows and stores their traced route. */
     public GameMap(TileType[][] tiles, PathRoute route) {
@@ -39,16 +41,22 @@ public final class GameMap implements Renderable {
         return route;
     }
 
-    /** Draws terrain sprites with their endpoint markers and faint grid lines. */
+    /** Sets the painted terrain for this level. */
+    public void setBackground(BufferedImage background) {
+        this.background = background;
+    }
+
+    /** Draws the terrain and its faint tile grid. */
     @Override
     public void render(Graphics2D g) {
         int size = GameConfig.TILE_SIZE;
+        if (background != null) {
+            g.drawImage(background, 0, 0, tiles[0].length * size, tiles.length * size, null);
+        }
         for (int row = 0; row < tiles.length; row++) {
             for (int col = 0; col < tiles[row].length; col++) {
-                terrainAt(col, row).draw(g, col + 0.5, row + 0.5, 0);
-                Sprite marker = getTile(col, row).getMarker();
-                if (marker != null) {
-                    marker.draw(g, col + 0.5, row + 0.5, 0);
+                if (background == null) {
+                    drawTile(g, col, row);
                 }
                 int x = col * size;
                 int y = row * size;
@@ -56,6 +64,14 @@ public final class GameMap implements Renderable {
                 g.drawLine(x, y, x + size - 1, y);
                 g.drawLine(x, y, x, y + size - 1);
             }
+        }
+    }
+
+    private void drawTile(Graphics2D g, int col, int row) {
+        terrainAt(col, row).draw(g, col + 0.5, row + 0.5, 0);
+        Sprite marker = getTile(col, row).getMarker();
+        if (marker != null) {
+            marker.draw(g, col + 0.5, row + 0.5, 0);
         }
     }
 

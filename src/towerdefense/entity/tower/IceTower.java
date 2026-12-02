@@ -12,7 +12,7 @@ import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.effect.SlowEffect;
 import towerdefense.entity.enemy.Enemy;
-import towerdefense.entity.fx.Burst;
+import towerdefense.entity.fx.SpriteEffect;
 import towerdefense.entity.fx.Particles;
 
 /** A stationary Ice turret that pulses around its centre. */
@@ -31,7 +31,7 @@ public final class IceTower extends Tower {
                 world.addEffect(Particles.frost(enemy.getX(), enemy.getY(), world.getHitVariant()));
             }
         }
-        world.addEffect(Burst.frost(getX(), getY(), getRange()));
+        world.addEffect(SpriteEffect.frost(getX(), getY(), getRange()));
     }
 
     @Override

@@ -21,7 +21,6 @@ public final class Burst extends VisualEffect {
     private static final Color DUST = new Color(218, 181, 135);
     private static final Color BASE_HIT = new Color(255, 74, 64);
     private static final Color BLAST = new Color(255, 151, 49);
-    private static final Color FROST = new Color(167, 225, 255);
     private final Color color;
     private final double startRadius;
     private final double endRadius;
@@ -37,11 +36,6 @@ public final class Burst extends VisualEffect {
     /** Creates a shell impact ring that reaches the damage radius. */
     public static Burst blast(double x, double y, double radius) {
         return new Burst(x, y, BLAST, 0, radius, GameConfig.BLAST_BURST_TIME);
-    }
-
-    /** Creates an Ice pulse that reaches the tower's range. */
-    public static Burst frost(double x, double y, double radius) {
-        return new Burst(x, y, FROST, 0, radius, GameConfig.FROST_BURST_TIME);
     }
 
     /** Creates a short flash at the tip of an Arrow tower's barrel. */

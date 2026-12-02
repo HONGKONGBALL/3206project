@@ -9,6 +9,7 @@ package towerdefense.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.EnemyFactory;
@@ -28,6 +29,8 @@ import towerdefense.map.TileType;
 
 /** The simulation shared by the game thread and the display. */
 public final class World {
+    // Neighbours in fusion priority order: north, east, south, west.
+    private static final int[][] FUSION_OFFSETS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final GameMap map;
     private Player player = new Player();
     private final WaveManager waves;
@@ -205,6 +208,43 @@ public final class World {
         tower.upgrade();
     }
 
+    /** Finds the first matching level-three neighbour in fusion priority order. */
+    public Optional<Tower> findFusionPartner(Tower tower) {
+        if (tower.getLevel() == GameConfig.MAX_TOWER_LEVEL) {
+            for (int[] offset : FUSION_OFFSETS) {
+                Tower partner = getTowerAt(tower.getCol() + offset[0], tower.getRow() + offset[1]);
+                if (partner != null && partner.getType() == tower.getType()
+                        && partner.getLevel() == GameConfig.MAX_TOWER_LEVEL) {
+                    return Optional.of(partner);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Merges the selected tower and its first eligible neighbour into one Elite tower. */
+    public void fuseTower(Tower tower) throws InvalidActionException {
+        checkTowerAction(tower);
+        if (tower.isElite()) {
+            throw new InvalidActionException("This tower is already Elite.");
+        }
+        if (tower.getLevel() < GameConfig.MAX_TOWER_LEVEL) {
+            throw new InvalidActionException("Upgrade this tower to level 3 before fusing.");
+        }
+        Tower partner = findFusionPartner(tower).orElseThrow(() ->
+                new InvalidActionException("Fusion needs an adjacent level 3 tower of the same type."));
+        tower.fuseWith(partner);
+        partner.markDead();
+        towers.commit();
+        showFusion(tower);
+        showFusion(partner);
+    }
+
+    private void showFusion(Tower tower) {
+        addEffect(Burst.dust(tower.getX(), tower.getY()));
+        addEffect(Particles.hit(tower.getX(), tower.getY(), hitVariant));
+    }
+
     /** Removes the selected tower and returns the gold credited to the player. */
     public int sellTower(Tower tower) throws InvalidActionException {
         checkTowerAction(tower);
@@ -263,7 +303,8 @@ public final class World {
             enemy.markDead();
             player.earn(enemy.getReward());
             player.addScore(enemy.getReward() * GameConfig.SCORE_PER_REWARD_GOLD);
-            addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(), enemy.getHeading()));
+            addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(),
+                    enemy.getHeading(), enemy.isMirrored()));
             addEffect(Particles.death(enemy.getX(), enemy.getY(), hitVariant));
             addEffect(Burst.death(enemy.getX(), enemy.getY()));
             addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), enemy.getReward()));

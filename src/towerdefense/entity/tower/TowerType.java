@@ -13,22 +13,27 @@ import towerdefense.entity.Sprite;
 
 /** The build choices available to the player. */
 public enum TowerType {
-    ARROW("Arrow", GameConfig.ARROW_COST, GameConfig.arrowRange(1), Sprite.TURRET_ARROW, ArrowTower::new),
-    CANNON("Cannon", GameConfig.CANNON_COST, GameConfig.cannonRange(1), Sprite.TURRET_CANNON, CannonTower::new),
-    ICE("Ice", GameConfig.ICE_COST, GameConfig.iceRange(1), Sprite.TURRET_ICE, IceTower::new);
+    ARROW("Arrow", GameConfig.ARROW_COST, GameConfig.arrowRange(1), Sprite.TURRET_ARROW,
+            Sprite.TURRET_ARROW_ELITE, ArrowTower::new),
+    CANNON("Cannon", GameConfig.CANNON_COST, GameConfig.cannonRange(1), Sprite.TURRET_CANNON,
+            Sprite.TURRET_CANNON_ELITE, CannonTower::new),
+    ICE("Ice", GameConfig.ICE_COST, GameConfig.iceRange(1), Sprite.TURRET_ICE,
+            Sprite.TURRET_ICE_ELITE, IceTower::new);
 
     private final String displayName;
     private final int cost;
     private final double range;
     private final Sprite turretSprite;
+    private final Sprite eliteTurretSprite;
     private final BiFunction<Integer, Integer, Tower> constructor;
 
-    TowerType(String displayName, int cost, double range, Sprite turretSprite,
+    TowerType(String displayName, int cost, double range, Sprite turretSprite, Sprite eliteTurretSprite,
               BiFunction<Integer, Integer, Tower> constructor) {
         this.displayName = displayName;
         this.cost = cost;
         this.range = range;
         this.turretSprite = turretSprite;
+        this.eliteTurretSprite = eliteTurretSprite;
         this.constructor = constructor;
     }
 
@@ -50,6 +55,11 @@ public enum TowerType {
     /** Returns the rotating turret image. */
     public Sprite getTurretSprite() {
         return turretSprite;
+    }
+
+    /** Returns the turret image for a fused tower. */
+    public Sprite getEliteTurretSprite() {
+        return eliteTurretSprite;
     }
 
     /** Constructs this kind of tower on the chosen tile. */

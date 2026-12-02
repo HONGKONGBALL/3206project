@@ -18,4 +18,10 @@ public final class Runner extends Enemy {
         super(route, wave, GameConfig.RUNNER_BASE_HP, GameConfig.RUNNER_SPEED,
                 GameConfig.RUNNER_REWARD, GameConfig.RUNNER_LIVES_COST, Sprite.ENEMY_RUNNER);
     }
+
+    /** Keeps this side-view sprite upright along the path. */
+    @Override
+    protected boolean turnsWithPath() {
+        return false;
+    }
 }

@@ -10,12 +10,15 @@ package towerdefense.ui;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.util.Optional;
+import towerdefense.core.GameConfig;
+import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
 
 /** Actions and range previews for the selected tower. */
 final class TowerMenu extends MapMenu<TowerMenu.Action> {
     enum Action {
-        UPGRADE("U"), TARGETING("T"), SELL("S");
+        UPGRADE("U"), TARGETING("T"), SELL("S"), FUSE("M");
 
         private final String key;
 
@@ -33,10 +36,12 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
         }
     }
 
+    private final World world;
     private Tower selected;
 
-    TowerMenu() {
+    TowerMenu(World world) {
         super(Action.values());
+        this.world = world;
     }
 
     void select(Tower tower) {
@@ -59,12 +64,22 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
         if (hovered == Action.UPGRADE && !selected.isMaxLevel()) {
             drawRange(g, selected.getNextRange(), true);
         }
+        if (hovered == Action.FUSE) {
+            Optional<Tower> partner = world.findFusionPartner(selected);
+            if (partner.isPresent()) {
+                drawRange(g, selected.getNextRange(), true);
+                int size = GameConfig.TILE_SIZE;
+                g.setColor(Color.YELLOW);
+                g.drawRect(partner.get().getCol() * size + 1, partner.get().getRow() * size + 1, size - 2, size - 2);
+            }
+        }
         drawRange(g, selected.getRange(), false);
     }
 
     @Override
     boolean isLocked(Action action) {
-        return (action == Action.UPGRADE && selected.isMaxLevel())
+        return (action == Action.FUSE && !world.findFusionPartner(selected).isPresent())
+                || (action == Action.UPGRADE && selected.isMaxLevel())
                 || (action == Action.TARGETING && !selected.aimsAtTargets());
     }
 
@@ -80,7 +95,19 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
 
     @Override
     String caption(Action action) {
+        if (action == Action.FUSE) {
+            if (selected.isElite()) {
+                return "DONE";
+            }
+            if (!selected.isMaxLevel()) {
+                return "LV 3";
+            }
+            return isLocked(action) ? "PAIR" : "Fuse";
+        }
         if (action == Action.UPGRADE) {
+            if (selected.isElite()) {
+                return "ELITE";
+            }
             return selected.isMaxLevel() ? "MAX" : selected.getUpgradeCost() + "g";
         }
         if (action == Action.TARGETING) {
@@ -98,6 +125,12 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
             g.drawOval(-6, -11, 12, 12);
             g.drawLine(-9, -5, 9, -5);
             g.drawLine(0, -14, 0, 4);
+        } else if (action == Action.FUSE) {
+            g.drawLine(-7, 3, 0, -4);
+            g.drawLine(7, 3, 0, -4);
+            g.drawLine(0, -4, 0, -12);
+            g.drawLine(0, -12, -3, -9);
+            g.drawLine(0, -12, 3, -9);
         } else {
             g.setColor(new Color(246, 201, 87));
             g.fillOval(-7, -12, 14, 14);

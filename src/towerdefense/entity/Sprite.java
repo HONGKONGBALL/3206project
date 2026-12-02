@@ -33,6 +33,8 @@ public enum Sprite {
     TURRET_ARROW("turret_arrow.png"), TURRET_CANNON("turret_cannon.png"), TURRET_ICE("turret_ice.png"),
     ENEMY_GRUNT("enemy_grunt.png"), ENEMY_RUNNER("enemy_runner.png"),
     ENEMY_TANK("enemy_tank.png"), ENEMY_BOSS("enemy_boss.png"),
+    TURRET_ARROW_ELITE("turret_arrow_elite.png"), TURRET_CANNON_ELITE("turret_cannon_elite.png"),
+    TURRET_ICE_ELITE("turret_ice_elite.png"), FROST_RING("frost_ring.png"),
     ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png");
 
     private final String fileName;
@@ -64,15 +66,26 @@ public enum Sprite {
 
     /** Draws the sprite at a multiple of its usual map size. */
     public void draw(Graphics2D g, double x, double y, double angle, double scale) {
-        drawImage(g, image, x, y, angle, scale);
+        draw(g, x, y, angle, scale, false);
+    }
+
+    /** Draws a scaled sprite, optionally mirrored across its local vertical axis. */
+    public void draw(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored) {
+        drawImage(g, image, x, y, angle, scale, mirrored);
     }
 
     /** Draws the opaque parts of the image in the given colour and opacity. */
     public void drawTinted(Graphics2D g, double x, double y, double angle, double scale, Color tint, double alpha) {
+        drawTinted(g, x, y, angle, scale, tint, alpha, false);
+    }
+
+    /** Draws the tinted silhouette with the same facing as the sprite. */
+    public void drawTinted(Graphics2D g, double x, double y, double angle, double scale,
+                           Color tint, double alpha, boolean mirrored) {
         BufferedImage silhouette = silhouettes.computeIfAbsent(tint, this::makeSilhouette);
         Composite original = g.getComposite();
         g.setComposite(AlphaComposite.SrcOver.derive((float) alpha));
-        drawImage(g, silhouette, x, y, angle, scale);
+        drawImage(g, silhouette, x, y, angle, scale, mirrored);
         g.setComposite(original);
     }
 
@@ -87,12 +100,13 @@ public enum Sprite {
         return result;
     }
 
-    private void drawImage(Graphics2D g, BufferedImage picture, double x, double y, double angle, double scale) {
+    private void drawImage(Graphics2D g, BufferedImage picture, double x, double y, double angle,
+                           double scale, boolean mirrored) {
         AffineTransform original = g.getTransform();
         double pixelScale = scale * GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
         g.translate(x * GameConfig.TILE_SIZE, y * GameConfig.TILE_SIZE);
         g.rotate(angle);
-        g.scale(pixelScale, pixelScale);
+        g.scale(mirrored ? -pixelScale : pixelScale, pixelScale);
         g.translate(-image.getWidth() / 2.0, -image.getHeight() / 2.0);
         g.drawImage(picture, 0, 0, null);
         g.setTransform(original);
