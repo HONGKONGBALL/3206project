@@ -57,6 +57,10 @@ public final class ClimbSimulation {
         tests.patterns();
         new ClimbCombatChecks(tests.map).run();
         new ClimbTimingChecks(tests.map).run();
+        WeaponChecks.run();
+        TowerChecks.run();
+        CommerceChecks.run();
+        new ResolverChecks().run();
         System.out.println("ALL CLIMB TESTS PASSED");
     }
 

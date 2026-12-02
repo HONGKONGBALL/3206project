@@ -7,9 +7,13 @@
  */
 package towerdefense.core;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import towerdefense.climb.ClimbConfig;
 import towerdefense.climb.enemy.ClimbEnemy;
+import towerdefense.climb.tower.ClimbAuras;
+import towerdefense.climb.tower.FireField;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.DamageKind;
@@ -26,6 +30,9 @@ final class WorldCombat {
     private final World world;
     private final List<GameListener> listeners;
     private final List<Enemy> births = new ArrayList<>();
+    private final FireField fire = new FireField();
+    private final ArrayDeque<Enemy> deaths = new ArrayDeque<>();
+    private boolean resolvingDeaths;
     private boolean climbCombat;
     private int nextSpawnId;
     private int hitVariant;
@@ -50,6 +57,10 @@ final class WorldCombat {
         return births.isEmpty() && enemies.getObjects().isEmpty();
     }
 
+    FireField getFireField() {
+        return fire;
+    }
+
     void clearProjectiles() {
         projectiles.clear();
     }
@@ -57,6 +68,8 @@ final class WorldCombat {
     void clear() {
         enemies.clear();
         births.clear();
+        deaths.clear();
+        fire.clear();
         nextSpawnId = 0;
         hitVariant = 0;
         towers.clear();
@@ -112,9 +125,25 @@ final class WorldCombat {
         damageEnemy(enemy, amount, DamageKind.HIT, null);
     }
 
+    /** Applies first-hit rules to a direct strike at the moment of contact. */
+    void strike(Enemy enemy, double amount, DamageKind kind, Tower source) {
+        if (enemy.isTargetable()) {
+            if (enemy.getStatus().consumeFirstHit()) {
+                amount = world.getModifier().firstHitDamage(amount);
+            }
+            if (amount > 0) {
+                damageEnemy(enemy, amount, kind, source);
+            }
+        }
+    }
+
     /** Resolves a sourced hit using the floor's execution threshold. */
     void damageEnemy(Enemy enemy, double amount, DamageKind kind, Tower source) {
         if (!enemy.isTargetable()) {
+            return;
+        }
+        if (kind != DamageKind.HIT) {
+            enemy.takeDamage(amount, kind, source, world.getModifier().executionThreshold(enemy));
             return;
         }
         hitVariant++;
@@ -124,8 +153,30 @@ final class WorldCombat {
     }
 
     private void enemyKilled(Enemy enemy) {
-        enemy.onDeath(world);
+        deaths.addLast(enemy);
+        if (!resolvingDeaths) {
+            resolvingDeaths = true;
+            while (!deaths.isEmpty()) {
+                settleKill(deaths.removeFirst());
+            }
+            resolvingDeaths = false;
+        }
+    }
+
+    private int bounty(Enemy enemy) {
+        if (enemy.isSummoned()) {
+            return 0;
+        }
         int gold = world.getModifier().killReward(enemy.getReward());
+        Tower killer = enemy.getKiller();
+        if (climbCombat && killer != null && killer.isAlive() && ClimbAuras.tithe(world, killer)) {
+            gold += ClimbConfig.TITHE_GOLD;
+        }
+        return gold;
+    }
+
+    private void settleKill(Enemy enemy) {
+        int gold = bounty(enemy);
         world.getPlayer().earn(gold);
         world.getPlayer().addScore(enemy.getScoreGold() * GameConfig.SCORE_PER_REWARD_GOLD);
         addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(),
@@ -133,6 +184,9 @@ final class WorldCombat {
         addEffect(Particles.death(enemy.getX(), enemy.getY(), hitVariant));
         addEffect(Burst.death(enemy.getX(), enemy.getY()));
         addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), gold));
+        enemy.getStatus().spreadPoison(world);
+        world.getModifier().deathEffect(enemy, world);
+        enemy.onDeath(world);
         for (GameListener listener : listeners) {
             listener.onEnemyKilled(enemy);
         }
@@ -145,8 +199,12 @@ final class WorldCombat {
 
     /** Queues the shell impact effects and announces the blast to listeners. */
     void blast(double x, double y) {
+        blast(x, y, world.getModifier().blastRadius(GameConfig.BLAST_RADIUS));
+    }
+
+    void blast(double x, double y, double radius) {
         addEffect(SpriteEffect.explosion(x, y));
-        addEffect(Burst.blast(x, y, world.getModifier().blastRadius(GameConfig.BLAST_RADIUS)));
+        addEffect(Burst.blast(x, y, radius));
         addEffect(Particles.debris(x, y, hitVariant));
         for (GameListener listener : listeners) {
             listener.onBlast(x, y);
@@ -192,10 +250,17 @@ final class WorldCombat {
                 enemy.resolveAbility(world);
             }
         }
+        ClimbAuras.evaluate(world);
         projectiles.updateAll(dt, world);
         towers.updateAll(dt, world);
         for (Enemy enemy : getEnemies()) {
             enemy.applyPoison(world);
+        }
+        fire.update(world);
+        for (Enemy enemy : getEnemies()) {
+            if (enemy.isTargetable()) {
+                ClimbAuras.damage(world, enemy);
+            }
         }
         for (Enemy enemy : getEnemies()) {
             if (enemy.isAlive()) {

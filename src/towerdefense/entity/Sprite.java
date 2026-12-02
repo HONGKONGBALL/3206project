@@ -23,6 +23,23 @@ import towerdefense.core.GameConfig;
 
 /** The sprite images used by the game. */
 public enum Sprite {
+    BALLISTA_MASTERED("towers/ballista_mastered.png"),
+    BALLISTA("towers/ballista.png"),
+    TESLA_COIL_MASTERED("towers/tesla_coil_mastered.png"),
+    TESLA_COIL("towers/tesla_coil.png"),
+    CHILL_BEACON_MASTERED("towers/chill_beacon_mastered.png"),
+    CHILL_BEACON("towers/chill_beacon.png"),
+    BOMBARD_MASTERED("towers/bombard_mastered.png"),
+    BOMBARD("towers/bombard.png"),
+    VENOM_SPIRE_MASTERED("towers/venom_spire_mastered.png"),
+    VENOM_SPIRE("towers/venom_spire.png"),
+    WAR_BANNER_MASTERED("towers/war_banner_mastered.png"),
+    WAR_BANNER("towers/war_banner.png"),
+    RAILGUN("towers/railgun.png"),
+    SIEGE_ENGINE("towers/siege_engine.png"),
+    ARC_BLIGHT("towers/arc_blight.png"),
+    CRYO_MORTAR("towers/cryo_mortar.png"),
+    FROSTBITE_SPIRE("towers/frostbite_spire.png"),
     GOBLIN("enemies/goblin.png"),
     DIRE_WOLF("enemies/dire_wolf.png"),
     SHAMAN("enemies/shaman.png"),

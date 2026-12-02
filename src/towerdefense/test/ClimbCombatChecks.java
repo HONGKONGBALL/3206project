@@ -207,7 +207,7 @@ final class ClimbCombatChecks {
         Enemy warden = world.getEnemies().get(0);
         assert warden.endsRunAtGate() && world.getEnemies().size() == 3;
         for (Enemy ghost : world.getEnemies().subList(1, 3)) {
-            assert ghost.getReward() == 10 && ghost.getScoreGold() == 0 && ghost.getRoute() == warden.getRoute();
+            assert ghost.getReward() == 0 && ghost.getScoreGold() == 0 && ghost.getRoute() == warden.getRoute();
             near(ghost.getExactHp(), 140);
             near(ghost.getDistanceTravelled(), 8 * .45 + ghost.getSpeed() * GameConfig.STEP);
         }
@@ -265,7 +265,7 @@ final class ClimbCombatChecks {
         world.update(GameConfig.STEP);
         assert world.getEnemies().size() == 2;
         for (Enemy ghost : world.getEnemies()) {
-            assert ghost.getSprite() == Sprite.WRAITH && ghost.getReward() == 10 && ghost.getScoreGold() == 0;
+            assert ghost.getSprite() == Sprite.WRAITH && ghost.getReward() == 0 && ghost.getScoreGold() == 0;
             assert ghost.getHp() == Math.round(140 * (1 + .14 * 9));
             near(ghost.getDistanceTravelled(), boss.getDistanceTravelled() + ghost.getSpeed() * GameConfig.STEP);
         }

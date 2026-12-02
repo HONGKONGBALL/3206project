@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import towerdefense.climb.ClimbConfig.Form;
+import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.FireField;
+import towerdefense.climb.tower.Mastery;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.enemy.DamageKind;
@@ -29,6 +32,8 @@ import towerdefense.map.GameMap;
 /** The simulation shared by the game thread and the display. */
 public final class World {
     private final GameMap map;
+    private final List<TowerType> buildTypes;
+    private final boolean climbBattle;
     private final Modifier modifier;
     private final int startingGold;
     private final int startingLives;
@@ -49,7 +54,22 @@ public final class World {
     /** Creates a world with the supplied rules, initial resources and enemy level offset. */
     public World(GameMap map, List<SpawnGroup> groups, Modifier modifier, int startingGold,
                  int startingLives, int enemyLevelOffset) {
-        boolean climbCombat = map.hasDeclaredLanes() || groups.stream().anyMatch(g -> g.getType() instanceof Form);
+        this(map, groups, modifier, startingGold, startingLives, enemyLevelOffset,
+                List.of(TowerType.campaignTypes()), false);
+    }
+
+    /** Creates a climb floor with its supplied blueprints, resources and active countdown. */
+    public static World climb(GameMap map, List<SpawnGroup> groups, Modifier modifier, int floor,
+                              int lives, boolean leanCoffers, List<TowerType> unlocked) {
+        return new World(map, groups, modifier, ClimbEconomy.startingGold(floor, leanCoffers), lives,
+                0, unlocked, true);
+    }
+
+    private World(GameMap map, List<SpawnGroup> groups, Modifier modifier, int startingGold,
+                  int startingLives, int enemyLevelOffset, List<TowerType> buildTypes, boolean climbBattle) {
+        this.buildTypes = List.copyOf(buildTypes);
+        this.climbBattle = climbBattle;
+        boolean climbCombat = climbBattle || map.hasDeclaredLanes() || groups.stream().anyMatch(g -> g.getType() instanceof Form);
         combat = new WorldCombat(this, towers, listeners, climbCombat);
         this.map = map;
         this.modifier = modifier;
@@ -58,57 +78,48 @@ public final class World {
         player = new Player(startingGold, startingLives, 0);
         waves = new WaveManager(groups, new EnemyFactory(map.getLanes(), modifier, enemyLevelOffset));
         session = new WaveSession(this, combat, waves, listeners);
+        if (climbBattle) {
+            session.enableAutoStart();
+        }
         addListener(stats);
     }
 
-    boolean usesClimbOrder() {
-        return combat.usesClimbOrder();
-    }
+    /** Returns the buildable types in menu and keyboard order. */
+    public List<TowerType> getBuildTypes() { return buildTypes; }
+
+    boolean isClimbBattle() { return climbBattle; }
+
+    boolean usesClimbOrder() { return combat.usesClimbOrder(); }
 
     /** Registers a listener after all previously registered listeners. */
-    public void addListener(GameListener listener) {
-        listeners.add(listener);
-    }
+    public void addListener(GameListener listener) { listeners.add(listener); }
 
     /** Returns the game's event counters. */
-    public GameStats getStats() {
-        return stats;
-    }
+    public GameStats getStats() { return stats; }
 
     /** Returns the most recently started wave number. */
-    public int getCurrentWave() {
-        return waves.getCurrentWave();
-    }
+    public int getCurrentWave() { return waves.getCurrentWave(); }
 
     /** Returns the scheduled spawn groups for a wave in file order. */
-    public List<SpawnGroup> getWaveGroups(int wave) {
-        return waves.getGroups(wave);
-    }
+    public List<SpawnGroup> getWaveGroups(int wave) { return waves.getGroups(wave); }
+
+    /** Returns whether every scheduled member of the current wave has spawned. */
+    public boolean isSpawningFinished() { return waves.isSpawningFinished(); }
 
     /** Returns the number of waves in the level. */
-    public int getTotalWaves() {
-        return waves.getTotalWaves();
-    }
+    public int getTotalWaves() { return waves.getTotalWaves(); }
 
     /** Enables automatic wave starts after the build countdown. */
-    public void enableAutoStart() {
-        session.enableAutoStart();
-    }
+    public void enableAutoStart() { session.enableAutoStart(); }
 
     /** Returns the countdown in simulation seconds, or zero when automatic starts are off. */
-    public double getSecondsToNextWave() {
-        return session.getSecondsToNextWave();
-    }
+    public double getSecondsToNextWave() { return session.getSecondsToNextWave(); }
 
     /** Starts the next wave during the build phase. */
-    public void startNextWave() {
-        session.startNextWave();
-    }
+    public void startNextWave() { session.startNextWave(); }
 
     /** Pauses active play or resumes the phase that was paused. */
-    public void togglePause() {
-        session.togglePause();
-    }
+    public void togglePause() { session.togglePause(); }
 
     /** Starts a fresh game on the same level after victory or defeat. */
     public void restart() {
@@ -117,11 +128,15 @@ public final class World {
         }
         player = new Player(startingGold, startingLives, 0);
         combat.clear();
+        building.reset();
         stats.reset();
         session.restart();
     }
 
     private void requireBuildPhase() throws InvalidActionException {
+        if (climbBattle) {
+            throw new InvalidActionException("Game saves are available in the campaign.");
+        }
         if (getState() != GameState.BUILD) {
             throw new InvalidActionException("Saving and loading require the build phase.");
         }
@@ -156,84 +171,62 @@ public final class World {
     }
 
     /** Returns the rules active in this world. */
-    public Modifier getModifier() {
-        return modifier;
-    }
+    public Modifier getModifier() { return modifier; }
 
     /** Returns the price of placing a tower. */
-    public int getBuildCost(TowerType type) {
-        return modifier.buildCost(type, type.getCost());
+    public int getBuildCost(TowerType type) { return building.buildCost(type); }
+
+    /** Returns the intrinsic range of a newly built tower. */
+    public double getBuildRange(TowerType type) {
+        return type.isClimb() ? type.create(0, 0, modifier).getRange() : modifier.towerRange(type, type.getRange());
     }
 
-    /** Returns the range of a newly built tower. */
-    public double getBuildRange(TowerType type) {
-        return modifier.towerRange(type, type.getRange());
+    /** Returns the placement preview range, including neighbouring banner bonuses. */
+    public double getBuildRange(TowerType type, int col, int row) {
+        if (!type.isClimb()) { return getBuildRange(type); }
+        ClimbTower preview = (ClimbTower) type.create(col, row, modifier);
+        preview.resetClock(this, false);
+        return preview.getRange();
     }
 
     /** Returns the gold bonus paid for the most recently cleared wave. */
-    public int getLastWaveBonus() {
-        return session.getLastWaveBonus();
-    }
+    public int getLastWaveBonus() { return session.getLastWaveBonus(); }
 
     /** Returns the loaded map. */
-    public GameMap getMap() {
-        return map;
-    }
+    public GameMap getMap() { return map; }
 
     /** Returns the player who owns this game's resources. */
-    public Player getPlayer() {
-        return player;
-    }
+    public Player getPlayer() { return player; }
 
     /** Returns the current game phase. */
-    public GameState getState() {
-        return session.getState();
-    }
+    public GameState getState() { return session.getState(); }
 
     /** Returns a read-only view of the enemies in insertion order. */
-    public List<Enemy> getEnemies() {
-        return combat.getEnemies();
-    }
+    public List<Enemy> getEnemies() { return combat.getEnemies(); }
 
     /** Adds an enemy between frames or during the spawn step. */
-    public void addEnemy(Enemy enemy) {
-        combat.addEnemy(enemy);
-    }
+    public void addEnemy(Enemy enemy) { combat.addEnemy(enemy); }
 
     /** Queues a split or summon for the frame boundary before wave clearance. */
-    public void queueEnemy(Enemy enemy) {
-        combat.queueEnemy(enemy);
-    }
+    public void queueEnemy(Enemy enemy) { combat.queueEnemy(enemy); }
 
     /** Returns a read-only view of towers in placement order. */
-    public List<Tower> getTowers() {
-        return combat.getTowers();
-    }
+    public List<Tower> getTowers() { return combat.getTowers(); }
 
     /** Returns a read-only view of projectiles in launch order. */
-    public List<Projectile> getProjectiles() {
-        return combat.getProjectiles();
-    }
+    public List<Projectile> getProjectiles() { return combat.getProjectiles(); }
 
     /** Queues a projectile to join at the end of this frame. */
-    public void addProjectile(Projectile projectile) {
-        combat.addProjectile(projectile);
-    }
+    public void addProjectile(Projectile projectile) { combat.addProjectile(projectile); }
 
     /** Queues an effect for the end of the simulation step. */
-    public void addEffect(VisualEffect effect) {
-        combat.addEffect(effect);
-    }
+    public void addEffect(VisualEffect effect) { combat.addEffect(effect); }
 
     /** Returns a read-only view of active effects in drawing order. */
-    public List<VisualEffect> getEffects() {
-        return combat.getEffects();
-    }
+    public List<VisualEffect> getEffects() { return combat.getEffects(); }
 
     /** Returns whether the tile is buildable and unoccupied. */
-    public boolean canPlace(int col, int row) {
-        return building.canPlace(col, row);
-    }
+    public boolean canPlace(int col, int row) { return building.canPlace(col, row); }
 
     /** Reports the reason a tile cannot be used for building. */
     public void checkPlacement(int col, int row) throws InvalidPlacementException {
@@ -251,10 +244,21 @@ public final class World {
         building.upgradeTower(tower);
     }
 
-    /** Finds the first matching level-three neighbour in fusion priority order. */
-    public Optional<Tower> findFusionPartner(Tower tower) {
-        return building.findFusionPartner(tower);
+    /** Returns the climb transactions and their live previews. */
+    public TowerActions getTowerActions() { return building; }
+
+    /** Buys a permanent mastery on a level-three climb tower. */
+    public void masterTower(Tower tower, Mastery mastery) throws InvalidActionException, InsufficientGoldException {
+        building.masterTower(tower, mastery);
     }
+
+    /** Fuses a chosen pair and returns the result on the selected tile. */
+    public Tower fuseTowers(Tower selected, Tower partner) throws InvalidActionException, InsufficientGoldException {
+        return building.fuseTowers(selected, partner);
+    }
+
+    /** Finds the first matching level-three neighbour in fusion priority order. */
+    public Optional<Tower> findFusionPartner(Tower tower) { return building.findFusionPartner(tower); }
 
     /** Merges the selected tower and its first eligible neighbour into one Elite tower. */
     public void fuseTower(Tower tower) throws InvalidActionException {
@@ -267,37 +271,32 @@ public final class World {
     }
 
     /** Returns the tower on the given tile, or null for an empty tile. */
-    public Tower getTowerAt(int col, int row) {
-        return building.getTowerAt(col, row);
-    }
+    public Tower getTowerAt(int col, int row) { return building.getTowerAt(col, row); }
 
     /** Applies damage and credits the player once when a living enemy is defeated. */
-    public void damageEnemy(Enemy enemy, int amount) {
-        combat.damageEnemy(enemy, amount);
-    }
+    public void damageEnemy(Enemy enemy, int amount) { combat.damageEnemy(enemy, amount); }
 
     /** Resolves a sourced hit using the floor's execution threshold. */
-    public void damageEnemy(Enemy enemy, double amount, DamageKind kind, Tower source) {
-        combat.damageEnemy(enemy, amount, kind, source);
-    }
+    public void damageEnemy(Enemy enemy, double amount, DamageKind kind, Tower source) { combat.damageEnemy(enemy, amount, kind, source); }
+
+    /** Returns the floor's active ground fires. */
+    public FireField getFireField() { return combat.getFireField(); }
+
+    /** Resolves a tower strike, including a direct poison dose with zero impact damage. */
+    public void strike(Enemy enemy, double amount, DamageKind kind, Tower source) { combat.strike(enemy, amount, kind, source); }
 
     /** Returns the current hit number for visual patterns. */
-    public int getHitVariant() {
-        return combat.getHitVariant();
-    }
+    public int getHitVariant() { return combat.getHitVariant(); }
 
     /** Queues the shell impact effects and announces the blast to listeners. */
-    public void blast(double x, double y) {
-        combat.blast(x, y);
-    }
+    public void blast(double x, double y) { combat.blast(x, y); }
+
+    /** Shows an impact with the specified blast radius in tiles. */
+    public void blast(double x, double y, double radius) { combat.blast(x, y, radius); }
 
     /** Charges the escape cost and marks the enemy for removal. */
-    public void enemyEscaped(Enemy enemy) {
-        combat.enemyEscaped(enemy);
-    }
+    public void enemyEscaped(Enemy enemy) { combat.enemyEscaped(enemy); }
 
     /** Advances the active simulation by dt seconds and resolves the end of the frame. */
-    public void update(double dt) {
-        session.update(dt);
-    }
+    public void update(double dt) { session.update(dt); }
 }

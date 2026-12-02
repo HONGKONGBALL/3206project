@@ -129,15 +129,15 @@ public final class GamePanel extends JPanel {
 
     private void handleKey(int key) {
         int index = key - KeyEvent.VK_1;
-        TowerType[] types = TowerType.values();
-        if (index >= 0 && index < types.length) {
+        java.util.List<TowerType> types = world.getBuildTypes();
+        if (index >= 0 && index < types.size()) {
             synchronized (world) {
                 if (buildingAllowed()) {
                     if (menu.getTile() == null && pointer != null) {
                         openBuildMenu(tileAt(pointer));
                     }
                     if (menu.getTile() != null) {
-                        build(types[index]);
+                        build(types.get(index));
                     }
                 }
             }
@@ -238,7 +238,8 @@ public final class GamePanel extends JPanel {
                 closeMenus();
                 sidePanel.showMessage(name + " sold for " + refund + " gold.");
             } else if (towerMenu.isLocked(action)) {
-                sidePanel.showMessage("Ice towers affect every enemy in range.");
+                sidePanel.showMessage(tower.getType() == TowerType.ICE ? "Ice towers affect every enemy in range."
+                        : "This tower uses automatic targeting.");
             } else {
                 tower.cycleTargeting();
                 sidePanel.showMessage("Targeting: " + tower.getTargeting().getDisplayLabel() + ".");

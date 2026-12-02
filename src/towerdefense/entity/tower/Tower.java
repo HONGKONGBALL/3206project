@@ -50,13 +50,12 @@ public abstract class Tower extends GameObject {
 
     /** Advances the cooldown and attacks if a living enemy is within range. */
     @Override
-    public final void update(double dt, World world) {
+    public void update(double dt, World world) {
         if (isFrozen()) {
             return;
         }
         cooldown = Math.max(0, cooldown - dt);
-        buildAge = Math.min(GameConfig.BUILD_POP_TIME, buildAge + dt);
-        recoilLeft = Math.max(0, recoilLeft - dt);
+        advanceAppearance(dt);
         List<Enemy> inRange = new ArrayList<>();
         for (Enemy enemy : world.getEnemies()) {
             if (enemy.isTargetable() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= getRange()) {
@@ -75,6 +74,22 @@ public abstract class Tower extends GameObject {
         } else if (aimsAtTargets()) {
             targeting.select(inRange, this).ifPresent(this::aimAt);
         }
+    }
+
+    /** Advances the build and firing animations. */
+    protected void advanceAppearance(double dt) {
+        buildAge = Math.min(GameConfig.BUILD_POP_TIME, buildAge + dt);
+        recoilLeft = Math.max(0, recoilLeft - dt);
+    }
+
+    /** Starts the turret recoil animation. */
+    protected void recoil() {
+        recoilLeft = GameConfig.RECOIL_TIME;
+    }
+
+    /** Sets the current target-selection rule. */
+    protected void setTargeting(Targeting mode) {
+        targeting = mode;
     }
 
     /** Suspends attacks and aura projection for the longest remaining freeze. */
@@ -111,6 +126,9 @@ public abstract class Tower extends GameObject {
         return true;
     }
 
+    /** Returns whether the player can change this tower's targeting strategy. */
+    public boolean hasTargetModes() { return aimsAtTargets(); }
+
     /** Returns the selected targeting mode. */
     public Targeting getTargeting() {
         return targeting;
@@ -129,11 +147,19 @@ public abstract class Tower extends GameObject {
         double scale = buildScale();
         double recoil = GameConfig.RECOIL_DISTANCE * recoilLeft / GameConfig.RECOIL_TIME;
         Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
-        Sprite turret = isElite() ? type.getEliteTurretSprite() : type.getTurretSprite();
+        Sprite turret = usesUpgradedSprite() ? type.getEliteTurretSprite() : type.getTurretSprite();
         turret.draw(g, getX() - recoil * Math.cos(aimAngle),
                 getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
         int center = (int) Math.round(getX() * GameConfig.TILE_SIZE);
         int top = (row + 1) * GameConfig.TILE_SIZE - 8;
+        drawRank(g, center, top);
+    }
+
+    /** Selects the upgraded sprite variant. */
+    protected boolean usesUpgradedSprite() { return isElite(); }
+
+    /** Draws the rank indicator beneath the tower. */
+    protected void drawRank(Graphics2D g, int center, int top) {
         if (isElite()) {
             drawStar(g, center, top + 1);
             return;

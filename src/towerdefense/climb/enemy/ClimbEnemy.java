@@ -50,10 +50,22 @@ public abstract class ClimbEnemy extends Enemy {
         return form.isBoss();
     }
 
+    /** Reports the origin of the spawn for gold and score accounting. */
+    @Override
+    public boolean isSummoned() {
+        return summoned;
+    }
+
+    /** Returns the bounty for a scheduled or split enemy. */
+    @Override
+    public int getReward() {
+        return summoned ? 0 : super.getReward();
+    }
+
     /** Returns the kill score basis for a regular, split or summoned spawn. */
     @Override
     public int getScoreGold() {
-        return summoned ? 0 : super.getReward();
+        return getReward();
     }
 
     @Override

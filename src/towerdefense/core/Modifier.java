@@ -8,6 +8,7 @@
 package towerdefense.core;
 
 import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 
 /** Supplies rule adjustments for one game. */
@@ -77,5 +78,74 @@ public class Modifier {
     /** Returns the enemy movement speed multiplier under these rules. */
     public double enemySpeed(double factor) {
         return factor;
+    }
+
+    /** Adjusts the first successful tower purchase on this floor. */
+    public int firstBuildCost(int cost) {
+        return cost;
+    }
+
+    /** Returns the price of a mastery. */
+    public int masteryCost(int cost) {
+        return cost;
+    }
+
+    /** Returns the fee for a climb fusion. */
+    public int fusionCost(int cost) {
+        return cost;
+    }
+
+    /** Adjusts the gold earned for a qualifying early call. */
+    public int earlyCallBonus(int bonus) {
+        return bonus;
+    }
+
+    /** Returns the number of victims a limited bolt can pierce. */
+    public int boltPierce(int count) {
+        return count;
+    }
+
+    /** Returns the number of additional lightning targets. */
+    public int lightningJumps(int count) {
+        return count;
+    }
+
+    /** Returns the full duration of an applied dose. */
+    public double poisonDuration(double seconds) {
+        return seconds;
+    }
+
+    /** Returns the duration of a timed movement impairment. */
+    public double controlDuration(double seconds) {
+        return seconds;
+    }
+
+    /** Returns the speed bonus projected by a banner. */
+    public double bannerBonus(double bonus) {
+        return bonus;
+    }
+
+    /** Returns the radius of a projected aura. */
+    public double auraRadius(TowerType type, double radius) {
+        return radius;
+    }
+
+    /** Resolves outgoing damage using the firing tower and current board. */
+    public double outgoingDamage(Tower source, World world, double amount) {
+        return amount;
+    }
+
+    /** Adds attack speed contributions for this tower on the current board. */
+    public double attackSpeedBonus(Tower source, World world, double bonus) {
+        return bonus;
+    }
+
+    /** Adjusts the first direct tower hit on a victim. */
+    public double firstHitDamage(double amount) {
+        return amount;
+    }
+
+    /** Resolves a queued death effect with the deceased enemy's final position and credit. */
+    public void deathEffect(Enemy enemy, World world) {
     }
 }

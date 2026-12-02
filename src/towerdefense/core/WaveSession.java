@@ -7,6 +7,7 @@
  */
 package towerdefense.core;
 
+import towerdefense.climb.ClimbConfig;
 import java.util.List;
 import towerdefense.entity.fx.FloatingText;
 
@@ -58,8 +59,17 @@ final class WaveSession {
     /** Starts the next wave during the build phase. */
     void startNextWave() {
         if (state == GameState.BUILD) {
-            // Start each wave with the same projectile state as a restored build phase.
-            combat.clearProjectiles();
+            if (world.isClimbBattle()) {
+                boolean first = waves.getCurrentWave() == 0;
+                double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
+                if (secondsToNextWave + GameConfig.TIME_EPSILON >= half) {
+                    int bonus = first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL;
+                    world.getPlayer().earn(world.getModifier().earlyCallBonus(bonus));
+                }
+            } else {
+                // Campaign saves resume with an empty projectile list.
+                combat.clearProjectiles();
+            }
             waves.startNextWave();
             secondsToNextWave = 0;
             state = GameState.WAVE;
@@ -117,7 +127,8 @@ final class WaveSession {
 
     private void clearWave() {
         int wave = waves.getCurrentWave();
-        int bonus = GameConfig.WAVE_GOLD_BASE + GameConfig.WAVE_GOLD_PER_WAVE * wave;
+        int base = world.isClimbBattle() ? ClimbConfig.WAVE_BASE : GameConfig.WAVE_GOLD_BASE;
+        int bonus = base + GameConfig.WAVE_GOLD_PER_WAVE * wave;
         lastWaveBonus = world.getModifier().waveBonus(bonus, world.getPlayer().getGold());
         world.getPlayer().earn(lastWaveBonus);
         world.getPlayer().addScore(GameConfig.SCORE_PER_WAVE * wave);

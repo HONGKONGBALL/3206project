@@ -12,6 +12,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.util.List;
 import towerdefense.core.GameConfig;
 
 /** Shared drawing and pointer handling for a row of map actions. */
@@ -21,13 +22,19 @@ abstract class MapMenu<E extends Enum<E>> {
     private static final int SPACING = 54;
     private static final int MARGIN = 27;
     private static final long OPEN_NANOS = 120_000_000L;
-    private final E[] options;
+    private final List<E> options;
+    private final int columns;
     private Point tile;
     private E hovered;
     private long openedAt;
 
     MapMenu(E[] options) {
-        this.options = options;
+        this(options, options.length);
+    }
+
+    MapMenu(E[] options, int maxColumns) {
+        this.options = List.of(options);
+        columns = Math.min(maxColumns, options.length);
     }
 
     void open(Point selectedTile) {
@@ -46,14 +53,17 @@ abstract class MapMenu<E extends Enum<E>> {
     }
 
     private Point center(E option) {
-        int span = (options.length - 1) * SPACING;
+        int index = options.indexOf(option);
+        int span = (columns - 1) * SPACING;
+        int height = ((options.size() - 1) / columns) * SPACING;
         int first = tile.x * TILE + TILE / 2 - span / 2;
         first = Math.max(MARGIN, Math.min(first, GameConfig.MAP_COLS * TILE - MARGIN - span));
-        int y = tile.y * TILE - MARGIN;
+        int y = tile.y * TILE - MARGIN - height;
         if (y < MARGIN) {
             y = (tile.y + 1) * TILE + MARGIN;
         }
-        return new Point(first + option.ordinal() * SPACING, y);
+        y = Math.max(MARGIN, Math.min(y, GameConfig.MAP_ROWS * TILE - MARGIN - height));
+        return new Point(first + index % columns * SPACING, y + index / columns * SPACING);
     }
 
     private double optionScale(E option) {

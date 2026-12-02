@@ -27,6 +27,9 @@ public final class EnemyStatus {
     private double poisonRate;
     private boolean corrosive;
     private Tower poisonSource;
+    private boolean plague;
+    private double doseDuration;
+    private boolean firstHit = true;
 
     EnemyStatus(Enemy owner) {
         this.owner = owner;
@@ -49,6 +52,11 @@ public final class EnemyStatus {
 
     /** Applies a stronger dose or transfers ownership on an equal-strength refresh. */
     public void poison(double dps, double seconds, boolean corrosion, Tower source) {
+        poison(dps, seconds, corrosion, source, false);
+    }
+
+    /** Records dose strength, lifetime, mastery and the tower credited for its damage. */
+    public void poison(double dps, double seconds, boolean corrosion, Tower source, boolean spreads) {
         if (!owner.isTargetable() || (poisonUntil > age && dps < poisonRate)) {
             return;
         }
@@ -56,6 +64,27 @@ public final class EnemyStatus {
         poisonRate = dps;
         corrosive = corrosion;
         poisonSource = source;
+        doseDuration = seconds;
+        plague = spreads;
+    }
+
+    /** Relays an active Plague dose from a dying enemy with its full original duration. */
+    public void spreadPoison(World world) {
+        if (plague && poisonUntil > age) {
+            for (Enemy enemy : world.getEnemies()) {
+                if (enemy.isTargetable() && Math.hypot(enemy.getX() - owner.getX(), enemy.getY() - owner.getY())
+                        <= ClimbConfig.PLAGUE_RADIUS) {
+                    enemy.getStatus().poison(poisonRate, doseDuration, corrosive, poisonSource, true);
+                }
+            }
+        }
+    }
+
+    /** Consumes the first tower-hit flag and reports its previous value. */
+    public boolean consumeFirstHit() {
+        boolean result = firstHit;
+        firstHit = false;
+        return result;
     }
 
     /** Returns the time left on the active poison. */

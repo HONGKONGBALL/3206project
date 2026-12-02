@@ -30,7 +30,8 @@ final class TowerCard extends JComponent {
             details[0] = tower.getStatsLine();
             details[1] = "Range: " + tower.getRange() + " tiles";
             details[2] = "Interval: " + tower.getInterval() + " s";
-            details[3] = "Targeting: " + (tower.aimsAtTargets() ? tower.getTargeting().getDisplayLabel() : "All in range");
+            details[3] = "Targeting: " + (tower.hasTargetModes() ? tower.getTargeting().getDisplayLabel()
+                    : tower.aimsAtTargets() ? "Automatic" : "All in range");
             details[4] = "Sell: " + tower.getSellValue() + " gold";
         }
         repaint();

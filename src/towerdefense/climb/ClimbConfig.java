@@ -7,6 +7,8 @@
  */
 package towerdefense.climb;
 
+import java.awt.Color;
+
 import static towerdefense.climb.ClimbConfig.Form.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,6 +36,16 @@ import towerdefense.map.PathRoute;
 /** Numerical rules for Tower Climb. */
 public final class ClimbConfig {
     private static final BigDecimal TICKS_PER_SECOND = BigDecimal.valueOf(Math.round(1 / GameConfig.STEP));
+    public static final int FUSION_FEE = 60;
+    public static final int WAVE_BASE = 25;
+    public static final int FIRST_CALL = 30;
+    public static final int LATER_CALL = 15;
+    public static final int BASE_GOLD = 240;
+    public static final int FLOOR_GOLD = 30;
+    public static final int LEAN_PERCENT = 70;
+    public static final int REFUND_PERCENT = 70;
+    public static final int FULL_PERCENT = 100;
+
     public static final double WAVE_HP = 0.10;
     public static final double FLOOR_HP = 0.14;
     public static final int BASE_BUDGET = 40;
@@ -64,6 +76,10 @@ public final class ClimbConfig {
     public static final int TRIPLE_HP = 3;
     public static final int BLOBLING_HP_DIVISOR = 3;
     public static final double BLOBLING_SCALE = 0.6;
+    public static final double PLAGUE_RADIUS = 1.2;
+    public static final int TITHE_GOLD = 1;
+    public static final Color POISON_TINT = new Color(111, 215, 69);
+    public static final double POISON_TINT_ALPHA = 0.55;
     public static final double SUMMON_INTERVAL = 8;
     public static final double WARDEN_THRESHOLD = 0.5;
     public static final double WARDEN_SPEED = 1.5;

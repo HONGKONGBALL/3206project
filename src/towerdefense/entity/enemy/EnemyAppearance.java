@@ -9,6 +9,7 @@ package towerdefense.entity.enemy;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import towerdefense.climb.ClimbConfig;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.Sprite;
 
@@ -46,6 +47,10 @@ final class EnemyAppearance {
         sprite.draw(g, enemy.getX(), enemy.getY(), heading, scale, mirrored);
         if (enemy.isTargetable() && enemy.getCurrentSpeed() < enemy.getSpeed()) {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored);
+        }
+        if (enemy.isTargetable() && enemy.getStatus().getPoisonLeft() > 0) {
+            sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale,
+                    ClimbConfig.POISON_TINT, ClimbConfig.POISON_TINT_ALPHA, mirrored);
         }
         if (enemy.isTargetable() && flashLeft > 0) {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, Color.WHITE,

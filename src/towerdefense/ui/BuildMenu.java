@@ -18,14 +18,17 @@ final class BuildMenu extends MapMenu<TowerType> {
     private final World world;
 
     BuildMenu(World world) {
-        super(TowerType.values());
+        super(world.getBuildTypes().toArray(new TowerType[0]), 3);
         this.world = world;
     }
 
     @Override
     void drawRanges(Graphics2D g, TowerType hovered) {
         if (hovered != null) {
-            drawRange(g, world.getBuildRange(hovered), false);
+            drawRange(g, world.getBuildRange(hovered, getTile().x, getTile().y), false);
+            if (hovered.isClimb() && hovered.stats().minimum() > 0) {
+                drawRange(g, hovered.stats().minimum(), true);
+            }
         }
     }
 
@@ -37,7 +40,7 @@ final class BuildMenu extends MapMenu<TowerType> {
 
     @Override
     String keyLabel(TowerType type) {
-        return Integer.toString(type.ordinal() + 1);
+        return Integer.toString(world.getBuildTypes().indexOf(type) + 1);
     }
 
     @Override

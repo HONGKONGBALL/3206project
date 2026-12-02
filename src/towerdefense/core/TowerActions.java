@@ -7,7 +7,13 @@
  */
 package towerdefense.core;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
+import towerdefense.climb.ClimbConfig;
+import towerdefense.climb.tower.ClimbTower;
+import towerdefense.climb.tower.Mastery;
 import towerdefense.entity.GameObjectManager;
 import towerdefense.entity.fx.Burst;
 import towerdefense.entity.fx.Particles;
@@ -19,9 +25,10 @@ import towerdefense.exception.InvalidPlacementException;
 import towerdefense.map.TileType;
 
 /** Resolves tower placement, upgrades, fusion and sales on the map. */
-final class TowerActions {
+public final class TowerActions {
     // Neighbours in fusion priority order: north, east, south, west.
     private static final int[][] FUSION_OFFSETS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    private final ClimbEconomy economy = new ClimbEconomy();
     private final World world;
     private final GameObjectManager<Tower> towers;
 
@@ -31,9 +38,7 @@ final class TowerActions {
     }
 
     /** Returns whether the tile is buildable and unoccupied. */
-    boolean canPlace(int col, int row) {
-        return placementProblem(col, row) == null;
-    }
+    boolean canPlace(int col, int row) { return placementProblem(col, row) == null; }
 
     /** Reports the reason a tile cannot be used for building. */
     void checkPlacement(int col, int row) throws InvalidPlacementException {
@@ -43,14 +48,34 @@ final class TowerActions {
         }
     }
 
+    void reset() { economy.reset(); }
+
+    private int countdown() {
+        return world.getState() == GameState.BUILD ? world.getCurrentWave() : -1;
+    }
+
+    int buildCost(TowerType type) {
+        Modifier modifier = world.getModifier();
+        int price = modifier.buildCost(type, type.getCost());
+        return world.isClimbBattle() ? economy.buildCost(modifier, price) : price;
+    }
+
     /** Builds a tower after its tile and payment have been accepted. */
     Tower placeTower(TowerType type, int col, int row)
             throws InvalidPlacementException, InsufficientGoldException {
         checkPlacement(col, row);
-        world.getPlayer().spend(world.getBuildCost(type));
+        if (!world.getBuildTypes().contains(type) || (world.isClimbBattle() && !type.isClimbBase())) {
+            throw new InvalidPlacementException("Choose a tower from the available blueprints.");
+        }
+        int price = buildCost(type);
+        world.getPlayer().spend(price);
         Tower tower = type.create(col, row, world.getModifier());
         towers.add(tower);
         towers.commit();
+        if (world.isClimbBattle()) {
+            economy.built(tower, price, countdown());
+            resetClock(tower);
+        }
         world.addEffect(Burst.dust(tower.getX(), tower.getY()));
         return tower;
     }
@@ -61,27 +86,142 @@ final class TowerActions {
         if (tower.isMaxLevel()) {
             throw new InvalidActionException("This tower is already at its maximum level.");
         }
-        world.getPlayer().spend(tower.getUpgradeCost());
+        int price = tower.getUpgradeCost();
+        world.getPlayer().spend(price);
         tower.upgrade();
+        if (world.isClimbBattle()) {
+            economy.paid(tower, price, countdown());
+            resetClock(tower);
+        }
+    }
+
+    private void resetClock(Tower tower) {
+        ((ClimbTower) tower).resetClock(world, world.getState() == GameState.WAVE);
+    }
+
+    /** Returns actual investment including both parents and any fusion fee. */
+    public int getPaid(Tower tower) { return economy.paid(tower); }
+
+    /** Quotes the current refund for the selected tower. */
+    public int getRefund(Tower tower) {
+        return world.isClimbBattle() ? economy.refund(tower, world.getModifier(), countdown()) : tower.getSellValue();
+    }
+
+    /** Lists the two named specializations for this base tower in choice order. */
+    public List<Mastery> masteryChoices(Tower tower) {
+        if (!(tower instanceof ClimbTower) || ((ClimbTower) tower).isHybrid()) { return List.of(); }
+        return Arrays.stream(Mastery.values()).filter(m -> m.getType() == tower.getType()).toList();
+    }
+
+    /** Quotes the mastery price after discounts. */
+    public int getMasteryCost(Mastery mastery) { return world.getModifier().masteryCost(mastery.getCost()); }
+
+    /** Quotes the fusion fee after discounts. */
+    public int getFusionCost() { return world.getModifier().fusionCost(ClimbConfig.FUSION_FEE); }
+
+    /** Returns the reason a mastery cannot be bought, or an empty string when available. */
+    public String masteryLockReason(Tower tower, Mastery mastery) {
+        String problem = masteryProblem(tower, mastery);
+        return problem.isEmpty() ? paymentProblem(getMasteryCost(mastery)) : problem;
+    }
+
+    private String masteryProblem(Tower tower, Mastery mastery) {
+        String problem = actionProblem(tower);
+        if (!problem.isEmpty()) { return problem; }
+        if (!(tower instanceof ClimbTower)) { return "Choose a climb tower."; }
+        ClimbTower climb = (ClimbTower) tower;
+        if (climb.isHybrid()) { return "Fusion results are terminal."; }
+        if (climb.getLevel() != GameConfig.MAX_TOWER_LEVEL) { return "Upgrade to level 3."; }
+        if (climb.getMastery() != null) { return "This tower already has a mastery."; }
+        if (mastery == null || mastery.getType() != climb.getType()) { return "Choose a mastery for this tower."; }
+        return "";
+    }
+
+    private String paymentProblem(int fee) {
+        int gold = world.getPlayer().getGold();
+        return fee > gold ? new InsufficientGoldException(fee, gold).getMessage() : "";
+    }
+
+    void masterTower(Tower tower, Mastery mastery) throws InvalidActionException, InsufficientGoldException {
+        String reason = masteryProblem(tower, mastery);
+        if (!reason.isEmpty()) { throw new InvalidActionException(reason); }
+        int price = getMasteryCost(mastery);
+        world.getPlayer().spend(price);
+        ((ClimbTower) tower).selectMastery(mastery);
+        economy.paid(tower, price, countdown());
+        resetClock(tower);
+    }
+
+    /** Lists every eligible neighbour clockwise from north, including unaffordable recipes. */
+    public List<Tower> fusionPartners(Tower tower) {
+        List<Tower> partners = new ArrayList<>();
+        if (!towers.getObjects().contains(tower) || !tower.isMaxLevel()) { return List.of(); }
+        for (int[] offset : FUSION_OFFSETS) {
+            Tower partner = getTowerAt(tower.getCol() + offset[0], tower.getRow() + offset[1]);
+            boolean matches = tower instanceof ClimbTower ? ClimbTower.canFuse((ClimbTower) tower, partner)
+                    : partner != null && tower.getLevel() == GameConfig.MAX_TOWER_LEVEL
+                    && partner.getType() == tower.getType() && partner.getLevel() == GameConfig.MAX_TOWER_LEVEL;
+            if (matches) { partners.add(partner); }
+        }
+        return List.copyOf(partners);
+    }
+
+    private String recipeProblem(Tower tower, Tower partner) {
+        String selection = actionProblem(tower);
+        if (!selection.isEmpty()) { return selection; }
+        if (!(tower instanceof ClimbTower) || !(partner instanceof ClimbTower)
+                || !fusionPartners(tower).contains(partner)) {
+            return "Select an adjacent level 3 tower with a matching fusion recipe.";
+        }
+        return "";
+    }
+
+    /** Returns the pair's lock reason or an empty string if the purchase can proceed. */
+    public String fusionLockReason(Tower tower, Tower partner) {
+        String problem = recipeProblem(tower, partner);
+        return problem.isEmpty() ? paymentProblem(getFusionCost()) : problem;
+    }
+
+    /** Describes the result and both parents using the same recipe as the purchase. */
+    public String previewFusion(Tower tower, Tower partner) throws InvalidActionException {
+        return getFusionQuote(tower, partner).getDescription();
+    }
+
+    /** Captures a typed confirmation for the selected pair, including its discounted fee. */
+    public FusionQuote getFusionQuote(Tower tower, Tower partner) throws InvalidActionException {
+        String problem = recipeProblem(tower, partner);
+        if (!problem.isEmpty()) { throw new InvalidActionException(problem); }
+        return new FusionQuote((ClimbTower) tower, (ClimbTower) partner, getFusionCost());
+    }
+
+    Tower fuseTowers(Tower selected, Tower partner) throws InvalidActionException, InsufficientGoldException {
+        String problem = recipeProblem(selected, partner);
+        if (!problem.isEmpty()) { throw new InvalidActionException(problem); }
+        ClimbTower result = ClimbTower.fusionOf((ClimbTower) selected, (ClimbTower) partner);
+        int fee = getFusionCost();
+        world.getPlayer().spend(fee);
+        economy.fused(selected, partner, result, fee, countdown());
+        selected.markDead();
+        partner.markDead();
+        towers.add(result);
+        towers.commit();
+        resetClock(result);
+        showFusion(result);
+        showFusion(partner);
+        return result;
     }
 
     /** Finds the first matching level-three neighbour in fusion priority order. */
     Optional<Tower> findFusionPartner(Tower tower) {
-        if (tower.getLevel() == GameConfig.MAX_TOWER_LEVEL) {
-            for (int[] offset : FUSION_OFFSETS) {
-                Tower partner = getTowerAt(tower.getCol() + offset[0], tower.getRow() + offset[1]);
-                if (partner != null && partner.getType() == tower.getType()
-                        && partner.getLevel() == GameConfig.MAX_TOWER_LEVEL) {
-                    return Optional.of(partner);
-                }
-            }
-        }
-        return Optional.empty();
+        return fusionPartners(tower).stream().findFirst();
     }
 
     /** Merges the selected tower and its first eligible neighbour into one Elite tower. */
     void fuseTower(Tower tower) throws InvalidActionException {
         checkTowerAction(tower);
+        if (tower instanceof ClimbTower) {
+            throw new InvalidActionException("Select a fusion partner and confirm the recipe.");
+        }
         if (tower.isElite()) {
             throw new InvalidActionException("This tower is already Elite.");
         }
@@ -105,7 +245,8 @@ final class TowerActions {
     /** Removes the selected tower and returns the gold credited to the player. */
     int sellTower(Tower tower) throws InvalidActionException {
         checkTowerAction(tower);
-        int refund = tower.getSellValue();
+        int refund = getRefund(tower);
+        if (world.isClimbBattle()) { economy.sold(tower); }
         tower.markDead();
         towers.commit();
         world.getPlayer().earn(refund);
@@ -113,12 +254,18 @@ final class TowerActions {
     }
 
     private void checkTowerAction(Tower tower) throws InvalidActionException {
+        String reason = actionProblem(tower);
+        if (!reason.isEmpty()) { throw new InvalidActionException(reason); }
+    }
+
+    private String actionProblem(Tower tower) {
         if (world.getState() != GameState.BUILD && world.getState() != GameState.WAVE) {
-            throw new InvalidActionException("Tower actions require the build phase or an active wave.");
+            return "Tower actions require the build phase or an active wave.";
         }
         if (!towers.getObjects().contains(tower)) {
-            throw new InvalidActionException("Select a tower on the map.");
+            return "Select a tower on the map.";
         }
+        return "";
     }
 
     private String placementProblem(int col, int row) {

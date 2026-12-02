@@ -80,7 +80,7 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
     boolean isLocked(Action action) {
         return (action == Action.FUSE && !world.findFusionPartner(selected).isPresent())
                 || (action == Action.UPGRADE && selected.isMaxLevel())
-                || (action == Action.TARGETING && !selected.aimsAtTargets());
+                || (action == Action.TARGETING && !selected.hasTargetModes());
     }
 
     @Override
@@ -111,7 +111,8 @@ final class TowerMenu extends MapMenu<TowerMenu.Action> {
             return selected.isMaxLevel() ? "MAX" : selected.getUpgradeCost() + "g";
         }
         if (action == Action.TARGETING) {
-            return selected.aimsAtTargets() ? selected.getTargeting().getDisplayLabel() : "ALL";
+            return selected.hasTargetModes() ? selected.getTargeting().getDisplayLabel()
+                    : selected.aimsAtTargets() ? "AUTO" : "ALL";
         }
         return "+" + selected.getSellValue() + "g";
     }

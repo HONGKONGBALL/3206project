@@ -21,7 +21,9 @@ public enum Targeting implements TargetingStrategy {
     NEAREST("Nearest", (enemies, tower) ->
             GameObjectManager.nearest(enemies, tower.getX(), tower.getY())),
     STRONGEST("Strongest", (enemies, tower) ->
-            enemies.stream().max(Comparator.comparingDouble(enemy -> enemy.getExactHp() + enemy.getShield())));
+            enemies.stream().max(Comparator.comparingDouble(enemy -> enemy.getExactHp() + enemy.getShield()))),
+    LAST("Last", (enemies, tower) -> enemies.stream().max(Comparator.comparingDouble(enemy ->
+            enemy.getRoute().getLength() - enemy.getDistanceTravelled())));
 
     private final String displayLabel;
     private final TargetingStrategy strategy;
@@ -42,9 +44,20 @@ public enum Targeting implements TargetingStrategy {
         return strategy.select(inRange, tower);
     }
 
+    /** Advances through the climb order First, Last, Strongest and Nearest. */
+    public Targeting nextClimb() {
+        if (this == FIRST) return LAST;
+        if (this == LAST) return STRONGEST;
+        if (this == STRONGEST) return NEAREST;
+        return FIRST;
+    }
+
     /** Returns the next targeting mode in menu order. */
     public Targeting next() {
-        Targeting[] modes = values();
-        return modes[(ordinal() + 1) % modes.length];
+        return switch (this) {
+            case FIRST -> NEAREST;
+            case NEAREST -> STRONGEST;
+            default -> FIRST;
+        };
     }
 }

@@ -116,7 +116,9 @@ public abstract class Enemy extends WalkingEnemy {
         if (!isTargetable() || amount <= 0) {
             return 0;
         }
-        appearance.hit(health.hp());
+        if (kind == DamageKind.HIT) {
+            appearance.hit(health.hp());
+        }
         if (kind == DamageKind.HIT && !status.isCorroded()) {
             amount = afterArmor(amount);
         }
@@ -288,6 +290,11 @@ public abstract class Enemy extends WalkingEnemy {
     /** Returns the gold awarded for defeating the enemy. */
     public int getReward() {
         return reward;
+    }
+
+    /** Reports whether this enemy was summoned by the Warden. */
+    public boolean isSummoned() {
+        return false;
     }
 
     /** Returns the table gold counted toward the kill score. */
