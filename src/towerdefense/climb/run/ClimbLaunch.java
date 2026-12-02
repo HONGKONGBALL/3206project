@@ -15,7 +15,6 @@ import java.util.OptionalLong;
 public final class ClimbLaunch {
     private final List<String> positional = new ArrayList<>();
     private OptionalLong seed = OptionalLong.empty();
-    private static OptionalLong interactiveSeed = OptionalLong.empty();
 
     /** Parses the seed option and retains the other arguments in order. */
     public ClimbLaunch(String[] args) {
@@ -32,9 +31,4 @@ public final class ClimbLaunch {
 
     /** Returns the requested seed, if supplied. */
     public OptionalLong seed() { return seed; }
-
-    /** Selects the override for runs launched by this interactive process. */
-    public void configureInteractive() { interactiveSeed = seed; }
-
-    static long interactiveSeed(long generated) { return interactiveSeed.orElse(generated); }
 }

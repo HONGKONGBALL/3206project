@@ -33,9 +33,15 @@ public final class ClimbShotWorld {
 
     /** Copies the chosen map and wave schedule into a board with the six-tower catalogue. */
     public static World board(ClimbRun run, World original) {
+        return World.climb(original.getMap(), schedule(original), original.getModifier(),
+                run.getFloor(), run.getLives(), false, SIX);
+    }
+
+    /** Copies the floor's wave groups in chronological order. */
+    public static List<SpawnGroup> schedule(World original) {
         List<SpawnGroup> groups = new ArrayList<>();
         for (int wave = 1; wave <= original.getTotalWaves(); wave++) groups.addAll(original.getWaveGroups(wave));
-        return World.climb(original.getMap(), groups, original.getModifier(), run.getFloor(), run.getLives(), false, SIX);
+        return groups;
     }
 
     static void finishWave(World world, boolean clear) {

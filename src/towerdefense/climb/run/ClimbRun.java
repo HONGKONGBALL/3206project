@@ -48,7 +48,7 @@ public final class ClimbRun {
 
     /** Starts a climb with maps and paintings relative to the supplied game directory. */
     public ClimbRun(Difficulty difficulty, long seed, File root) {
-        this(difficulty, ClimbLaunch.interactiveSeed(seed), root, true);
+        this(difficulty, seed, root, true);
     }
 
     /** Starts a balance run with the same simulation and the grid terrain. */

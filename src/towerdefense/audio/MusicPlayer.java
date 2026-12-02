@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -21,8 +22,10 @@ import towerdefense.core.GameConfig;
 
 /** Plays one looping track at a time and caches loaded clips. */
 public final class MusicPlayer {
+    private static final Set<String> CLIMB_TRACKS = Set.of("greenwood", "frostpass", "cinder", "boss", "camp");
     private final File directory;
-    private final Map<String, Clip> clips = new HashMap<>();
+    private final Loader loader;
+    private final Map<String, Loop> clips = new HashMap<>();
     private String currentTrack;
     private String wantedTrack;
     private boolean muted;
@@ -30,7 +33,12 @@ public final class MusicPlayer {
 
     /** Stores the directory containing the WAV tracks. */
     public MusicPlayer(File directory) {
+        this(directory, MusicPlayer::openClip);
+    }
+
+    MusicPlayer(File directory, Loader loader) {
         this.directory = directory;
+        this.loader = loader;
     }
 
     /** Selects a track and starts its loop when music is enabled. */
@@ -39,39 +47,58 @@ public final class MusicPlayer {
             return;
         }
         wantedTrack = track;
-        if (!new File(directory, track + ".wav").isFile()) track = GameConfig.BATTLE_TRACK;
+        if (CLIMB_TRACKS.contains(track) && !file(track).isFile()) track = GameConfig.BATTLE_TRACK;
         if (track.equals(currentTrack)) return;
-        if (currentTrack != null) {
-            clips.get(currentTrack).stop();
-            currentTrack = null;
+        if (currentTrack != null) clips.get(currentTrack).stop();
+        currentTrack = null;
+        File source = file(track);
+        if (!source.isFile()) {
+            problem = "Music unavailable: " + source.getName() + " is missing.";
+            return;
         }
-        if (!clips.containsKey(track)) {
-            File file = new File(directory, track + ".wav");
-            try (AudioInputStream stream = AudioSystem.getAudioInputStream(file)) {
-                Clip clip = AudioSystem.getClip();
-                clip.open(stream);
-                clips.put(track, clip);
-            } catch (UnsupportedAudioFileException | IOException | LineUnavailableException | IllegalArgumentException e) {
-                problem = "Music unavailable: " + e.getMessage();
-                return;
-            }
-        }
-        Clip clip = clips.get(track);
-        if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-            FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-            gain.setValue(Math.max(gain.getMinimum(), Math.min(GameConfig.MUSIC_GAIN_DB, gain.getMaximum())));
-        }
-        currentTrack = track;
-        problem = null;
-        if (!muted) {
-            startLoop(clip);
+        try {
+            if (!clips.containsKey(track)) clips.put(track, loader.open(source));
+            currentTrack = track;
+            problem = null;
+            if (!muted) clips.get(track).start();
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException | IllegalArgumentException e) {
+            problem = "Music unavailable: " + e.getMessage();
         }
     }
 
-    private void startLoop(Clip clip) {
-        clip.setFramePosition(0);
-        clip.loop(Clip.LOOP_CONTINUOUSLY);
+    private File file(String track) { return new File(directory, track + ".wav"); }
+
+    private static Loop openClip(File file) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
+        try (AudioInputStream stream = AudioSystem.getAudioInputStream(file)) {
+            Clip clip = AudioSystem.getClip();
+            clip.open(stream);
+            if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+                gain.setValue(Math.max(gain.getMinimum(), Math.min(GameConfig.MUSIC_GAIN_DB, gain.getMaximum())));
+            }
+            return new Loop() {
+                public void start() {
+                    clip.setFramePosition(0);
+                    clip.loop(Clip.LOOP_CONTINUOUSLY);
+                }
+                public void stop() { clip.stop(); }
+                public void close() { clip.close(); }
+            };
+        }
     }
+
+    interface Loader {
+        Loop open(File file) throws IOException, UnsupportedAudioFileException, LineUnavailableException;
+    }
+
+    interface Loop {
+        void start();
+        void stop();
+        void close();
+    }
+
+    /** Returns the destination cue, including when its playback uses the fallback file. */
+    public String getWantedTrack() { return wantedTrack; }
 
     /** Stops music on mute and restarts the current track on unmute. */
     public void setMuted(boolean muted) {
@@ -80,11 +107,11 @@ public final class MusicPlayer {
         }
         this.muted = muted;
         if (currentTrack != null) {
-            Clip clip = clips.get(currentTrack);
+            Loop clip = clips.get(currentTrack);
             if (muted) {
                 clip.stop();
             } else {
-                startLoop(clip);
+                clip.start();
             }
         }
     }
@@ -101,7 +128,7 @@ public final class MusicPlayer {
 
     /** Stops and closes every loaded clip. */
     public void close() {
-        for (Clip clip : clips.values()) {
+        for (Loop clip : clips.values()) {
             clip.stop();
             clip.close();
         }

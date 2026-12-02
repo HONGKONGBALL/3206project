@@ -29,7 +29,7 @@ final class ClimbShotStages implements ClimbScreens {
             "Lava Switchback", "Caldera Fork", "", "Spire Gate"};
     private final ClimbShotGallery gallery;
     private final File root = new File(".");
-    private final ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0, root);
+    private final ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
     private final ClimbController controller = new ClimbController(this, root, run);
     private ChoicePanel choice;
     private boolean campCaptured;
@@ -40,12 +40,14 @@ final class ClimbShotStages implements ClimbScreens {
         gallery.save("title", new TitlePanel(() -> {}, controller::showDifficulty));
         controller.showDifficulty();
         gallery.save("difficulty", choice);
+        ClimbRun loss = null;
         for (int floor = 1; floor <= MAPS.length; floor++) {
             if (floor % 3 == 1) stage("doors-" + run.getAct().name().toLowerCase(java.util.Locale.ROOT));
             String map = MAPS[floor - 1];
             int slot = 0;
             while (!map.isEmpty() && !map.equals(run.getDoors().get(slot).getMapName())) slot++;
             World battle = run.enterDoor(slot);
+            if (floor == 1) loss = cartographerRun(battle);
             synchronized (battle) {
                 if (!map.isEmpty()) new ClimbShotBattle(gallery, run, battle).capture(map);
                 ClimbShotWorld.finish(battle, true);
@@ -61,39 +63,52 @@ final class ClimbShotStages implements ClimbScreens {
             run.leaveCamp();
         }
         if (!run.isVictory() || !campCaptured) throw new IllegalStateException("Missing terminal or camp fixture.");
-        ClimbRun loss = new ClimbRun(Difficulty.WARLORD, 16, root);
-        for (int floor = 1; floor < 3; floor++) {
-            World prior = loss.enterDoor(0);
-            synchronized (prior) { ClimbShotWorld.finish(prior, true); }
-            if (floor == 1) {
-                int slot = loss.getSpoils().indexOf(Relic.CARTOGRAPHER);
-                if (slot < 0) throw new IllegalStateException("Seed 16 must offer Cartographer on floor one");
-                loss.takeSpoils(slot);
-            } else {
-                loss.takeSpoils(0);
-            }
+        results(loss);
+    }
+
+    private ClimbRun cartographerRun(World opening) throws Exception {
+        ClimbRun loss;
+        synchronized (opening) {
+            loss = ClimbRun.standalone(Difficulty.WARLORD, 0, 1, opening.getMap(),
+                    ClimbShotWorld.schedule(opening), List.of(), List.of(Relic.CARTOGRAPHER));
+        }
+        World floor = loss.getWorld();
+        for (int number = 1; number < 3; number++) {
+            synchronized (floor) { ClimbShotWorld.finish(floor, true); }
+            loss.takeSpoils(0);
             loss.leaveCamp();
-            if (floor == 1) {
+            if (number == 1) {
                 if (loss.getDoors().size() != 4) throw new IllegalStateException("Cartographer must offer four doors");
                 new ClimbController(this, root, loss).showStage();
                 gallery.save("doors-cartographer", choice);
             }
+            floor = loss.enterDoor(0);
         }
-        World last = loss.enterDoor(0);
-        synchronized (last) { ClimbShotWorld.finish(last, false); }
-        results(loss);
+        synchronized (floor) { ClimbShotWorld.finish(floor, false); }
+        if (loss.getStage() != RunStage.RESULT || loss.isVictory()) {
+            throw new IllegalStateException("Expected a settled defeat");
+        }
+        return loss;
     }
 
     private void captureCamp() throws IOException {
-        if (campCaptured || run.getFloor() < 2) return;
+        if (campCaptured) return;
         Camp camp = run.getCamp();
         for (int slot = 0; slot < 3; slot++) {
-            if (!camp.canBuy(slot)) continue;
+            if (!camp.canBuy(slot)) return;
+        }
+        for (int slot = 0; slot < 3; slot++) {
+            int remaining = run.getShards() - camp.getOffer(slot).orElseThrow().getPrice();
+            if (remaining < camp.getMendPrice()) continue;
             stage("camp-affordable");
             run.buy(slot);
+            if (!camp.isSold(slot)) throw new IllegalStateException("Expected a sold camp offer");
             stage("camp-sold");
             while (camp.canMend()) run.mend();
             while (camp.canReroll()) run.reroll();
+            if (camp.canBuy(0) || camp.canBuy(1) || camp.canBuy(2) || camp.canMend()) {
+                throw new IllegalStateException("Expected a depleted camp wallet");
+            }
             stage("camp-unaffordable");
             campCaptured = true;
             return;

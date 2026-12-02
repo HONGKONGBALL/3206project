@@ -58,6 +58,7 @@ final class ResultLayout {
     private static final int FIRST_SCORE_BASELINE = 158;
     private static final int SCORE_ASCENT = 17;
     private static final int SCORE_ROW_HEIGHT = 25;
+    private static final int SEED_BASELINE = 394;
     private static final int PROMPT_BASELINE = 337;
     private static final int EDITOR_TOP = 345;
     private static final int EDITOR_WIDTH = 226;
@@ -88,6 +89,8 @@ final class ResultLayout {
         HudStyle.box(g, TABLE_LEFT, BOX_TOP, width - TABLE_LEFT - OUTER_MARGIN, BOX_HEIGHT);
         drawBreakdown(g, run);
         drawScores(g, width, scores);
+        HudStyle.value(g);
+        g.drawString("Seed  " + run.getSeed(), TEXT_LEFT, SEED_BASELINE);
         if (entering) {
             HudStyle.value(g);
             g.drawString("Name for the high-score table", TEXT_LEFT, PROMPT_BASELINE);

@@ -55,7 +55,11 @@ public final class ClimbUiChecks {
             try {
                 ClimbStageChecks.run();
                 keyboardFusion();
+                BattleInteractionChecks.run();
+                BattleQuoteChecks.run();
                 musicTransitions();
+                towerdefense.audio.ClimbMusicChecks.run();
+                ClimbResultChecks.run();
                 previewTraversal();
                 edgeBuilds();
                 choices();
@@ -117,9 +121,18 @@ public final class ClimbUiChecks {
             assert ClimbMusic.track(Act.GREENWOOD, world).equals(ClimbMusic.camp());
             assert ClimbMusic.track(Act.SUMMIT, world).equals(ClimbMusic.camp());
         }
+        GameMap gate = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
+        World summit = World.climb(gate, List.of(group(Form.SPIRE_WARDEN)), Modifier.NONE, 10, 20, false, SIX);
+        synchronized (summit) {
+            summit.startNextWave();
+            assert ClimbMusic.track(Act.SUMMIT, summit).equals("boss");
+            while (summit.getState() == GameState.WAVE) summit.update(GameConfig.STEP);
+            assert summit.getState() == GameState.GAME_OVER;
+            assert ClimbMusic.track(Act.SUMMIT, summit).equals(ClimbMusic.camp());
+        }
     }
 
-    private static void press(GamePanel panel, int... keys) {
+    static void press(GamePanel panel, int... keys) {
         for (int code : keys) {
             KeyEvent event = new KeyEvent(panel, KeyEvent.KEY_PRESSED, 0, 0, code, KeyEvent.CHAR_UNDEFINED);
             KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(panel, event);
@@ -248,12 +261,16 @@ public final class ClimbUiChecks {
             int speed = run.getCommands().getSpeedMultiplier();
             boolean music = run.getCommands().isMusicToggled();
             int wave = world.getCurrentWave();
+            boolean foundName = false;
             for (Component item : result.getComponents()) {
                 if (!(item instanceof JTextField)) continue;
                 JTextField field = (JTextField) item;
+                foundName = true;
                 assert field.isVisible();
                 field.setText("UI");
                 for (char c : new char[]{'b', ' ', 'f'}) {
+                    KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(field,
+                            new KeyEvent(field, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.getExtendedKeyCodeForChar(c), c));
                     KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(field,
                             new KeyEvent(field, KeyEvent.KEY_TYPED, 0, 0, KeyEvent.VK_UNDEFINED, c));
                 }
@@ -264,6 +281,7 @@ public final class ClimbUiChecks {
                 assert !field.isVisible();
                 field.postActionEvent();
             }
+            assert foundName;
             assert new ClimbHighScoreStore(file.toFile()).load().size() == 1;
             assert run.getCommands().getSpeedMultiplier() == speed && run.getCommands().isMusicToggled() == music;
             assert world.getCurrentWave() == wave && world.getState() == GameState.GAME_OVER;

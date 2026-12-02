@@ -24,6 +24,7 @@ final class PixelButton extends JButton {
     private static final Color DISABLED_TEXT = new Color(96, 88, 76);
 
     private static final int ICON_SIZE = 18;
+    private static final int FOCUS_INSET = 4;
     private static final Color STRIKE = new Color(200, 40, 40);
     private final Sprite sprite;
     private boolean struck;
@@ -63,6 +64,11 @@ final class PixelButton extends JButton {
         if (!pressed) {
             g.setColor(SHADE);
             g.fillRect(2, getHeight() - 5, getWidth() - 4, 3);
+        }
+        if (isFocusOwner()) {
+            g.setColor(HudStyle.outline());
+            g.drawRect(FOCUS_INSET, FOCUS_INSET, getWidth() - 2 * FOCUS_INSET - 1,
+                    getHeight() - 2 * FOCUS_INSET - 1);
         }
         if (sprite != null) {
             drawIcon((Graphics2D) g);

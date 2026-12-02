@@ -33,6 +33,7 @@ final class RunInventoryCard extends JComponent {
     private static final int CELL_HEIGHT = 21;
     private static final int ICON = 18;
     private final Runnable message;
+    private boolean firstBuildUsed;
     private Difficulty difficulty = Difficulty.KNIGHT;
     private List<TowerType> blueprints = List.of();
     private List<Relic> relics = List.of();
@@ -108,8 +109,17 @@ final class RunInventoryCard extends JComponent {
     String description() {
         if (relics.isEmpty()) return "Collect relics from spoils and camp.";
         Relic relic = relics.get(highlighted());
-        return relic.getTitle() + " · " + relic.getDescription();
+        String status = spent(relic) ? "Spent this floor. " : "";
+        return relic.getTitle() + " · " + status + relic.getDescription();
     }
+
+    void updateSpent(boolean used) {
+        if (firstBuildUsed == used) return;
+        firstBuildUsed = used;
+        if (isVisible()) { message.run(); repaint(); }
+    }
+
+    private boolean spent(Relic relic) { return relic == Relic.QUARTERMASTER && firstBuildUsed; }
 
     private int cellWidth() { return (getWidth() - 2 * PAD) / COLUMNS; }
 
@@ -135,7 +145,16 @@ final class RunInventoryCard extends JComponent {
                 g.setColor(Color.YELLOW);
                 g.drawRoundRect(x, y, cellWidth() - 1, CELL_HEIGHT - 1, PAD, PAD);
             }
-            relics.get(i).getIcon().drawInto(g, x + (cellWidth() - ICON) / 2, y + 1, ICON, ICON);
+            Relic relic = relics.get(i);
+            relic.getIcon().drawInto(g, x + (cellWidth() - ICON) / 2, y + 1, ICON, ICON);
+            if (spent(relic)) {
+                HudStyle.header(g);
+                int labelY = y + CELL_HEIGHT - 2;
+                g.setColor(HudStyle.outline());
+                g.fillRect(x + 1, labelY - g.getFontMetrics().getAscent(), cellWidth() - 2, g.getFontMetrics().getHeight());
+                g.setColor(HudStyle.light());
+                g.drawString("Spent", x + (cellWidth() - g.getFontMetrics().stringWidth("Spent")) / 2, labelY);
+            }
         }
     }
 }

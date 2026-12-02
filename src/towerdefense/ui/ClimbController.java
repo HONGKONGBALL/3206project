@@ -30,17 +30,25 @@ final class ClimbController {
     private final File root;
     private final DoorThumbnails thumbnails;
     private ClimbRun run;
+    private final Long seed;
 
     ClimbController(ClimbScreens frame, File root) {
-        this(frame, root, null);
+        this(frame, root, null, null);
     }
 
     ClimbController(ClimbScreens frame, File root, ClimbRun run) {
+        this(frame, root, run, null);
+    }
+
+    ClimbController(ClimbScreens frame, File root, ClimbRun run, Long seed) {
+        this.seed = seed;
         this.run = run;
         this.thumbnails = new DoorThumbnails(root);
         this.frame = frame;
         this.root = root;
     }
+
+    ClimbRun currentRun() { return run; }
 
     void showDifficulty() {
         List<RunCard> cards = new ArrayList<>();
@@ -49,7 +57,7 @@ final class ClimbController {
                     + "% enemy HP\n" + Math.round(100 * level.getShardFactor()) + "% shards\n"
                     + Math.round(100 * level.getScoreFactor()) + "% score";
             cards.add(new RunCard(Sprite.ICON_LIVES, level.getTitle(), text, true, () -> {
-                run = new ClimbRun(level, System.nanoTime(), root);
+                run = new ClimbRun(level, seed == null ? System.nanoTime() : seed.longValue(), root);
                 showDoors();
             }));
         }

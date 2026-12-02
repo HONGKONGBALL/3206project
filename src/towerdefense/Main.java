@@ -32,7 +32,7 @@ public final class Main {
     public static void main(String[] args) {
         try {
             ClimbLaunch options = new ClimbLaunch(args);
-            options.configureInteractive();
+            Long climbSeed = options.seed().isPresent() ? options.seed().getAsLong() : null;
             File root = options.positional().isEmpty() ? null : new File(options.positional().getFirst());
             File level = new File(root, GameConfig.LEVEL_FILE);
             GameMap map = MapLoader.load(level);
@@ -40,7 +40,7 @@ public final class Main {
             Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
             List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
             MusicPlayer music = new MusicPlayer(new File(root, GameConfig.MUSIC_DIR));
-            SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music).start());
+            SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music, climbSeed).start());
         } catch (IOException | ConfigFormatException | IllegalArgumentException e) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",

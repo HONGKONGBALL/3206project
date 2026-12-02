@@ -6,8 +6,7 @@ rm -rf "$classes"
 mkdir -p "$classes" web
 trap 'rm -rf "$classes"' 0
 
-find src -path 'src/towerdefense/test' -prune -o -name '*.java' -print > "$classes/sources.txt"
-javac --release 21 -d "$classes" @"$classes/sources.txt"
+javac --release 21 -sourcepath src -d "$classes" src/towerdefense/Main.java
 jar --create --file web/game.jar --date=2000-01-01T00:00:00Z --main-class towerdefense.Main -C "$classes" towerdefense
 
 rm -rf web/data web/assets

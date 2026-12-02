@@ -121,6 +121,8 @@ final class FusionPicker {
         if (confirming) drawConfirmation(g);
     }
 
+    String confirmationText() { return confirming ? quotes.get(index).getDescription() : ""; }
+
     private void drawConfirmation(Graphics2D g) {
         g.setColor(HudStyle.outline());
         g.fill(BOX);
@@ -130,7 +132,7 @@ final class FusionPicker {
         g.drawString("Confirm fusion", BOX.x + 18, BOX.y + 27);
         g.setFont(HudStyle.labelFont());
         int y = BOX.y + 54;
-        for (String paragraph : quotes.get(index).getDescription().split("\n")) {
+        for (String paragraph : confirmationText().split("\n")) {
             String line = "";
             for (String word : paragraph.split(" ")) {
                 if (g.getFontMetrics().stringWidth(line + " " + word) > BOX.width - 36) {

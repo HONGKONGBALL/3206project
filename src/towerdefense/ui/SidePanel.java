@@ -20,7 +20,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import towerdefense.audio.MusicPlayer;
-import towerdefense.climb.ClimbConfig;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.CommandAction;
 import towerdefense.climb.run.Difficulty;
@@ -144,7 +143,10 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void showInventory(Difficulty difficulty, List<TowerType> types, List<Relic> relics) {
-        synchronized (world) { mapPanel.closeMenus(); }
+        synchronized (world) {
+            mapPanel.closeMenus();
+            inventory.updateSpent(world.getTowerActions().hasBuiltThisFloor());
+        }
         if (previewFocus != null) previewFocus.cancel();
         selected.setVisible(false);
         inventory.setVisible(true);
@@ -175,6 +177,12 @@ public final class SidePanel extends JPanel implements GameListener {
         musicButton.addActionListener(event -> toggleMusic());
         speed.addActionListener(event -> toggleSpeed());
         refresh();
+    }
+
+    /** Starts the HUD clock when a displayed battle attaches to its window. */
+    @Override
+    public void addNotify() {
+        super.addNotify();
         refreshTimer.start();
     }
 
@@ -233,6 +241,7 @@ public final class SidePanel extends JPanel implements GameListener {
             wave.setValue(world.getCurrentWave() + " / " + world.getTotalWaves());
             if (run != null) {
                 ClimbMusic.battle(music, run, world);
+                inventory.updateSpent(world.getTowerActions().hasBuiltThisFloor());
                 shards.setValue(Integer.toString(run.getShards()));
                 String[] acts = {"Act I", "Act II", "Act III", "Summit"};
                 layout.progress(progress, acts[run.getAct().ordinal()] + " · Floor " + run.getFloor()
@@ -244,7 +253,7 @@ public final class SidePanel extends JPanel implements GameListener {
             preview.repaint();
             int multiplier = run == null ? loop.getSpeedMultiplier() : run.getCommands().getSpeedMultiplier();
             speed.setText("Speed: " + multiplier + "x (F)");
-            if (run != null && phase == GameState.BUILD) start.setText("Call · +" + callBonus() + " gold (Space)");
+            if (run != null && phase == GameState.BUILD) start.setText("Call · +" + world.getCallBonus() + " gold (Space)");
             Tower tower = phase == GameState.BUILD || phase == GameState.WAVE || (run != null && phase == GameState.PAUSED)
                     ? mapPanel.getSelectedTower() : null;
             selected.showTower(tower, tower == null ? 0 : world.getTowerActions().getInspectionRefund(tower));
@@ -255,13 +264,6 @@ public final class SidePanel extends JPanel implements GameListener {
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");
         }
-    }
-
-    private int callBonus() {
-        boolean first = world.getCurrentWave() == 0;
-        double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
-        if (world.getSecondsToNextWave() + GameConfig.TIME_EPSILON < half) return 0;
-        return world.getModifier().earlyCallBonus(first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL);
     }
 
     private void postMessage(String text) {

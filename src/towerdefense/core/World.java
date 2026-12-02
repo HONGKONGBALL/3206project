@@ -131,6 +131,9 @@ public final class World {
     /** Returns the countdown in simulation seconds, or zero when automatic starts are off. */
     public double getSecondsToNextWave() { return session.getSecondsToNextWave(); }
 
+    /** Returns the current gold premium quoted for a manual wave call. */
+    public int getCallBonus() { return session.callBonus(); }
+
     /** Starts the next wave during the build phase. */
     public void startNextWave() { session.startNextWave(); }
 

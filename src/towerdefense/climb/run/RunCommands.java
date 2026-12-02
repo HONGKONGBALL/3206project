@@ -29,6 +29,7 @@ public final class RunCommands {
     private BiConsumer<CommandRecord, Integer> receipt;
     private int speed = 1;
     private boolean muted;
+    private boolean replay;
 
     RunCommands(ClimbRun run) { this.run = run; }
 
@@ -109,6 +110,9 @@ public final class RunCommands {
     public int getSpeedMultiplier() { return speed; }
     /** Returns whether the run's music toggle has been applied an odd number of times. */
     public boolean isMusicToggled() { return muted; }
+    /** Identifies playback of an existing command history. */
+    public boolean isReplay() { return replay; }
+
     /** Returns the number of elapsed game steps across this run. */
     public long getTick() { return tick; }
     /** Returns the accepted inputs in playback order. */
@@ -128,6 +132,7 @@ public final class RunCommands {
         long recorded = legacy ? seed : Long.parseLong(first.getArguments().get(1));
         ClimbRun copy = new ClimbRun(Difficulty.valueOf(first.getArguments().get(0)), recorded, root, true);
         RunCommands inputs = copy.getCommands();
+        inputs.replay = true;
         if (legacy) {
             CommandRecord header = inputs.history.getFirst();
             inputs.history.set(0, new CommandRecord(header.getTick(), header.getSequence(), header.getFloor(),
@@ -138,22 +143,33 @@ public final class RunCommands {
         for (int i = 1; i < records.size(); i++) {
             CommandRecord expected = records.get(i);
             inputs.advanceTo(expected.getTick());
-            inputs.check(expected, inputs.stamp(expected.getAction(), expected.getArguments()));
-            int before = inputs.history.size();
-            if (expected.getAction().inBattle()) inputs.applyBattle(expected.getAction(), expected.getArguments());
-            else expected.getAction().applyChoice(copy, expected.getArguments());
-            if (inputs.history.size() != before + 1) throw new IllegalArgumentException("Replay action was unavailable.");
+            if (copy.getStage() == RunStage.BATTLE) {
+                synchronized (copy.getWorld()) { inputs.replayInput(expected); }
+            } else {
+                inputs.replayInput(expected);
+            }
             observer.accept(copy, expected);
         }
         inputs.advanceTo(endTick);
         return copy;
     }
 
+    private void replayInput(CommandRecord expected) throws IOException, GameException {
+        check(expected, stamp(expected.getAction(), expected.getArguments()));
+        int before = history.size();
+        if (expected.getAction().inBattle()) applyBattle(expected.getAction(), expected.getArguments());
+        else expected.getAction().applyChoice(run, expected.getArguments());
+        if (history.size() != before + 1) throw new IllegalArgumentException("Replay action was unavailable.");
+    }
+
     private void advanceTo(long next) {
         if (next < tick) throw new IllegalArgumentException("Replay tick precedes the previous input.");
         while (tick < next) {
             long before = tick;
-            if (run.getStage() == RunStage.BATTLE) run.getWorld().update(GameConfig.STEP);
+            if (run.getStage() == RunStage.BATTLE) {
+                World board = run.getWorld();
+                synchronized (board) { board.update(GameConfig.STEP); }
+            }
             if (before == tick) throw new IllegalArgumentException("Replay clock is held at tick " + tick);
         }
     }

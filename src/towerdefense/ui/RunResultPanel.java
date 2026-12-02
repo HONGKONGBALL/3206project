@@ -13,11 +13,11 @@ import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import towerdefense.climb.run.ClimbRun;
-import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.ClimbHighScoreStore;
 import towerdefense.io.ClimbScore;
@@ -40,34 +40,46 @@ final class RunResultPanel extends JPanel {
         setLayout(null);
         setFocusable(true);
         setToolTipText("Climb high scores");
+        loadRanking();
+        configureControls(showTitle);
+    }
+
+    private void loadRanking() {
         try {
             scores = store.load();
-            entering = scores.size() < GameConfig.HIGH_SCORE_LIMIT || run.getScore() > scores.get(scores.size() - 1).getScore();
+            entering = !run.getCommands().isReplay() && store.qualifies(run.getScore(), run.getFloorsCleared());
         } catch (IOException | ConfigFormatException e) {
             error = e.getMessage();
         }
+    }
+
+    private void configureControls(Runnable showTitle) {
         name.setVisible(entering);
         name.getAccessibleContext().setAccessibleName("Name for the high-score table");
         submit.setVisible(entering);
+        back.setFocusable(true);
+        back.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "pressed");
+        back.getInputMap().put(KeyStroke.getKeyStroke("released ENTER"), "released");
         back.addActionListener(e -> {
             if (!entering || save()) showTitle.run();
         });
         submit.addActionListener(e -> save());
         name.addActionListener(e -> save());
+        // Finish the name on release so the same physical key cannot activate Back.
+        name.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "none");
+        name.registerKeyboardAction(e -> name.postActionEvent(), KeyStroke.getKeyStroke("released ENTER"), WHEN_FOCUSED);
         add(back);
         add(name);
         add(submit);
-        registerKeyboardAction(e -> {
-            if (entering) save();
-            else showTitle.run();
-        }, KeyStroke.getKeyStroke("ENTER"), WHEN_IN_FOCUSED_WINDOW);
     }
 
+    List<ClimbScore> displayedScores() { return scores; }
+
+    JComponent entryFocus() { return entering ? name : back; }
+
     void focusName() {
-        if (entering) {
-            name.requestFocusInWindow();
-            name.selectAll();
-        }
+        entryFocus().requestFocusInWindow();
+        if (entering) name.selectAll();
     }
 
     private boolean save() {
@@ -79,7 +91,7 @@ final class RunResultPanel extends JPanel {
             entering = false;
             name.setVisible(false);
             submit.setVisible(false);
-            requestFocusInWindow();
+            focusName();
             error = "";
         } catch (IOException | ConfigFormatException e) {
             error = e.getMessage();

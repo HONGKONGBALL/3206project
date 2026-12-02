@@ -12,6 +12,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.util.Arrays;
@@ -26,6 +27,7 @@ import towerdefense.climb.run.RunCommands;
 import towerdefense.io.ClimbHighScoreStore;
 import towerdefense.io.ClimbScore;
 import towerdefense.test.BattleLedger;
+import towerdefense.ui.ClimbResultChecks;
 
 /** Verifies that gameplay ends at settlement regardless of live score-table qualification. */
 public final class ResultReplayChecks {
@@ -47,9 +49,13 @@ public final class ResultReplayChecks {
             for (int i = 0; i < 10; i++) {
                 store.add(new ClimbScore(winner.getScore() + i + 1, 10, Difficulty.KNIGHT, "Entry " + i));
             }
+            FileTime beforeReplay = FileTime.fromMillis(0);
+            Files.setLastModifiedTime(scores, beforeReplay);
             byte[] stored = Files.readAllBytes(scores);
             assert !store.qualifies(winner.getScore(), winner.getFloorsCleared());
-            assert first.equals(replay(winner, root)) && Arrays.equals(stored, Files.readAllBytes(scores));
+            String second = replay(winner, root);
+            assert first.equals(second) && Arrays.equals(stored, Files.readAllBytes(scores));
+            assert Files.getLastModifiedTime(scores).equals(beforeReplay);
         } finally {
             try (Stream<Path> files = Files.walk(root)) {
                 for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.delete(file);
@@ -77,6 +83,7 @@ public final class ResultReplayChecks {
                                 + " " + action.getArguments());
                         if (action.getAction() == CommandAction.DOOR) new BattleLedger(run.getWorld(), ledger);
                     });
+            ClimbResultChecks.replayed(copy, root);
             assert copy.isVictory() && copy.getScore() == winner.getScore();
             ledger.println(List.of(copy.getBattleScore(), copy.getFloorsCleared(), copy.getShards(),
                     copy.getLives(), copy.getScore()));

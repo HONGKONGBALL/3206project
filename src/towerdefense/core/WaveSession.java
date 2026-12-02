@@ -56,16 +56,20 @@ final class WaveSession {
         return autoStart ? secondsToNextWave : 0;
     }
 
+    /** Returns the gold a manual call would award at this instant. */
+    int callBonus() {
+        if (state != GameState.BUILD || !world.isClimbBattle()) return 0;
+        boolean first = waves.getCurrentWave() == 0;
+        double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
+        if (secondsToNextWave + GameConfig.TIME_EPSILON < half) return 0;
+        return world.getModifier().earlyCallBonus(first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL);
+    }
+
     /** Starts the next wave during the build phase. */
     void startNextWave() {
         if (state == GameState.BUILD) {
             if (world.isClimbBattle()) {
-                boolean first = waves.getCurrentWave() == 0;
-                double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
-                if (secondsToNextWave + GameConfig.TIME_EPSILON >= half) {
-                    int bonus = first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL;
-                    world.getPlayer().earn(world.getModifier().earlyCallBonus(bonus));
-                }
+                world.getPlayer().earn(callBonus());
             } else {
                 // Campaign saves resume with an empty projectile list.
                 combat.clearProjectiles();

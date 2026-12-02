@@ -66,32 +66,34 @@ final class ReplayChecks {
 
     private static void signedSeed() throws Exception {
         towerdefense.climb.run.ClimbLaunch launch = new towerdefense.climb.run.ClimbLaunch(new String[]{"--climb-seed", "-1"});
-        launch.configureInteractive();
-        try {
-            ClimbRun ui = new ClimbRun(Difficulty.KNIGHT, 123, new File("."));
-            ClimbRun batch = ClimbRun.simulation(Difficulty.KNIGHT, launch.seed().orElseThrow());
-            List<String> transcripts = new ArrayList<>();
-            for (ClimbRun run : List.of(ui, batch)) {
-                World board = run.enterDoor(0);
-                StringWriter text = new StringWriter();
-                BattleLedger ledger = new BattleLedger(board, new PrintWriter(text));
-                ledger.input("seed=" + run.getSeed());
-                queue(run, CALL);
-                GameLoop loop = new GameLoop(board, () -> { }, run.getCommands());
-                for (int tick = 0; tick < 60; tick++) {
-                    if (run == ui) loop.stepWorld(); else board.update(GameConfig.STEP);
-                }
-                transcripts.add(text.toString());
-                assert run.getSeed() == -1;
-                assert run.getCommands().getHistory().getFirst().getArguments().equals(List.of("KNIGHT", "-1"));
-                assert RunCommands.replay(new File("."), 222, run.getCommands().getHistory(), 60).getSeed() == -1;
+        ClimbRun ui = towerdefense.ui.JourneyScreens.seededLaunch(launch, Difficulty.KNIGHT);
+        ClimbRun batch = ClimbRun.simulation(Difficulty.KNIGHT, launch.seed().orElseThrow());
+        List<String> transcripts = new ArrayList<>();
+        for (ClimbRun run : List.of(ui, batch)) {
+            World board = run.enterDoor(0);
+            StringWriter text = new StringWriter();
+            BattleLedger ledger = new BattleLedger(board, new PrintWriter(text));
+            ledger.input("seed=" + run.getSeed());
+            queue(run, CALL);
+            GameLoop loop = new GameLoop(board, () -> { }, run.getCommands());
+            for (int tick = 0; tick < 60; tick++) {
+                if (run == ui) loop.stepWorld(); else board.update(GameConfig.STEP);
             }
-            assert transcripts.getFirst().equals(transcripts.getLast());
-            assert ui.getWorld().getPlayer().getGold() == batch.getWorld().getPlayer().getGold();
-            assert ui.getWorld().getEnemies().getFirst().getDistanceTravelled()
-                    == batch.getWorld().getEnemies().getFirst().getDistanceTravelled();
-        } finally {
-            new towerdefense.climb.run.ClimbLaunch(new String[0]).configureInteractive();
+            transcripts.add(text.toString());
+            assert run.getSeed() == -1;
+            assert run.getCommands().getHistory().getFirst().getArguments().equals(List.of("KNIGHT", "-1"));
+            assert RunCommands.replay(new File("."), 222, run.getCommands().getHistory(), 60).getSeed() == -1;
+        }
+        assert transcripts.getFirst().equals(transcripts.getLast());
+        assert ui.getWorld().getPlayer().getGold() == batch.getWorld().getPlayer().getGold();
+        assert ui.getWorld().getEnemies().getFirst().getDistanceTravelled()
+                == batch.getWorld().getEnemies().getFirst().getDistanceTravelled();
+        for (ClimbRun run : List.of(ui, batch)) {
+            World board = run.getWorld();
+            synchronized (board) {
+                while (run.getStage() == RunStage.BATTLE) board.update(GameConfig.STEP);
+            }
+            assert run.getStage() == RunStage.RESULT && run.getSeed() == -1;
         }
     }
 

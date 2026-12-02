@@ -712,6 +712,7 @@ public final class HeadlessSimulation {
     private static void testMissingMusic() {
         MusicPlayer music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
         music.play("missing");
+        assert music.getProblem() != null && music.getProblem().contains("missing.wav");
         assert music.getProblem() != null && music.getProblem().startsWith("Music unavailable");
         assert !music.isMuted();
         music.setMuted(true);
