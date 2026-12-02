@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import java.awt.im.InputMethodRequests;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
@@ -71,7 +72,12 @@ public final class SidePanel extends JPanel implements GameListener {
     private PreviewFocus previewFocus;
     private final BattleOrders orders;
     private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
-    private final JTextArea message = new JTextArea(BUILD_HINT);
+    private final JTextArea message = new JTextArea(BUILD_HINT) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public InputMethodRequests getInputMethodRequests() { return null; }
+    };
 
     /** Creates the status labels, tower details and controls. */
     public SidePanel(World world, MusicPlayer music) {

@@ -15,7 +15,7 @@ import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.JButton;
-import javax.swing.JTextField;
+import javax.swing.JComponent;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Relic;
 import towerdefense.climb.run.RunConfig;
@@ -72,8 +72,8 @@ final class ResultLayout {
 
     private ResultLayout() { }
 
-    static void arrange(int width, JTextField name, JButton submit, JButton back) {
-        name.setBounds(TEXT_LEFT, EDITOR_TOP, EDITOR_WIDTH, EDITOR_HEIGHT);
+    static void arrange(int width, JComponent editorSlot, JButton submit, JButton back) {
+        editorSlot.setBounds(TEXT_LEFT, EDITOR_TOP, EDITOR_WIDTH, EDITOR_HEIGHT);
         submit.setBounds(SUBMIT_LEFT, EDITOR_TOP, SUBMIT_WIDTH, EDITOR_HEIGHT);
         back.setBounds((width - GameConfig.TITLE_BUTTON_WIDTH) / 2, BACK_TOP,
                 GameConfig.TITLE_BUTTON_WIDTH, GameConfig.TITLE_BUTTON_HEIGHT);

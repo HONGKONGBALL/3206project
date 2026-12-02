@@ -16,7 +16,10 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.HighScoreStore;
@@ -30,10 +33,28 @@ final class ScoreBoard {
 
     void record(Component parent, int score, int waves) throws IOException, ConfigFormatException {
         if (!parent.isShowing()) return;
-        String answer = JOptionPane.showInputDialog(parent, "Name for the high-score table:", "Player");
+        String answer = askName(parent);
         String name = answer == null ? "" : answer.replace(',', ' ').strip();
         current = new ScoreEntry(name.isEmpty() ? "Player" : name, score, waves, LocalDate.now().toString());
         entries = store.add(current);
+    }
+
+    private String askName(Component parent) {
+        NameField editor = new NameField();
+        editor.setColumns(20);
+        JOptionPane prompt = new JOptionPane(new Object[]{"Name for the high-score table:", editor},
+                JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
+        editor.addActionListener(event -> prompt.setValue(JOptionPane.OK_OPTION));
+        JDialog dialog = prompt.createDialog(parent, UIManager.getString("OptionPane.inputDialogTitle"));
+        SwingUtilities.invokeLater(() -> {
+            if (editor.isShowing()) {
+                editor.requestFocusInWindow();
+                editor.selectAll();
+            }
+        });
+        dialog.setVisible(true);
+        dialog.dispose();
+        return Integer.valueOf(JOptionPane.OK_OPTION).equals(prompt.getValue()) ? editor.getText() : null;
     }
 
     boolean hasFinished() {

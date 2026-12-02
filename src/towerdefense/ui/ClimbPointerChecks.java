@@ -9,6 +9,7 @@ package towerdefense.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.EventQueue;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -24,6 +25,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
+import javax.swing.text.JTextComponent;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Difficulty;
@@ -41,6 +43,8 @@ final class ClimbPointerChecks {
     private PaintRoot root;
     private GameContent game;
     private Component hovered;
+    private JTextComponent removedEditor;
+    private int[] emptyRow;
 
     static void run() throws Exception {
         ClimbPointerChecks check = new ClimbPointerChecks();
@@ -93,6 +97,8 @@ final class ClimbPointerChecks {
         }
         transition(game::showTitle);
         dispatch(() -> { assert game.screen() instanceof TitlePanel; });
+        choice("released ENTER");
+        dispatch(() -> { assert pointerTarget(game.screen()).getAccessibleContext().getAccessibleName().equals("Music"); });
     }
 
     private void openTitle(File resources) throws Exception {
@@ -115,6 +121,7 @@ final class ClimbPointerChecks {
     private void transition(Runnable change) throws Exception {
         dispatch(() -> {
             JourneyInputs.layout(root);
+            checkTextComponents(root);
             JPanel old = game.screen();
             hovered = pointerTarget(old);
             point(hovered, MouseEvent.MOUSE_ENTERED);
@@ -123,6 +130,7 @@ final class ClimbPointerChecks {
             change.run();
         });
         dispatch(() -> {
+            checkTextComponents(root);
             assert !SwingUtilities.isDescendingFrom(hovered, game.screen());
             point(hovered, MouseEvent.MOUSE_EXITED);
             assert root.image != null : "Screen switch failed to repaint its host";
@@ -158,15 +166,25 @@ final class ClimbPointerChecks {
             dispatch(() -> {
                 RunResultPanel panel = new RunResultPanel(run, scores.toFile(), () -> {});
                 root = new PaintRoot(panel);
+                removedEditor = (JTextComponent) panel.entryFocus();
+                checkTextComponents(root);
+                point(removedEditor, MouseEvent.MOUSE_ENTERED);
+                point(removedEditor, MouseEvent.MOUSE_MOVED);
                 hovered = Arrays.stream(panel.getComponents()).filter(c -> c instanceof JButton
                         && ((JButton) c).getText().equals("Record score")).findFirst().orElseThrow();
                 point(hovered, MouseEvent.MOUSE_ENTERED);
                 point(hovered, MouseEvent.MOUSE_MOVED);
                 root.arm();
+                root.repaint();
+            });
+            dispatch(() -> {
+                emptyRow = secondRowPixels();
+                root.arm();
+                JPanel panel = (JPanel) root.getContentPane();
                 JourneyInputs.clickButton(panel, "Record score");
-                EventQueue.invokeLater(() -> point(hovered, MouseEvent.MOUSE_EXITED));
             });
             dispatch(this::checkConfirmation);
+            dispatch(this::crossFormerEditor);
         } finally {
             Files.deleteIfExists(scores);
             Files.delete(dir);
@@ -181,9 +199,39 @@ final class ClimbPointerChecks {
         assert label.isVisible() && label.getText().equals("Score recorded.");
         Rectangle area = SwingUtilities.convertRectangle(panel, label.getBounds(), root);
         assert root.image != null : "Recording failed to repaint its host";
+        assert !Arrays.equals(emptyRow, secondRowPixels()) : "Second score row did not reach the painted host";
         int[] pixels = root.image.getRGB(area.x, area.y, area.width, area.height, null, 0, area.width);
         assert Arrays.stream(pixels).anyMatch(pixel -> pixel == label.getForeground().getRGB())
                 : "Confirmation text did not reach the painted host";
+    }
+
+    private int[] secondRowPixels() {
+        return root.image.getRGB(490, 165, 460, 24, null, 0, 460);
+    }
+
+    private void crossFormerEditor() {
+        Container panel = root.getContentPane();
+        assert removedEditor.getParent() == null;
+        checkTextComponents(removedEditor);
+        checkTextComponents(root);
+        Rectangle bounds = removedEditor.getBounds();
+        Component target = SwingUtilities.getDeepestComponentAt(panel,
+                bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        assert target instanceof JLabel && ((JLabel) target).getText().equals("Score recorded.");
+        point(hovered, MouseEvent.MOUSE_EXITED);
+        for (int event : new int[]{MouseEvent.MOUSE_ENTERED, MouseEvent.MOUSE_MOVED, MouseEvent.MOUSE_EXITED}) {
+            point(removedEditor, event);
+            point(target, event);
+        }
+    }
+
+    private static void checkTextComponents(Component component) {
+        if (component instanceof JTextComponent text && !text.isShowing()) {
+            assert text.getInputMethodRequests() == null : text.getClass().getName();
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) checkTextComponents(child);
+        }
     }
 
     private static void point(Component part, int id) {

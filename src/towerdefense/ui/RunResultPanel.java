@@ -17,7 +17,6 @@ import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.exception.ConfigFormatException;
@@ -29,7 +28,7 @@ final class RunResultPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private final ClimbRun run;
     private final ClimbHighScoreStore store;
-    private final JTextField name = new JTextField("Player");
+    private NameField name;
     private final PixelButton submit = new PixelButton("Record score");
     private final JLabel confirmation = new JLabel("Score recorded.");
     private final PixelButton back = new PixelButton("Back to title");
@@ -72,7 +71,6 @@ final class RunResultPanel extends JPanel {
     private void configureControls(Runnable showTitle) {
         confirmation.setForeground(HudStyle.light());
         confirmation.setFont(HudStyle.labelFont());
-        name.getAccessibleContext().setAccessibleName("Name for the high-score table");
         add(confirmation);
         back.setFocusable(true);
         back.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "pressed");
@@ -80,12 +78,18 @@ final class RunResultPanel extends JPanel {
         back.addActionListener(e -> {
             if (!entering || save()) showTitle.run();
         });
+        add(back);
+        if (entering) addEditor();
+    }
+
+    private void addEditor() {
+        name = new NameField();
+        name.getAccessibleContext().setAccessibleName("Name for the high-score table");
         submit.addActionListener(e -> save());
         name.addActionListener(e -> save());
         // Finish the name on release so the same physical key cannot activate Back.
         name.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "none");
-        name.registerKeyboardAction(e -> name.postActionEvent(), KeyStroke.getKeyStroke("released ENTER"), WHEN_FOCUSED);
-        add(back);
+        name.registerKeyboardAction(e -> save(), KeyStroke.getKeyStroke("released ENTER"), WHEN_FOCUSED);
         add(name);
         add(submit);
     }
@@ -112,14 +116,19 @@ final class RunResultPanel extends JPanel {
         } catch (IOException | ConfigFormatException e) {
             error = e.getMessage();
         }
-        if (!entering) focusName();
+        if (!entering) {
+            focusName();
+            name.setVisible(false);
+            remove(name);
+            name = null;
+            submit.setVisible(false);
+            remove(submit);
+        }
         refreshResult(!entering);
         return !entering;
     }
 
     private void refreshResult(boolean recorded) {
-        name.setVisible(entering);
-        submit.setVisible(entering);
         confirmation.setVisible(recorded);
         hoverText = null;
         ScreenRefresh.refresh(this);
@@ -128,8 +137,8 @@ final class RunResultPanel extends JPanel {
     /** Positions the name editor and result actions inside the battle viewport. */
     @Override
     public void doLayout() {
-        ResultLayout.arrange(getWidth(), name, submit, back);
-        confirmation.setBounds(name.getBounds());
+        ResultLayout.arrange(getWidth(), confirmation, submit, back);
+        if (entering) name.setBounds(confirmation.getBounds());
     }
 
     @Override
