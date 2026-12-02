@@ -41,5 +41,5 @@ HANDOFF section 8 asks for a list of every place where the implementation differ
 
 ## Not done yet
 
-- `docs/class-diagram.md`, `docs/oop-mapping.md` and the three-minute demo script from HANDOFF section 8.
+- The final report itself, which the group writes (PRD section 8). Its material is in `docs/`: `class-diagram.md`, `oop-mapping.md`, `demo-script.md`, this file and the screenshots.
 - The name, student ID and section in every file header are still `TODO`, as HANDOFF requires.
