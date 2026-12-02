@@ -1,0 +1,10 @@
+fixture	setup	observed	unit	fixtureLabel	statManifest
+Ballista impact	adjacent build	31.200000000000045	HP	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Napalm shell	adjacent build	108.0	HP	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Napalm patch	adjacent build	28.80000000000109	HP/s	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Ballista impact	adjacent build and source sale	31.200000000000045	HP	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Napalm shell	adjacent build and source sale	108.0	HP	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Napalm patch	adjacent build and source sale	28.80000000000109	HP/s	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Plague transfer duration	Wraith tick 120	0.0	seconds	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Plague transfer duration	Wraith tick 191	0.0	seconds	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+Plague transfer duration	Wraith tick 192	4.0	seconds	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

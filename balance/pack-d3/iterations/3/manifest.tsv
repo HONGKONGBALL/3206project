@@ -1,0 +1,349 @@
+fixtureLabel	source	statDeclaration
+release candidate	src/towerdefense/climb/ClimbConfig.java	BigDecimal TICKS_PER_SECOND = BigDecimal.valueOf(Math.round(1 / GameConfig.STEP));
+release candidate	src/towerdefense/climb/ClimbConfig.java	int FUSION_FEE = 60;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int WAVE_BASE = 25;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int FIRST_CALL = 30;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int LATER_CALL = 15;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int BASE_GOLD = 405;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int FLOOR_GOLD = 65;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int LEAN_PERCENT = 70;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int REFUND_PERCENT = 70;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int FULL_PERCENT = 100;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double WAVE_HP = 0.10;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double FLOOR_HP = 0.14;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int BASE_BUDGET = 40;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double FLOOR_BUDGET = 0.22;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double WAVE_BUDGET = 0.30;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double BOSS_SHARE = 0.60;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int ACT_LENGTH = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int FIRST_UNLOCKED = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double GROUP_DELAY = 4;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int CHAMPION_HP = 4;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double CHAMPION_SCALE = 1.3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int RAIDER_ARMOR = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int BOSS_ARMOR = 8;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int SHIELD_HP = 120;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double REFILL_DELAY = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double HEAL_INTERVAL = 2;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double HEAL_RADIUS = 1.5;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double HEAL_SHARE = 0.08;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double REGEN = 12;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double GIANT_INTERVAL = 7;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double FREEZE_RADIUS = 2.5;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double FREEZE_TIME = 2.5;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double SOLID_TIME = 2;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double PHASE_TIME = 1.2;
+release candidate	src/towerdefense/climb/ClimbConfig.java	float PHASE_ALPHA = 0.35f;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double SHIMMER_TIME = 0.3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int CHILD_COUNT = 2;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int TRIPLE_HP = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int BLOBLING_HP_DIVISOR = 3;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double BLOBLING_SCALE = 0.6;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double PLAGUE_RADIUS = 1.2;
+release candidate	src/towerdefense/climb/ClimbConfig.java	int TITHE_GOLD = 1;
+release candidate	src/towerdefense/climb/ClimbConfig.java	Color POISON_TINT = new Color(111, 215, 69);
+release candidate	src/towerdefense/climb/ClimbConfig.java	double POISON_TINT_ALPHA = 0.55;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double SUMMON_INTERVAL = 8;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double WARDEN_THRESHOLD = 0.5;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double WARDEN_SPEED = 1.5;
+release candidate	src/towerdefense/climb/ClimbConfig.java	double PERCENT = 100;
+release candidate	src/towerdefense/climb/ClimbConfig.java	GREENWOOD(ELDER_TREANT, pattern(part(GOBLIN, 100)), pattern(part(GOBLIN, 60), part(DIRE_WOLF, 40)), pattern(part(DIRE_WOLF, 100)), pattern(part(GOBLIN, 55), part(SHAMAN, 45)), pattern(part(DIRE_WOLF, 50), part(GOBLIN, 30), part(SHAMAN, 20))),
+release candidate	src/towerdefense/climb/ClimbConfig.java	FROSTPASS(FROST_GIANT, pattern(part(RAIDER, 100)), pattern(part(RAIDER, 60), part(SNOW_STALKER, 40)), pattern(part(SNOW_STALKER, 100)), pattern(part(SHIELDBEARER, 60), part(RAIDER, 40)), pattern(part(SHIELDBEARER, 40), part(SNOW_STALKER, 60))),
+release candidate	src/towerdefense/climb/ClimbConfig.java	CINDERLANDS(MAGMA_COLOSSUS, pattern(part(IMP, 100)), pattern(part(IMP, 50), part(MAGMA_BLOB, 50)), pattern(part(WRAITH, 60), part(IMP, 40)), pattern(part(MAGMA_BLOB, 60), part(WRAITH, 40)), pattern(part(IMP, 40), part(MAGMA_BLOB, 30), part(WRAITH, 30))),
+release candidate	src/towerdefense/climb/ClimbConfig.java	SUMMIT(SPIRE_WARDEN, pattern(part(DIRE_WOLF, 50), part(IMP, 50)), pattern(part(RAIDER, 70), part(SHAMAN, 30)), pattern(part(SHIELDBEARER, 50), part(SNOW_STALKER, 50)), pattern(part(MAGMA_BLOB, 50), part(WRAITH, 50)), pattern(part(SHIELDBEARER, 35), part(WRAITH, 35), part(SHAMAN, 30)), pattern(part(IMP, 100)));
+release candidate	src/towerdefense/climb/ClimbConfig.java	GOBLIN(55, 1.6, 4, 1, 4, 0.8, Sprite.GOBLIN, Goblin::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	DIRE_WOLF(30, 3.2, 3, 1, 3, 0.25, Sprite.DIRE_WOLF, DireWolf::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	SHAMAN(90, 1.3, 9, 1, 10, 2.5, Sprite.SHAMAN, Shaman::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	ELDER_TREANT(2400, 0.6, 80, 5, 0, 0, Sprite.ELDER_TREANT, ElderTreant::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	RAIDER(190, 1.4, 6, 1, 7, 0.9, Sprite.RAIDER, Raider::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	SNOW_STALKER(70, 2.6, 6, 1, 6, 0.6, Sprite.SNOW_STALKER, SnowStalker::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	SHIELDBEARER(260, 1, 14, 2, 16, 2.5, Sprite.SHIELDBEARER, Shieldbearer::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	FROST_GIANT(3600, 0.55, 140, 6, 0, 0, Sprite.FROST_GIANT, FrostGiant::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	IMP(22, 2.4, 2, 1, 2, 0.2, Sprite.IMP, Imp::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	MAGMA_BLOB(180, 1.1, 8, 2, 12, 1.8, Sprite.MAGMA_BLOB, MagmaBlob::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	BLOBLING(0, 1.8, 2, 1, 0, 0, Sprite.MAGMA_BLOB, Blobling::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	WRAITH(140, 1.7, 10, 1, 10, 1.5, Sprite.WRAITH, Wraith::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	MAGMA_COLOSSUS(4800, 0.5, 200, 8, 0, 0, Sprite.MAGMA_COLOSSUS, MagmaColossus::new),
+release candidate	src/towerdefense/climb/ClimbConfig.java	SPIRE_WARDEN(2200, 0.45, 0, 0, 0, 0, Sprite.SPIRE_WARDEN, SpireWarden::new);
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	BALLISTA(60, 45, 70, 1.1, 0, 3.5, 3.75, 4),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	TESLA_COIL(80, 60, 90, .4, 0, 4, 4.25, 4.5),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	CHILL_BEACON(70, 30, 35, 0, 0, 3, 3.25, 3.5),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	BOMBARD(110, 40, 40, 2.4, 1.5, 5, 5.5, 6),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	VENOM_SPIRE(75, 30, 35, .6, 0, 3, 3.25, 3.5),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	WAR_BANNER(90, 70, 100, 0, 0, Math.sqrt(2), Math.sqrt(2), Math.sqrt(2)),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	RAILGUN(0, 0, 0, 2.2, 0, 4.5),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	SIEGE_ENGINE(0, 0, 0, 1.8, 0, 5.5),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	ARC_BLIGHT(0, 0, 0, .8, 0, 3),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	CRYO_MORTAR(0, 0, 0, 2.4, 1.5, 6),
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	FROSTBITE_SPIRE(0, 0, 0, 0, 0, 3.75);
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int BALLISTA_MASTERY_COST = 115;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int TESLA_COIL_MASTERY_COST = 110;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int CHILL_BEACON_MASTERY_COST = 100;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int BOMBARD_MASTERY_COST = 85;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int VENOM_SPIRE_MASTERY_COST = 100;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int WAR_DRUMS_MASTERY_COST = 120;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int TITHE_MASTERY_COST = 40;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double SIEGE_INTERVAL = 1.05;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double REPEATER_INTERVAL = .45;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double PULSE_INTERVAL = 3;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double PULSE_FREEZE = .8;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double PULSE_BOSS_FREEZE = .4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double BRITTLE_EXPOSURE = .40;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double FROSTBITE_SLOW = .55;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int FROSTBITE_RATE = 64;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double DRUMS_RANGE = .5;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double[] CHILL = { .75, .68, .60 };
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double[] EXPOSURE = { .10, .15, .20 };
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double[] BANNER = { .15, .22, .30 };
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double BOLT_SPEED = 10;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int REPEATER_PIERCE = 1;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double BOLT_WIDTH = 0.35;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double RAIL_WIDTH = 0.4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int RAIL_DAMAGE = 150;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int SIEGE_DAMAGE = 110;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double SIEGE_RADIUS = 1.4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double SIEGE_BOLT_FACTOR = 1.5;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double REPEATER_FACTOR = 0.6;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double EPSILON = 1e-10;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double FLIGHT_SECONDS = 0.8;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int FLIGHT_TICKS = ClimbConfig.ticks(FLIGHT_SECONDS);
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CLUSTER_OFFSET = 1.25;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CLUSTER_FACTOR = 0.85;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int CRYO_DAMAGE = 80;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CRYO_RADIUS = 1.4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CRYO_FREEZE = 1;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CRYO_BOSS_FREEZE = 0.3;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double FIRE_RADIUS = 1.5;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double FIRE_SECONDS = 4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int FIRE_RATE = 24;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double JUMP_RADIUS = 1.5;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double DOSE_SECONDS = 4;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double TESLA_DECAY = 0.7;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double ARC_DECAY = 0.85;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int STORM_JUMPS = 6;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int BLIGHT_JUMPS = 5;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int BLIGHT_DAMAGE = 30;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int BLIGHT_POISON = 14;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double OVERLOAD_FACTOR = 3.2;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double STUN = 0.35;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double BOSS_STUN = 0.1;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double CORROSION_FACTOR = 1.25;
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] BOLT = {26, 80, 104};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] PIERCE = {2, 2, 3};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] TESLA = {14, 20, 28};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] JUMPS = {2, 3, 3};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] MORTAR = {45, 65, 90};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	double[] BLAST = {1.1, 1.2, 1.3};
+release candidate	src/towerdefense/climb/tower/ClimbTowerConfig.java	int[] VENOM = {12, 16, 22};
+release candidate	src/towerdefense/climb/run/RunConfig.java	int DOORS = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int SLOTS = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int BONUS_PICK = 5;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int BASE_SHARDS = 4;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int CLEAN = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int BOSS = 6;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int CHAMPION_CAP = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int SAVINGS_UNIT = 40;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int SAVINGS_CAP = 5;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int FLOOR_SCORE = 500;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int SHARD_SCORE = 20;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int LIFE_SCORE = 100;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int BLUEPRINT_PRICE = 14;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int MEND_BASE = 6;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int MEND_INCREASE = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int MEND_LIVES = 4;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int REROLL_PRICE = 3;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int BLUEPRINT_CHOICES = 2;
+release candidate	src/towerdefense/climb/run/RunConfig.java	int LAST_BLUEPRINT_FLOOR = 9;
+release candidate	src/towerdefense/climb/run/RunConfig.java	List<TowerType> BLUEPRINTS = List.of(TowerType.BOMBARD, TowerType.VENOM_SPIRE, TowerType.WAR_BANNER);
+release candidate	src/towerdefense/climb/run/RunConfig.java	List<TowerType> STARTERS = List.of(TowerType.BALLISTA, TowerType.TESLA_COIL, TowerType.CHILL_BEACON);
+release candidate	src/towerdefense/climb/run/RunConfig.java	int[] WAVES = {4, 4, 4, 4, 5, 4, 5, 5, 4, 6};
+release candidate	src/towerdefense/climb/run/RunConfig.java	List<List<String>> MAPS = List.of(List.of("Mill Stream", "Old Crossroads"), List.of("Frozen Lake", "Twin Passes"), List.of("Lava Switchback", "Caldera Fork"), List.of("Spire Gate"));
+release candidate	src/towerdefense/climb/run/RunConfig.java	int[] RARITY_WEIGHTS = {60, 30, 10};
+release candidate	src/towerdefense/climb/run/RunConfig.java	int[] RELIC_PRICES = {8, 15, 24};
+release candidate	src/towerdefense/climb/run/Difficulty.java	SQUIRE("Squire", SQUIRE_LIVES, SQUIRE_HP, 1, SQUIRE_SCORE),
+release candidate	src/towerdefense/climb/run/Difficulty.java	KNIGHT("Knight", KNIGHT_LIVES, 1, 1, 1),
+release candidate	src/towerdefense/climb/run/Difficulty.java	WARLORD("Warlord", WARLORD_LIVES, WARLORD_HP, WARLORD_SHARDS, WARLORD_SCORE);
+release candidate	src/towerdefense/climb/run/Omen.java	CALM("Calm", "Ordinary floor conditions.", 0, 1, Sprite.DOOR_QUIET, Modifier.NONE),
+release candidate	src/towerdefense/climb/run/Omen.java	SWIFT("Swift", "Enemy speed +25%.", SWIFT_SHARDS, 1, Sprite.DOOR_SWIFT, new SpawnModifier(1, SWIFT_SPEED)),
+release candidate	src/towerdefense/climb/run/Omen.java	THICK_HIDES("Thick Hides", "Enemy HP and shields ×1.35.", THICK_SHARDS, 1, Sprite.DOOR_TOUGH, new SpawnModifier(THICK_HP, 1)),
+release candidate	src/towerdefense/climb/run/Omen.java	HORDE("Horde", "Wave budgets ×1.4.", HORDE_SHARDS, HORDE_BUDGET, Sprite.DOOR_HORDE, Modifier.NONE),
+release candidate	src/towerdefense/climb/run/Omen.java	LEAN_COFFERS("Lean Coffers", "Starting gold −30%.", LEAN_SHARDS, 1, Sprite.DOOR_POOR, Modifier.NONE),
+release candidate	src/towerdefense/climb/run/Omen.java	FOG("Fog", "Tower range and aura radius ×0.85.", FOG_SHARDS, 1, Sprite.DOOR_FOG, new Fog()),
+release candidate	src/towerdefense/climb/run/Omen.java	CHAMPIONS("Champions", "One Champion per wave has ×4 HP. Each pays +1 shard, up to +3 per floor.", CHAMPION_SHARDS, 1, Sprite.DOOR_CHAMPIONS, Modifier.NONE);
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double LONE_DAMAGE = 1.20, GLASS_DAMAGE = 1.40, CHAIN_DAMAGE = .10;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double TIGHT_SPEED = .15, HYBRID_SPEED = .15, OVERTIME_SPEED = .25;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double BEACON_RANGE = .75, BLAST_RANGE = .4, BANNER_SPEED = .10;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double POISON_TIME = 1.5, RIME_TIME = 1.30, RIME_HP = 1.10;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double EXECUTE = .15, BOSS_EXECUTE = .05, PURSE = 1.30;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int RIME_LINGER_TICKS = 30, MIN_NEIGHBOURS = 2;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int WIND_LIVES = 5, HEART_LIVES = 8, HEART_BOSS = 2;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int FULL_REFUND = 100, DOUBLE = 2;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double SWIFT_SPEED = 1.25, THICK_HP = 1.35, HORDE_BUDGET = 1.4, FOG_RANGE = .85;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int SWIFT_SHARDS = 3, THICK_SHARDS = 3, HORDE_SHARDS = 4;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int LEAN_SHARDS = 3, FOG_SHARDS = 4, CHAMPION_SHARDS = 2;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	int SQUIRE_LIVES = 25, KNIGHT_LIVES = 20, WARLORD_LIVES = 15;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double SQUIRE_HP = .88, WARLORD_HP = 1.25;
+release candidate	src/towerdefense/climb/run/RelicConfig.java	double WARLORD_SHARDS = 1.25, SQUIRE_SCORE = .80, WARLORD_SCORE = 1.30;
+release candidate	src/towerdefense/core/GameConfig.java	String SCORE_FILE = "data/scores.txt";
+release candidate	src/towerdefense/core/GameConfig.java	String SAVE_FILE = "data/savegame.dat";
+release candidate	src/towerdefense/core/GameConfig.java	int HIGH_SCORE_LIMIT = 10;
+release candidate	src/towerdefense/core/GameConfig.java	String LEVEL_FILE = "data/maps/level1.txt";
+release candidate	src/towerdefense/core/GameConfig.java	String WAVE_FILE = "data/waves/level1.txt";
+release candidate	src/towerdefense/core/GameConfig.java	int SIDE_PANEL_WIDTH = 200;
+release candidate	src/towerdefense/core/GameConfig.java	int HUD_REFRESH_MS = 100;
+release candidate	src/towerdefense/core/GameConfig.java	float TITLE_FONT_SIZE = 64f;
+release candidate	src/towerdefense/core/GameConfig.java	double TITLE_BASELINE_FRACTION = 0.27;
+release candidate	src/towerdefense/core/GameConfig.java	double TITLE_PLAY_TOP_FRACTION = 0.60;
+release candidate	src/towerdefense/core/GameConfig.java	double TITLE_HINT_BASELINE_FRACTION = 0.95;
+release candidate	src/towerdefense/core/GameConfig.java	int TITLE_SHADOW_PX = 3;
+release candidate	src/towerdefense/core/GameConfig.java	int TITLE_BUTTON_WIDTH = 160;
+release candidate	src/towerdefense/core/GameConfig.java	int TITLE_BUTTON_HEIGHT = 36;
+release candidate	src/towerdefense/core/GameConfig.java	int TITLE_BUTTON_GAP = 10;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_END_DELAY_MS = 1500;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_VEIL_ALPHA = 155;
+release candidate	src/towerdefense/core/GameConfig.java	float CLIMB_HEADER_SIZE = 32f;
+release candidate	src/towerdefense/core/GameConfig.java	float CLIMB_CARD_TITLE_SIZE = 20f;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_HEADER_Y = 85;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_CARD_WIDTH = 250;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_CARD_HEIGHT = 230;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_CARD_GAP = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_CARD_INSET = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_CARD_ICON = 64;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_STATUS_MARGIN = 40;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_RELIC_ICON = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_ICON_GAP = 4;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_HUD_ICON = 18;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_RESULT_HEADER_Y = 135;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_RESULT_DETAIL_Y = 192;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_RESULT_LINE_GAP = 32;
+release candidate	src/towerdefense/core/GameConfig.java	int CLIMB_RESULT_BUTTON_Y = 352;
+release candidate	src/towerdefense/core/GameConfig.java	String SPRITE_DIR = "assets";
+release candidate	src/towerdefense/core/GameConfig.java	String MUSIC_DIR = SPRITE_DIR + "/music";
+release candidate	src/towerdefense/core/GameConfig.java	String BATTLE_TRACK = "battle";
+release candidate	src/towerdefense/core/GameConfig.java	float MUSIC_GAIN_DB = -8.0f;
+release candidate	src/towerdefense/core/GameConfig.java	String BACKGROUND_DIR = SPRITE_DIR + "/backgrounds";
+release candidate	src/towerdefense/core/GameConfig.java	int SPRITE_PIXELS_PER_TILE = 128;
+release candidate	src/towerdefense/core/GameConfig.java	int MAP_COLS = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int MAP_ROWS = 12;
+release candidate	src/towerdefense/core/GameConfig.java	int TILE_SIZE = 40;
+release candidate	src/towerdefense/core/GameConfig.java	double STEP = 1.0 / 60;
+release candidate	src/towerdefense/core/GameConfig.java	double TIME_EPSILON = 1e-9;
+release candidate	src/towerdefense/core/GameConfig.java	int MAX_STEPS_PER_ITERATION = 5;
+release candidate	src/towerdefense/core/GameConfig.java	int LOOP_SLEEP_MS = 16;
+release candidate	src/towerdefense/core/GameConfig.java	int STARTING_GOLD = 150;
+release candidate	src/towerdefense/core/GameConfig.java	int STARTING_LIVES = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int FIRST_WAVE = 1;
+release candidate	src/towerdefense/core/GameConfig.java	double FIRST_WAVE_DELAY = 20.0;
+release candidate	src/towerdefense/core/GameConfig.java	double NEXT_WAVE_DELAY = 10.0;
+release candidate	src/towerdefense/core/GameConfig.java	double HP_GROWTH_PER_WAVE = 0.20;
+release candidate	src/towerdefense/core/GameConfig.java	int GRUNT_BASE_HP = 60;
+release candidate	src/towerdefense/core/GameConfig.java	double GRUNT_SPEED = 1.5;
+release candidate	src/towerdefense/core/GameConfig.java	int GRUNT_REWARD = 5;
+release candidate	src/towerdefense/core/GameConfig.java	int GRUNT_LIVES_COST = 1;
+release candidate	src/towerdefense/core/GameConfig.java	int RUNNER_BASE_HP = 35;
+release candidate	src/towerdefense/core/GameConfig.java	double RUNNER_SPEED = 3.0;
+release candidate	src/towerdefense/core/GameConfig.java	int RUNNER_REWARD = 6;
+release candidate	src/towerdefense/core/GameConfig.java	int RUNNER_LIVES_COST = 1;
+release candidate	src/towerdefense/core/GameConfig.java	int TANK_BASE_HP = 300;
+release candidate	src/towerdefense/core/GameConfig.java	double TANK_SPEED = 0.9;
+release candidate	src/towerdefense/core/GameConfig.java	int TANK_REWARD = 15;
+release candidate	src/towerdefense/core/GameConfig.java	int TANK_LIVES_COST = 2;
+release candidate	src/towerdefense/core/GameConfig.java	int TANK_ARMOR = 6;
+release candidate	src/towerdefense/core/GameConfig.java	int MIN_ARMORED_DAMAGE = 1;
+release candidate	src/towerdefense/core/GameConfig.java	int BOSS_BASE_HP = 1500;
+release candidate	src/towerdefense/core/GameConfig.java	double BOSS_SPEED = 0.7;
+release candidate	src/towerdefense/core/GameConfig.java	int BOSS_REWARD = 100;
+release candidate	src/towerdefense/core/GameConfig.java	int BOSS_LIVES_COST = 5;
+release candidate	src/towerdefense/core/GameConfig.java	int ARROW_COST = 50;
+release candidate	src/towerdefense/core/GameConfig.java	int CANNON_COST = 100;
+release candidate	src/towerdefense/core/GameConfig.java	int ICE_COST = 75;
+release candidate	src/towerdefense/core/GameConfig.java	double CANNON_INTERVAL = 1.5;
+release candidate	src/towerdefense/core/GameConfig.java	double ICE_INTERVAL = 1.5;
+release candidate	src/towerdefense/core/GameConfig.java	double KNOCKBACK_SPEED = 4.0;
+release candidate	src/towerdefense/core/GameConfig.java	double TANK_KNOCKBACK_FACTOR = 0.5;
+release candidate	src/towerdefense/core/GameConfig.java	double[] CANNON_KNOCKBACK = {0.10, 0.15, 0.20, 0.30};
+release candidate	src/towerdefense/core/GameConfig.java	double BLAST_RADIUS = 1.25;
+release candidate	src/towerdefense/core/GameConfig.java	double SLOW_DURATION = 1.5;
+release candidate	src/towerdefense/core/GameConfig.java	int ELITE_LEVEL = 4;
+release candidate	src/towerdefense/core/GameConfig.java	int MAX_TOWER_LEVEL = 3;
+release candidate	src/towerdefense/core/GameConfig.java	int SELL_REFUND_PERCENT = 60;
+release candidate	src/towerdefense/core/GameConfig.java	int[] ARROW_DAMAGE = {10, 15, 20, 45};
+release candidate	src/towerdefense/core/GameConfig.java	double[] ARROW_RANGE = {3.0, 3.25, 3.5, 4.0};
+release candidate	src/towerdefense/core/GameConfig.java	int[] ARROW_UPGRADE_COST = {40, 60};
+release candidate	src/towerdefense/core/GameConfig.java	int[] CANNON_DAMAGE = {40, 60, 80, 170};
+release candidate	src/towerdefense/core/GameConfig.java	double[] CANNON_RANGE = {2.5, 2.75, 3.0, 3.5};
+release candidate	src/towerdefense/core/GameConfig.java	int[] CANNON_UPGRADE_COST = {80, 120};
+release candidate	src/towerdefense/core/GameConfig.java	double[] ICE_SLOW_FACTOR = {0.7, 0.6, 0.5, 0.35};
+release candidate	src/towerdefense/core/GameConfig.java	double[] ICE_RANGE = {2.0, 2.25, 2.5, 3.0};
+release candidate	src/towerdefense/core/GameConfig.java	int[] ICE_UPGRADE_COST = {60, 90};
+release candidate	src/towerdefense/core/GameConfig.java	double ARROW_INTERVAL = 0.4;
+release candidate	src/towerdefense/core/GameConfig.java	double PROJECTILE_SPEED = 10.0;
+release candidate	src/towerdefense/core/GameConfig.java	int SCORE_PER_REWARD_GOLD = 10;
+release candidate	src/towerdefense/core/GameConfig.java	int WAVE_GOLD_BASE = 20;
+release candidate	src/towerdefense/core/GameConfig.java	int WAVE_GOLD_PER_WAVE = 5;
+release candidate	src/towerdefense/core/GameConfig.java	int SCORE_PER_WAVE = 100;
+release candidate	src/towerdefense/core/GameConfig.java	int VICTORY_SCORE_PER_LIFE = 50;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_FLASH_TIME = 0.12;
+release candidate	src/towerdefense/core/GameConfig.java	double ICE_TINT_ALPHA = 0.45;
+release candidate	src/towerdefense/core/GameConfig.java	double HP_TRAIL_TIME = 0.4;
+release candidate	src/towerdefense/core/GameConfig.java	double DAMAGE_TEXT_TIME = 0.6;
+release candidate	src/towerdefense/core/GameConfig.java	double DAMAGE_TEXT_RISE = 0.8;
+release candidate	src/towerdefense/core/GameConfig.java	double DAMAGE_TEXT_OFFSET = 0.24;
+release candidate	src/towerdefense/core/GameConfig.java	double[] DAMAGE_TEXT_OFFSETS = {-DAMAGE_TEXT_OFFSET, DAMAGE_TEXT_OFFSET, 0};
+release candidate	src/towerdefense/core/GameConfig.java	int LARGE_HIT = 40;
+release candidate	src/towerdefense/core/GameConfig.java	float DAMAGE_FONT = 14f;
+release candidate	src/towerdefense/core/GameConfig.java	float LARGE_DAMAGE_FONT = 20f;
+release candidate	src/towerdefense/core/GameConfig.java	int HIT_PARTICLES = 4;
+release candidate	src/towerdefense/core/GameConfig.java	int DEATH_PARTICLES = 8;
+release candidate	src/towerdefense/core/GameConfig.java	int DEBRIS_PARTICLES = 10;
+release candidate	src/towerdefense/core/GameConfig.java	int FROST_PARTICLES = 6;
+release candidate	src/towerdefense/core/GameConfig.java	double PARTICLE_PHASE_STEP = 0.58;
+release candidate	src/towerdefense/core/GameConfig.java	double PARTICLE_TIME = 0.32;
+release candidate	src/towerdefense/core/GameConfig.java	double PARTICLE_REACH = 0.58;
+release candidate	src/towerdefense/core/GameConfig.java	int PARTICLE_SIZE_PX = 3;
+release candidate	src/towerdefense/core/GameConfig.java	double MUZZLE_OFFSET = 0.48;
+release candidate	src/towerdefense/core/GameConfig.java	double MUZZLE_RADIUS = 0.17;
+release candidate	src/towerdefense/core/GameConfig.java	double MUZZLE_TIME = 0.10;
+release candidate	src/towerdefense/core/GameConfig.java	double EXPLOSION_TIME = 0.35;
+release candidate	src/towerdefense/core/GameConfig.java	double EXPLOSION_START_SCALE = 0.45;
+release candidate	src/towerdefense/core/GameConfig.java	double EXPLOSION_END_SCALE = 1.5;
+release candidate	src/towerdefense/core/GameConfig.java	double DEATH_IMAGE_TIME = 0.2;
+release candidate	src/towerdefense/core/GameConfig.java	double DEATH_IMAGE_END_SCALE = 1.4;
+release candidate	src/towerdefense/core/GameConfig.java	double BLAST_SHAKE_PX = 3;
+release candidate	src/towerdefense/core/GameConfig.java	double BLAST_BURST_TIME = 0.30;
+release candidate	src/towerdefense/core/GameConfig.java	double FROST_BURST_TIME = 0.35;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_BURST_TIME = 0.15;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_START_RADIUS = 0.06;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_END_RADIUS = 0.32;
+release candidate	src/towerdefense/core/GameConfig.java	double DEATH_BURST_TIME = 0.35;
+release candidate	src/towerdefense/core/GameConfig.java	double DEATH_START_RADIUS = 0.18;
+release candidate	src/towerdefense/core/GameConfig.java	double DEATH_END_RADIUS = 0.65;
+release candidate	src/towerdefense/core/GameConfig.java	double DUST_BURST_TIME = 0.30;
+release candidate	src/towerdefense/core/GameConfig.java	double DUST_START_RADIUS = 0.32;
+release candidate	src/towerdefense/core/GameConfig.java	double DUST_END_RADIUS = 0.72;
+release candidate	src/towerdefense/core/GameConfig.java	double BASE_BURST_TIME = 0.40;
+release candidate	src/towerdefense/core/GameConfig.java	double BASE_START_RADIUS = 0.18;
+release candidate	src/towerdefense/core/GameConfig.java	double BASE_END_RADIUS = 0.82;
+release candidate	src/towerdefense/core/GameConfig.java	float RING_START_WIDTH_PX = 3f;
+release candidate	src/towerdefense/core/GameConfig.java	float RING_END_WIDTH_PX = 1f;
+release candidate	src/towerdefense/core/GameConfig.java	double FLOAT_TEXT_TIME = 0.8;
+release candidate	src/towerdefense/core/GameConfig.java	double FLOAT_TEXT_RISE = 0.85;
+release candidate	src/towerdefense/core/GameConfig.java	double BANNER_TIME = 1.2;
+release candidate	src/towerdefense/core/GameConfig.java	double BANNER_RISE = 0.45;
+release candidate	src/towerdefense/core/GameConfig.java	int TEXT_SHADOW_OFFSET_PX = 1;
+release candidate	src/towerdefense/core/GameConfig.java	double BUILD_POP_PEAK_TIME = 0.12;
+release candidate	src/towerdefense/core/GameConfig.java	double BUILD_POP_TIME = 0.2;
+release candidate	src/towerdefense/core/GameConfig.java	double BUILD_START_SCALE = 0.6;
+release candidate	src/towerdefense/core/GameConfig.java	double BUILD_PEAK_SCALE = 1.1;
+release candidate	src/towerdefense/core/GameConfig.java	double RECOIL_TIME = 0.12;
+release candidate	src/towerdefense/core/GameConfig.java	double RECOIL_DISTANCE = 0.12;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_POP_TIME = 0.14;
+release candidate	src/towerdefense/core/GameConfig.java	double HIT_POP_GROWTH = 0.20;
+release candidate	src/towerdefense/core/GameConfig.java	double ENEMY_TURN_RATE = 4 * Math.PI;
+release candidate	src/towerdefense/core/GameConfig.java	long SCREEN_FEEDBACK_NANOS = 350_000_000L;
+release candidate	src/towerdefense/core/GameConfig.java	double SHAKE_X_CYCLES = 5;
+release candidate	src/towerdefense/core/GameConfig.java	double SHAKE_Y_CYCLES = 7;
+release candidate	src/towerdefense/core/GameConfig.java	double ESCAPE_SHAKE_PX = 4;
+release candidate	src/towerdefense/core/GameConfig.java	double SHAKE_PER_LIFE_PX = 2;
+release candidate	src/towerdefense/core/GameConfig.java	double DEFEAT_SHAKE_PX = 12;
+release candidate	src/towerdefense/core/GameConfig.java	double BUILD_SHAKE_PX = 2;

@@ -108,7 +108,7 @@ final class WeaponChecks {
         ClimbWeapons.fire(base, near, world);
         near(near.getStatus().getPoisonLeft(), 3);
         assert near.getStatus().isCorroded();
-        near(lost(near), 21.25);
+        near(lost(near), Boolean.getBoolean("climb.baseline") ? 21.25 : 27.5);
         ClimbTower replacement = tower(world, TowerType.VENOM_SPIRE, Mastery.CORROSION);
         ClimbWeapons.fire(replacement, near, world);
         near(near.getStatus().getPoisonLeft(), 4);
@@ -127,7 +127,7 @@ final class WeaponChecks {
             ClimbWeapons.fire(gun, line.get(0), world);
             world.update(0.5);
             boolean siege = mastery == Mastery.SIEGE_BOLT;
-            near(gun.getInterval(), siege ? 1.4 : 0.45);
+            near(gun.getInterval(), siege ? (Boolean.getBoolean("climb.baseline") ? 1.4 : 1.05) : 0.45);
             for (int i = 0; i < line.size(); i++) near(lost(line.get(i)), ClimbTowerConfig.bolt(3) * (siege ? 1.5 : i == 0 ? .60 : 0));
         }
         System.out.println("C25 PASS");
@@ -159,9 +159,10 @@ final class WeaponChecks {
         Enemy after = target(world, 6);
         ClimbWeapons.fire(tower(world, TowerType.BOMBARD, Mastery.CLUSTER), centre, world);
         world.update(49 * GameConfig.STEP);
-        near(lost(centre), 3 * 49.5);
-        near(lost(before), 49.5);
-        near(lost(after), 49.5);
+        double clusterDamage = Boolean.getBoolean("climb.baseline") ? 49.5 : 76.5;
+        near(lost(centre), 3 * clusterDamage);
+        near(lost(before), clusterDamage);
+        near(lost(after), clusterDamage);
 
         world = field();
         centre = target(world, 4);
@@ -169,7 +170,7 @@ final class WeaponChecks {
         ClimbWeapons.fire(oldest, centre, world);
         ClimbWeapons.fire(tower(world, TowerType.BOMBARD, Mastery.NAPALM), centre, world);
         world.update(108 * GameConfig.STEP);
-        near(lost(centre), 180 + 12);
+        near(lost(centre), 180 + (Boolean.getBoolean("climb.baseline") ? 12 : 24));
         world.damageEnemy(centre, centre.getExactHp() - 0.1, DamageKind.POISON, null);
         world.update(GameConfig.STEP);
         assert centre.getKiller() == oldest;

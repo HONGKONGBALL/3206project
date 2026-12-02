@@ -46,7 +46,7 @@ final class BalanceRankChecks implements GameListener {
         }
         assert sites == 17;
         double[][] expected = {{18, 20, 20, 20},
-                {13.6888888889, 25.4222222222, 29.2444444444, 27.6088888889}};
+                {13.6888888889, 25.4222222222, (Boolean.getBoolean("climb.baseline") ? 29.2444444444 : 35.4666666667), 27.6088888889}};
         for (int i = 0; i < expected.length; i++) {
             for (int j = 0; j < expected[i].length; j++) WeaponFixture.near(values[i][j], expected[i][j]);
         }
@@ -55,7 +55,7 @@ final class BalanceRankChecks implements GameListener {
         assert impSiege == impRepeater && impSiege == 0;
         double finalSiege = (impSiege + (values[1][2] - values[1][1]) * sites) / 2;
         double finalRepeater = (impRepeater + (values[1][3] - values[1][1]) * sites) / 2;
-        WeaponFixture.near(finalSiege, 32.4888888889);
+        WeaponFixture.near(finalSiege, Boolean.getBoolean("climb.baseline") ? 32.4888888889 : 85.3777777778);
         WeaponFixture.near(finalRepeater, 18.5866666667);
         assert finalSiege / Mastery.SIEGE_BOLT.getCost() > finalRepeater / Mastery.REPEATER.getCost();
     }

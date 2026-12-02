@@ -24,7 +24,7 @@ import towerdefense.entity.tower.TowerType;
 
 final class OptionSample {
     static final int TARGET = 30;
-    private static final int LAST_SUPPLEMENTAL_SEED = 4199;
+    private static final int LAST_SUPPLEMENTAL_SEED = 6199;
     private final String option;
     private final List<Integer> seeds = new ArrayList<>();
     private final Counts main = new Counts();

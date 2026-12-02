@@ -57,10 +57,11 @@ final class FiringSnapshotChecks {
             out.println("Ballista impact\t" + change + "\t" + lost(victim) + "\tHP" + SummitEvidence.ID);
         }
         else {
-            near(lost(victim),108 + 14.4 / 60);
+            double fireRate = Boolean.getBoolean("climb.baseline") ? 14.4 : 28.8;
+            near(lost(victim),108 + fireRate / 60);
             double first = lost(victim);
             world.update(GameConfig.STEP);
-            near(lost(victim),108 + 2 * 14.4 / 60);
+            near(lost(victim),108 + 2 * fireRate / 60);
             double fire = (lost(victim)-first) * 60;
             out.println("Napalm shell\t" + change + "\t" + (first-fire/60) + "\tHP" + SummitEvidence.ID);
             out.println("Napalm patch\t" + change + "\t" + fire + "\tHP/s" + SummitEvidence.ID);
@@ -74,12 +75,13 @@ final class FiringSnapshotChecks {
         world.addEnemy(wraith);
         world.update(tick * GameConfig.STEP);
         Enemy carrier = target(world,0);
-        carrier.getStatus().poison(17,4,false,source,true);
+        int plagueRate = Boolean.getBoolean("climb.baseline") ? 17 : 22;
+        carrier.getStatus().poison(plagueRate,4,false,source,true);
         world.damageEnemy(carrier,10000);
         if (tick < 192) world.update((192 - tick) * GameConfig.STEP);
         assert wraith.isTargetable();
         near(wraith.getStatus().getPoisonLeft(),tick == 192 ? 4 : 0);
-        near(wraith.getStatus().getPoisonRate(),tick == 192 ? 17 : 0);
+        near(wraith.getStatus().getPoisonRate(),tick == 192 ? plagueRate : 0);
         out.println("Plague transfer duration\tWraith tick " + tick + "\t" + wraith.getStatus().getPoisonLeft() + "\tseconds" + SummitEvidence.ID);
         if (tick == 192) {
             world.damageEnemy(wraith,wraith.getExactHp() - .1,DamageKind.POISON,null);

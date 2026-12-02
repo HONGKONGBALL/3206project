@@ -181,7 +181,7 @@ final class BalanceExampleChecks {
             venom.upgrade();
             ClimbWeapons.fire(venom, boss, world);
             world.update(1);
-            near(lost(boss), brittle ? 23.8 : 17);
+            near(lost(boss), (Boolean.getBoolean("climb.baseline") ? 17 : 22) * (brittle ? 1.4 : 1));
             world.damageEnemy(boss, boss.getExactMaxHp()/2, DamageKind.BYPASS_ARMOR, null);
             near(Math.round(100 / boss.getCurrentSpeed()) / 100.0, 1.48);
         }
@@ -190,13 +190,13 @@ final class BalanceExampleChecks {
 
     private static void ranking() {
         int fee = Mastery.SIEGE_BOLT.getCost();
-        assert fee == 90 && fee == Mastery.REPEATER.getCost();
+        assert fee == (Boolean.getBoolean("climb.baseline") ? 90 : 45) && fee == Mastery.REPEATER.getCost();
         double siegeImps = 8.0 / fee, repeaterImps = 4.0 / fee;
         assert siegeImps > repeaterImps;
         double siegeFinal = (8 * .5 + 2 * .5) / fee;
         double repeaterFinal = (4 * .5 + 10 * .5) / fee;
-        near(siegeFinal, 5.0 / 90);
-        near(repeaterFinal, 7.0 / 90);
+        near(siegeFinal, 5.0 / fee);
+        near(repeaterFinal, 7.0 / fee);
         assert repeaterFinal > siegeFinal;
         System.out.println("C89 PASS");
     }

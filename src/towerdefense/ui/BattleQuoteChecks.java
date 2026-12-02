@@ -8,6 +8,7 @@
 package towerdefense.ui;
 
 import java.awt.event.KeyEvent;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Random;
 import towerdefense.climb.run.Difficulty;
@@ -130,7 +131,12 @@ final class BattleQuoteChecks {
                 thick = Door.deal(5, rules, random).stream().filter(d -> d.getOmen() == Omen.THICK_HIDES)
                         .findFirst().orElse(null);
             } while (thick == null);
-            String percent = rime ? "178.2%" : "135%";
+            BigDecimal thickPercent = BigDecimal.valueOf(135);
+            if (rime) {
+                thickPercent = thickPercent.multiply(BigDecimal.valueOf(Difficulty.WARLORD.getHpFactor()))
+                        .multiply(BigDecimal.valueOf(1.10));
+            }
+            String percent = thickPercent.stripTrailingZeros().toPlainString() + "%";
             assert thick.getBattleStats().contains("HP " + percent + " · Shield " + percent);
             int wallet = Boolean.getBoolean("climb.baseline") ? 360 : 665;
             assert thick.getBattleStats().contains(wallet + " gold") && thick.getBattleStats().contains("Speed 100%");

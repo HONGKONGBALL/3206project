@@ -268,8 +268,8 @@ final class RelicChecks {
         near(tower(world, BOMBARD, null).getRange(), 5 * .85);
         near(tower(world, BOMBARD, null).getType().stats().minimum(), 1.5);
         near(tower(world, WAR_BANNER, null).getRange(), Math.sqrt(2) * .85);
-        near(Difficulty.SQUIRE.modifier().enemyHp(1), .85);
-        near(Difficulty.WARLORD.modifier().enemyHp(1), 1.20);
+        near(Difficulty.SQUIRE.modifier().enemyHp(1), Boolean.getBoolean("climb.baseline") ? .85 : .88);
+        near(Difficulty.WARLORD.modifier().enemyHp(1), Boolean.getBoolean("climb.baseline") ? 1.20 : 1.25);
         System.out.println("C75 PASS");
     }
 }

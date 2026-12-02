@@ -37,21 +37,26 @@ final class CombatBoundaryChecks {
         System.out.println("C94 PASS");
     }
 
-    private static void residues() {
+    private static void residues(int patchRate) {
         for (boolean shield : List.of(false, true)) {
             World w = field();
             double length = w.getMap().getRoute().getLength();
-            Probe probe = new Probe(w, shield ? 100 : 12, 1, shield ? 0 : length - 1 + 1e-8);
-            if (shield) probe.giveShield(12);
-            w.getFireField().add(probe.getX(), probe.getY(), 2, 1, 12, null);
+            Probe probe = new Probe(w, shield ? 100 : patchRate, 1, shield ? 0 : length - 1 + 1e-8);
+            if (shield) probe.giveShield(patchRate);
+            w.getFireField().add(probe.getX(), probe.getY(), 2, 1, patchRate, null);
             int wallet = w.getPlayer().getGold();
             w.update(59 * GameConfig.STEP);
-            near(shield ? probe.getShield() : probe.getExactHp(), .2);
+            near(shield ? probe.getShield() : probe.getExactHp(), patchRate * GameConfig.STEP);
             w.update(GameConfig.STEP);
             assert w.getStats().getEscaped() == 0 && w.getStats().getKills() == (shield ? 0 : 1);
             assert w.getPlayer().getGold() == wallet + (shield ? 0 : 4);
             assert probe.getExactHp() == (shield ? 100 : 0) && probe.getShield() == 0;
         }
+    }
+
+    private static void residues() {
+        residues(12);
+        if (!Boolean.getBoolean("climb.baseline")) residues(24);
         System.out.println("C95 PASS");
     }
 
@@ -129,9 +134,11 @@ final class CombatBoundaryChecks {
                             BattleRevisionChecks.max(w, WAR_BANNER, 1, 5))
                             : (ClimbTower) w.placeTower(VENOM_SPIRE, 0, 5);
                     Enemy strong = target(w, 1);
-                    strong.getStatus().poison(standard ? 21.25 : 12, .2, standard, null);
+                    boolean baseline = Boolean.getBoolean("climb.baseline");
+                    double baseRate = standard ? (baseline ? 17 : 22) : (baseline ? 8 : 12);
+                    strong.getStatus().poison(baseRate * (standard ? 1.25 : 1.5), .2, standard, null);
                     Enemy equal = target(w, replaceable ? 2 : 10);
-                    equal.getStatus().poison(standard ? 17 : 8, .4, false, null);
+                    equal.getStatus().poison(baseRate, .4, false, null);
                     for (int n = 0; n < mode; n++) spire.cycleTargeting();
                     spire.update(GameConfig.STEP, w);
                     near(strong.getStatus().getPoisonLeft(), .2);

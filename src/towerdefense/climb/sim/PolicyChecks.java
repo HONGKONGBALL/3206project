@@ -144,7 +144,7 @@ public final class PolicyChecks {
         Tower gun = world.placeTower(BALLISTA, 8, 4);
         world.upgradeTower(gun);
         world.upgradeTower(gun);
-        world.getPlayer().spend(world.getPlayer().getGold() - 90);
+        world.getPlayer().spend(world.getPlayer().getGold() - SIEGE_BOLT.getCost());
         BoardValue board = new BoardValue(world, roads, values);
         ShopMove best = null;
         for (Mastery m : List.of(SIEGE_BOLT, REPEATER)) {

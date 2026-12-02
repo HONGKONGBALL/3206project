@@ -1,0 +1,36 @@
+fixtureLabel	statManifest	section	fixture	unit	reference	candidate	calculation
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.2	Railgun parents, single target, simulation cadence	DPS	82.27	164.55	104*60/66 + 28*60/24
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Build before call	wallet	210	375	405 - 60 + 30
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Call before build	wallet	210	375	405 + 30 - 60
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Whetstone L3 Ballista, first hit	damage	104	208	2 * 104
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Whetstone L3 Ballista, shield after first hit	shield	16	0	max(0,120 - 208)
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Whetstone L3 Ballista, first hit through shield	HP lost	0	88	208 - 120
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	Whetstone L3 Ballista, second hit through shield	HP lost	36	104	104 - 0
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	L3 Ballista with L1 Beacon, 120 shield	shield remaining	62.8	5.6	120 - 104 * 1.10
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	4.3	L3 Ballista with L1 Beacon, armored Raider	HP lost	53.9	111.1	(104 - 3) * 1.10
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	5.1	Brittle Beacon redeployment, fully paid	gold	310	235	70 + 30 + 35 + 100
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	5.1	Brittle Beacon combat refund	gold	217	164	floor(235 * 0.70)
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	5.1	Brittle Beacon redeployment net cost	gold	93	71	235 - 164
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	11.2	Floor 5 shield fixture, L3 Ballista	hits	16	8	ceil((568 + 262) / 104)
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	11.3	Purchasing power through wave five	gold	1615	2095	990 + 905 + 200
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	11.3	Isolated Warden placement board	gold	1515	1365	2 * 465 + 235 + 140 + 60
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	11.3	Purchasing power after placement board	gold	100	730	2095 - 1365
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Warlord, Rime, Thick Hides	HP and shield percent	178.2	185.625	100 * 1.25 * 1.10 * 1.35
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L2 Venom with Lone Watch	HP/s	14.4	19.2	16 * 1.20
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L2 Lone Watch dose inside L1 exposure	HP/s	15.84	21.12	16 * 1.20 * 1.10
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L3 Corrosion dose	HP/s	21.25	27.5	22 * 1.25
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L3 Venom inside Brittle	HP/s	23.8	30.8	22 * 1.40
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Cluster shell	damage	49.5	76.5	90 * .85
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Cluster three-shell overlap	damage	148.5	229.5	3 * 90 * .85
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Lone Watch Napalm	HP/s	14.4	28.8	24 * 1.20
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Warlord quoted wallet on floor five with Rime and Thick Hides	gold	665	665	405 + 4 * 65
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L1 Venom refresh with stronger and equal doses	HP/s	12, 8	18, 12	1.5 * 12, 12
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Ordinary Plague transfer at tick 192	HP/s	17	22	L3 base rate
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Active pulse ticks before fusion, with 60 left	ticks	300 / 360	120 / 180	3 * 60 - 60
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	60-tick fire fixture, HP or shield after 59 ticks	HP	0.2	0.4	24 - 59 * 24 / 60
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Ordinary overlap of two Napalm patches	HP/s	12	24	max(24, 24)
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Siege Bolt shot	damage	156	156	104 times Siege Bolt factor
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	L2 Ballista damage	damage	76	80	Ballista L2
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Fixed-input final wave Siege/Repeater gain per gold	gain/gold	5/90, 7/90	5/45, 7/45	half Imp and half Warden
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Fully paid Ballista mastery board investment	gold	265	220	60 + 45 + 70 + 45
+release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	D3	Apprentice Ballista mastery fee	gold	45	22	floor(45 / 2)

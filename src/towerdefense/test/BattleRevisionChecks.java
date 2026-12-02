@@ -138,9 +138,10 @@ final class BattleRevisionChecks {
         world.masterTower(beacon, Mastery.DEEP_FREEZE);
         Tower banner = max(world, WAR_BANNER, 1, 5);
         world.update(1);
-        assert beacon.getCooldownTicks() == 360;
+        int period = Boolean.getBoolean("climb.baseline") ? 360 : 180;
+        assert beacon.getCooldownTicks() == period;
         world.startNextWave();
-        world.update(5);
+        world.update((period - 60) * GameConfig.STEP);
         banner.freeze(1.5);
         beacon = (ClimbTower) world.fuseTowers(beacon, banner);
         assert beacon.getCreationId() == 2 && beacon.getFrozenTicks() == 90;
@@ -152,11 +153,11 @@ final class BattleRevisionChecks {
         assert beacon.getCooldownTicks() == 0 && probe.getCurrentSpeed() > 0;
         world.update(GameConfig.STEP);
         near(probe.getCurrentSpeed(), 0);
-        assert beacon.getCooldownTicks() == 359;
-        world.update(359 * GameConfig.STEP);
+        assert beacon.getCooldownTicks() == period - 1;
+        world.update((period - 1) * GameConfig.STEP);
         assert beacon.getCooldownTicks() == 0;
         world.update(GameConfig.STEP);
-        assert beacon.getCooldownTicks() == 359;
+        assert beacon.getCooldownTicks() == period - 1;
         frozenRailgun();
         System.out.println("C58 PASS");
     }

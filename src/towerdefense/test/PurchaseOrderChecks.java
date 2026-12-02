@@ -68,14 +68,15 @@ final class PurchaseOrderChecks {
         victim.getStatus().poison(14,4,false,tower(board, ARC_BLIGHT, null));
         assert venom.selectTarget(board.getEnemies()).orElseThrow() == victim;
         venom.update(GameConfig.STEP,board);
-        near(victim.getStatus().getPoisonRate(),14.4);
+        double loneRate = Boolean.getBoolean("climb.baseline") ? 14.4 : 19.2;
+        near(victim.getStatus().getPoisonRate(), loneRate);
         board.placeTower(WAR_BANNER, 0,4);
         for (boolean inside : List.of(false,true,false)) {
             victim.position(inside ? beacon.getCol() : 1);
             double before = victim.getExactHp();
             board.update(GameConfig.STEP);
-            near((before - victim.getExactHp()) * 60, inside ? 15.84 : 14.4);
-            near(victim.getStatus().getPoisonRate(),14.4);
+            near((before - victim.getExactHp()) * 60, loneRate * (inside ? 1.1 : 1));
+            near(victim.getStatus().getPoisonRate(), loneRate);
         }
         victim.takeDamage(victim.getExactHp() - .1, towerdefense.entity.enemy.DamageKind.POISON, null, 0);
         board.update(GameConfig.STEP);

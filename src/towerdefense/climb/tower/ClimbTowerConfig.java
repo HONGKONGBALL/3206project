@@ -12,9 +12,9 @@ import towerdefense.climb.ClimbConfig;
 /** Roster, weapon and mastery tuning for climb towers. */
 public enum ClimbTowerConfig {
     BALLISTA(60, 45, 70, 1.1, 0, 3.5, 3.75, 4),
-    TESLA_COIL(80, 60, 90, .38, 0, 4, 4.25, 4.5),
+    TESLA_COIL(80, 60, 90, .4, 0, 4, 4.25, 4.5),
     CHILL_BEACON(70, 30, 35, 0, 0, 3, 3.25, 3.5),
-    BOMBARD(110, 55, 65, 2.4, 1.5, 5, 5.5, 6),
+    BOMBARD(110, 40, 40, 2.4, 1.5, 5, 5.5, 6),
     VENOM_SPIRE(75, 30, 35, .6, 0, 3, 3.25, 3.5),
     WAR_BANNER(90, 70, 100, 0, 0, Math.sqrt(2), Math.sqrt(2), Math.sqrt(2)),
     RAILGUN(0, 0, 0, 2.2, 0, 4.5),
@@ -23,16 +23,16 @@ public enum ClimbTowerConfig {
     CRYO_MORTAR(0, 0, 0, 2.4, 1.5, 6),
     FROSTBITE_SPIRE(0, 0, 0, 0, 0, 2.75);
 
-    static final int BALLISTA_MASTERY_COST = 90;
+    static final int BALLISTA_MASTERY_COST = 45;
     static final int TESLA_COIL_MASTERY_COST = 110;
     static final int CHILL_BEACON_MASTERY_COST = 100;
-    static final int BOMBARD_MASTERY_COST = 75;
+    static final int BOMBARD_MASTERY_COST = 35;
     static final int VENOM_SPIRE_MASTERY_COST = 100;
     static final int WAR_DRUMS_MASTERY_COST = 120;
     static final int TITHE_MASTERY_COST = 40;
-    static final double SIEGE_INTERVAL = 1.4;
+    static final double SIEGE_INTERVAL = 1.05;
     static final double REPEATER_INTERVAL = .45;
-    static final double PULSE_INTERVAL = 6;
+    static final double PULSE_INTERVAL = 3;
     static final double PULSE_FREEZE = 1.2;
     static final double PULSE_BOSS_FREEZE = .4;
     /** Exposure supplied by a Brittle Beacon. */
@@ -60,14 +60,14 @@ public enum ClimbTowerConfig {
     static final double FLIGHT_SECONDS = 0.8;
     static final int FLIGHT_TICKS = ClimbConfig.ticks(FLIGHT_SECONDS);
     static final double CLUSTER_OFFSET = 0.8;
-    static final double CLUSTER_FACTOR = 0.55;
+    static final double CLUSTER_FACTOR = 0.85;
     static final int CRYO_DAMAGE = 80;
     static final double CRYO_RADIUS = 1.4;
     static final double CRYO_FREEZE = 1;
     static final double CRYO_BOSS_FREEZE = 0.3;
     static final double FIRE_RADIUS = 1.1;
     static final double FIRE_SECONDS = 4;
-    static final int FIRE_RATE = 12;
+    static final int FIRE_RATE = 24;
     static final double JUMP_RADIUS = 1.5;
     static final double DOSE_SECONDS = 4;
     static final double TESLA_DECAY = 0.7;
@@ -81,13 +81,13 @@ public enum ClimbTowerConfig {
     static final double BOSS_STUN = 0.1;
     static final double CORROSION_FACTOR = 1.25;
 
-    private static final int[] BOLT = {26, 76, 104};
+    private static final int[] BOLT = {26, 80, 104};
     private static final int[] PIERCE = {2, 2, 3};
     private static final int[] TESLA = {14, 20, 28};
     private static final int[] JUMPS = {2, 3, 3};
     private static final int[] MORTAR = {45, 65, 90};
     private static final double[] BLAST = {1.1, 1.2, 1.3};
-    private static final int[] VENOM = {8, 12, 17};
+    private static final int[] VENOM = {12, 16, 22};
 
     private final int build;
     private final int[] upgrades;

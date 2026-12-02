@@ -1,0 +1,5 @@
+map	seed	floor	result	wavesCleared	wave1Leaks	wave5ShieldbearerKills	lives	gold	shards	ticks	replay	gate	fixtureLabel	statManifest
+mill_stream	0	1	VICTORY	4	0	0	11	142	6	6714	IDENTICAL	PASS	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+old_crossroads	1	1	VICTORY	4	0	0	20	144	9	4247	IDENTICAL	PASS	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+frozen_lake	0	5	VICTORY	5	0	6	20	233	13	12737	IDENTICAL	PASS	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+twin_passes	1	5	VICTORY	5	0	6	20	213	13	9588	IDENTICAL	PASS	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

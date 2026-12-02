@@ -1,0 +1,15 @@
+fixture	tick	action	phase	screen	wave	activeIDs	scheduledComplete	kills	escapes	wavesCleared	floorsCleared	bossKilled	lives	wallet	snapshotEligible	lastWaveBonus	shards	battleScore	score	fixtureLabel	statManifest
+spawn-gap	1	first admission	WAVE	BATTLE	1	0	false	0	0	0	0	false	20	435	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+spawn-gap	2	first death; active list empty	WAVE	BATTLE	1		false	1	0	0	0	false	20	439	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+spawn-gap	61	next admission	WAVE	BATTLE	1	1	true	1	0	0	0	false	20	439	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+spawn-gap	62	clear	VICTORY	SPOILS	1		true	2	0	1	1	false	20	473	443	30	12	180	920	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+pending-birth	1	first admission	WAVE	BATTLE	1	0	true	0	0	0	0	false	20	435	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+pending-birth	2	first death; active list empty	WAVE	BATTLE	1		true	1	0	0	0	false	20	443	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+pending-birth	3	next admission	WAVE	BATTLE	1	1,2	true	1	0	0	0	false	20	443	0	0	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+pending-birth	4	clear	VICTORY	SPOILS	1		true	3	0	1	1	false	20	477	447	30	12	220	960	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+warden-kill-and-lethal-crossing	5	before crossing step; Warden HP=2200.0	WAVE	BATTLE	6	0,1	false	0	0	5	0	false	1	1295	0	50	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+warden-kill-and-lethal-crossing	6	terminal step; Warden HP=0.0	VICTORY	RESULT	6		true	1	0	6	1	true	1	1350	1295	55	23	2140	3200	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+warden-kill-and-lethal-crossing	6	advance another 30 seconds	VICTORY	RESULT	6		true	1	0	6	1	true	1	1350	1295	55	23	2140	3200	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+living-warden-crossing	5	before crossing step; Warden HP=2200.0	WAVE	BATTLE	6	0,1	false	0	0	5	0	false	1	1295	0	50	0	0	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+living-warden-crossing	6	terminal step; Warden HP=2200.0	GAME_OVER	RESULT	6	0	false	0	1	5	0	false	1	1295	0	50	0	1500	1500	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+living-warden-crossing	6	advance another 30 seconds	GAME_OVER	RESULT	6	0	false	0	1	5	0	false	1	1295	0	50	0	1500	1500	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

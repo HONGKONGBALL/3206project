@@ -1,0 +1,5 @@
+option	pairs	takeRunOnly	holdRunOnly	takeOther	holdOther	takeSpend	holdSpend	takeOpportunities	holdOpportunities	takeUses	holdUses	matched	mismatches	verdict
+FROSTBITE_SPIRE	1	0	0	0	0	0	0	0	0	0	0	0	0	OPEN_FEWER_THAN_30_PAIRS
+REPEATER	30	2	0	0	0	11	8	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS
+WAR_BANNER	30	0	4	0	6	12	6	0	0	0	0	0	0	FAIL_BRANCH_DECISIONS
+WAR_DRUMS	30	0	0	3	10	13	3	0	0	0	0	0	0	PASS

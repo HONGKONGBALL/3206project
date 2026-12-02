@@ -36,7 +36,8 @@ public final class BuildIdentity {
 
     private static String manifestDigest() {
         String name = LABEL.equals("release candidate") ? "release-candidate.tsv" : "v2.8-baseline.tsv";
-        Path manifest = Path.of("balance", "pack-d", "stat-manifests", name);
+        String pack = LABEL.equals("release candidate") ? "pack-d3" : "pack-d";
+        Path manifest = Path.of("balance", pack, "stat-manifests", name);
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(manifest)));
         } catch (IOException | NoSuchAlgorithmException e) {

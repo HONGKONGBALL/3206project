@@ -69,7 +69,7 @@ public final class ShopHoldChecks {
                 equivalents.add(new ShopMove(FUSE, BALLISTA, null, true, other, site, 60, 0));
             } else {
                 check(world.getTowerActions().masteryLockReason(gun, Mastery.SIEGE_BOLT).isEmpty());
-                equivalents.add(new ShopMove(MASTER, BALLISTA, Mastery.SIEGE_BOLT, false, site, -1, 90, 0));
+                equivalents.add(new ShopMove(MASTER, BALLISTA, Mastery.SIEGE_BOLT, false, site, -1, Mastery.SIEGE_BOLT.getCost(), 0));
             }
         }
         String key = equivalents.get(0).holdKey();
@@ -88,7 +88,7 @@ public final class ShopHoldChecks {
         world.update(GameConfig.STEP);
         check(world.getState() == GameState.BUILD);
         checkHeld(policy, equivalents, world.getCurrentWave() + 1, false);
-        world.getPlayer().earn(90);
+        world.getPlayer().earn(equivalents.get(0).price());
         boolean completed = false;
         for (int x : new int[]{10, 2}) {
             Tower gun = world.getTowerAt(x, 4);

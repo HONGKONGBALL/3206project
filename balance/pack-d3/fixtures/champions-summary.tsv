@@ -1,0 +1,4 @@
+seed	slot	map	omen	wavesCleared	championKills	lives	outcome	base	clean	eligibleGold	savings	omenBonus	championBonus	shardsPosted	replay	fixtureLabel	statManifest
+0	2	Mill Stream	CHAMPIONS	4	3	10	CLEAR	4	0	110	2	2	3	11	IDENTICAL	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+0	1	Mill Stream	CALM	4	0	12	CLEAR	4	0	101	2	0	0	6	IDENTICAL	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+0	fixture	settlement	CHAMPIONS	4	4	-	CLEAR	4	0	0	0	2	3	9	CAP_CHECK	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

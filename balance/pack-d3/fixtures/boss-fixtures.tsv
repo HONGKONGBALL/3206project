@@ -1,0 +1,15 @@
+admit	0	0	MAGMA_COLOSSUS	4800.0	lane=0	distance=6.0	x=4.0	y=4.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+death	0	0	distance=6.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	1	1	MAGMA_BLOB	1488.0	lane=0	distance=6.0	x=4.0	y=4.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	1	2	MAGMA_BLOB	1488.0	lane=0	distance=6.0	x=4.0	y=4.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+death	1	1	distance=6.0183333333333335	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+death	1	2	distance=6.0183333333333335	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	2	3	BLOBLING	496.0	lane=0	distance=6.0183333333333335	x=4.0	y=3.9816666666666665	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	2	4	BLOBLING	496.0	lane=0	distance=6.0183333333333335	x=4.0	y=3.9816666666666665	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	2	5	BLOBLING	496.0	lane=0	distance=6.0183333333333335	x=4.0	y=3.9816666666666665	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+admit	2	6	BLOBLING	496.0	lane=0	distance=6.0183333333333335	x=4.0	y=3.9816666666666665	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+colossus-family-total	9760.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+pulse-origin	420	lane=0	x=12.5	y=1	near=2.5	far=2.692582403567252	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+resolved-tick	420	near-frozen-during-step=true	near-remaining-after-step=149	near-cooldown=50	near-projects-during-step=false	far-frozen=false	near-receiver-interval=1.1	far-cooldown=49	far-projects=true	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+resolved-tick	569	near-frozen-during-step=true	near-remaining-after-step=0	near-cooldown=50	near-projects-during-step=false	far-frozen=false	near-receiver-interval=1.1	far-cooldown=2	far-projects=true	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+resolved-tick	570	near-frozen-during-step=false	near-remaining-after-step=0	near-cooldown=49	near-projects-during-step=true	far-frozen=false	near-receiver-interval=0.8461538461538461	far-cooldown=1	far-projects=true	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

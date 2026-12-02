@@ -29,7 +29,7 @@ final class TowerLevelChecks {
         int[] jumps = {2, 3, 3};
         int[] mortarDamage = {45, 65, 90};
         double[] blast = {1.1, 1.2, 1.3};
-        int[] poison = {8, 12, 17};
+        int[] poison = Boolean.getBoolean("climb.baseline") ? new int[]{8, 12, 17} : new int[]{12, 16, 22};
         double[] slow = {.75, .68, .60};
         double[] vulnerability = {.10, .15, .20};
         double[] speed = {.15, .22, .30};

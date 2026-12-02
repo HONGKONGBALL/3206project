@@ -126,12 +126,13 @@ final class ResolverChecks {
         world.damageEnemy(host, 54.9, DamageKind.HIT, null);
         Enemy neighbour = spawn(world, Form.GOBLIN);
         Enemy stronger = spawn(world, Form.GOBLIN);
-        stronger.getStatus().poison(18, 2, true, source);
+        int plagueRate = Boolean.getBoolean("climb.baseline") ? 17 : 22;
+        stronger.getStatus().poison(plagueRate + 1, 2, true, source);
         world.update(GameConfig.STEP);
         assert host.getKiller() == source;
-        near(neighbour.getExactHp(), 55 - 17 * GameConfig.STEP);
+        near(neighbour.getExactHp(), 55 - plagueRate * GameConfig.STEP);
         near(neighbour.getStatus().getPoisonLeft(), 4 - GameConfig.STEP);
-        near(stronger.getExactHp(), 55 - 18 * GameConfig.STEP);
+        near(stronger.getExactHp(), 55 - (plagueRate + 1) * GameConfig.STEP);
         assert stronger.getStatus().isCorroded();
         System.out.println("C52 PASS");
     }

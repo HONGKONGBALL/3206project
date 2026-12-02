@@ -204,12 +204,12 @@ final class CommerceChecks {
         assert world.getBuildCost(BALLISTA) == 0 && world.getBuildCost(TESLA_COIL) == 0;
         Tower a = max(world, BALLISTA, 4, 0);
         world.masterTower(a, Mastery.REPEATER);
-        assert world.getTowerActions().getPaid(a) == 45 + 70 + 45;
+        assert world.getTowerActions().getPaid(a) == 45 + 70 + Mastery.REPEATER.getCost() / 2;
         world.startNextWave();
         Tower b = max(world, TESLA_COIL, 5, 0);
         assert world.getTowerActions().getPaid(b) == 80 + 60 + 90;
         Tower result = world.fuseTowers(a, b);
-        assert world.sellTower(result) == 273;
+        assert world.sellTower(result) == (345 + Mastery.REPEATER.getCost() / 2) * 70 / 100;
         System.out.println("C46 PASS");
     }
 

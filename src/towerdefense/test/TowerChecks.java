@@ -80,7 +80,7 @@ final class TowerChecks {
         int[][] upgrades = {{45, 70}, {60, 90}, {CHILL_BEACON.stats().upgrade(1), CHILL_BEACON.stats().upgrade(2)}, {BOMBARD.stats().upgrade(1), BOMBARD.stats().upgrade(2)},
                 {VENOM_SPIRE.stats().upgrade(1), VENOM_SPIRE.stats().upgrade(2)}, {70, 100}};
         double[] intervals = {1.1, TESLA_COIL.stats().interval(), 0, 2.4, .6, 0};
-        int[] fees = {90, 90, 110, 110, 100, 100, baseline ? 140 : 75, baseline ? 140 : 75, 100, 100, 120, 40};
+        int[] fees = {baseline ? 90 : 45, baseline ? 90 : 45, 110, 110, 100, 100, baseline ? 140 : 35, baseline ? 140 : 35, 100, 100, 120, 40};
         for (int i = 0; i < BASES.size(); i++) {
             TowerType type = BASES.get(i);
             assert type.getCost() == costs[i];
@@ -161,14 +161,15 @@ final class TowerChecks {
         assert mortar.selectTarget(world.getEnemies()).orElseThrow() == far;
         ClimbTower venom = tower(VENOM_SPIRE, 9, 4);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == near;
-        near.getStatus().poison(8, 3, false, venom);
+        int firstDose = Boolean.getBoolean("climb.baseline") ? 8 : 12;
+        near.getStatus().poison(firstDose, 3, false, venom);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == far;
-        far.getStatus().poison(8, 4, false, venom);
+        far.getStatus().poison(firstDose, 4, false, venom);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == near;
         ClimbTower carrier = ClimbTower.fusionOf(max(VENOM_SPIRE, 9, 4), max(WAR_BANNER, 10, 4));
         carrier.cycleTargeting();
         assert carrier.selectTarget(world.getEnemies()).orElseThrow() == near;
-        near.getStatus().poison(8, 4, false, venom);
+        near.getStatus().poison(firstDose, 4, false, venom);
         assert carrier.selectTarget(world.getEnemies()).orElseThrow() == far;
         System.out.println("C33 PASS");
     }
@@ -282,7 +283,7 @@ final class TowerChecks {
         beacon.resetClock(world, true);
         world.startNextWave();
         Enemy a = enemy(world, Form.GOBLIN, 0, 13);
-        for (int i = 0; i < 360; i++) beacon.update(GameConfig.STEP, world);
+        for (int i = 0; i < (Boolean.getBoolean("climb.baseline") ? 360 : 180); i++) beacon.update(GameConfig.STEP, world);
         near(a.getCurrentSpeed(), a.getSpeed());
         beacon.update(GameConfig.STEP, world);
         near(a.getCurrentSpeed(), 0);
