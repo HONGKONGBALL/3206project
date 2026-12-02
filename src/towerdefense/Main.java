@@ -13,6 +13,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
+import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Grunt;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.MapLoader;
@@ -28,6 +29,7 @@ public final class Main {
     public static void main(String[] args) {
         try {
             GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
+            Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
             World world = new World(map);
             world.addEnemy(new Grunt(map.getRoute(), GameConfig.FIRST_WAVE));
             SwingUtilities.invokeLater(() -> new GameFrame(world).start());

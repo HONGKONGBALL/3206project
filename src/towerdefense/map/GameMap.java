@@ -8,14 +8,15 @@
 package towerdefense.map;
 
 import java.awt.Color;
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.Renderable;
+import towerdefense.entity.Sprite;
 
 /** The terrain and walking route of a loaded level. */
 public final class GameMap implements Renderable {
     private static final Color GRID = new Color(0, 0, 0, 32);
+    private static final Sprite[] BLOCKED = {Sprite.BLOCKED_0, Sprite.BLOCKED_1, Sprite.BLOCKED_2};
     private final TileType[][] tiles;
     private final PathRoute route;
 
@@ -38,28 +39,62 @@ public final class GameMap implements Renderable {
         return route;
     }
 
-    /** Draws the terrain, grid and endpoint letters. */
+    /** Draws terrain sprites with their endpoint markers and faint grid lines. */
     @Override
     public void render(Graphics2D g) {
         int size = GameConfig.TILE_SIZE;
-        FontMetrics font = g.getFontMetrics();
         for (int row = 0; row < tiles.length; row++) {
             for (int col = 0; col < tiles[row].length; col++) {
-                TileType tile = getTile(col, row);
+                terrainAt(col, row).draw(g, col + 0.5, row + 0.5, 0);
+                Sprite marker = getTile(col, row).getMarker();
+                if (marker != null) {
+                    marker.draw(g, col + 0.5, row + 0.5, 0);
+                }
                 int x = col * size;
                 int y = row * size;
-                g.setColor(tile.getColor());
-                g.fillRect(x, y, size, size);
                 g.setColor(GRID);
                 g.drawLine(x, y, x + size - 1, y);
                 g.drawLine(x, y, x, y + size - 1);
-                String label = tile.getLabel();
-                if (!label.isEmpty()) {
-                    g.setColor(Color.WHITE);
-                    g.drawString(label, x + (size - font.stringWidth(label)) / 2,
-                            y + (size - font.getHeight()) / 2 + font.getAscent());
-                }
             }
         }
+    }
+
+    private Sprite terrainAt(int col, int row) {
+        TileType tile = getTile(col, row);
+        if (tile.isWalkable()) {
+            return roadAt(col, row);
+        }
+        if (tile.isBuildable()) {
+            return Sprite.GROUND;
+        }
+        return BLOCKED[(col + row) % BLOCKED.length];
+    }
+
+    private Sprite roadAt(int col, int row) {
+        boolean north = isWalkable(col, row - 1);
+        boolean south = isWalkable(col, row + 1);
+        boolean east = isWalkable(col + 1, row);
+        boolean west = isWalkable(col - 1, row);
+        if (north && east) {
+            return Sprite.ROAD_NE;
+        }
+        if (north && west) {
+            return Sprite.ROAD_NW;
+        }
+        if (south && east) {
+            return Sprite.ROAD_ES;
+        }
+        if (south && west) {
+            return Sprite.ROAD_SW;
+        }
+        if (north || south) {
+            return Sprite.ROAD_NS;
+        }
+        return Sprite.ROAD_EW;
+    }
+
+    private boolean isWalkable(int col, int row) {
+        return row >= 0 && row < tiles.length && col >= 0 && col < tiles[row].length
+                && getTile(col, row).isWalkable();
     }
 }

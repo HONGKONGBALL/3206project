@@ -38,6 +38,14 @@ public final class PathRoute {
         return tiles.size() - 1;
     }
 
+    /** Returns the segment heading in screen radians, keeping the last heading at the base. */
+    public double headingAt(double distance) {
+        int index = Math.min((int) distance, tiles.size() - 2);
+        Point start = tiles.get(index);
+        Point end = tiles.get(index + 1);
+        return Math.atan2(end.y - start.y, end.x - start.x);
+    }
+
     /** Interpolates between adjacent centres, clamping distance to the route. */
     public Point2D.Double positionAt(double distance) {
         double progress = Math.max(0, Math.min(distance, getLength()));

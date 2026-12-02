@@ -1,0 +1,16 @@
+Sprites in this folder are built from the "Tower Defense (top-down)" pack
+by Kenney Vleugels (www.kenney.nl), released under Creative Commons Zero (CC0):
+http://creativecommons.org/publicdomain/zero/1.0/
+
+How the files were prepared from the original tiles:
+- road_*.png    four half-size terrain tiles joined into one road piece per tile
+- blocked_*.png rock and bush tiles placed on the grass tile
+- turret_*.png  turrets re-centred on their pivot and turned to face east
+- turret_ice.png, enemy_runner.png, enemy_boss.png  original tiles with shifted colours
+- enemy_tank.png, enemy_boss.png  tank hull and tank turret joined into one picture
+- spawn.png, base.png  a burrow and a flag drawn in the same flat style
+
+Conventions used by the game:
+- 128 source pixels correspond to one map tile.
+- The centre of each picture is the point the game positions and rotates.
+- Pictures that have a direction (enemies, turrets, arrow) face east.

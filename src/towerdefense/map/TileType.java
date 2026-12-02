@@ -7,28 +7,26 @@
  */
 package towerdefense.map;
 
-import java.awt.Color;
+import towerdefense.entity.Sprite;
 
 /** The five tile types accepted by the map file. */
 public enum TileType {
-    GROUND('.', true, false, new Color(183, 207, 164), ""),
-    PATH('#', false, true, new Color(224, 199, 156), ""),
-    SPAWN('S', false, true, new Color(52, 111, 90), "S"),
-    BASE('B', false, true, new Color(44, 78, 117), "B"),
-    BLOCKED('X', false, false, new Color(103, 112, 118), "");
+    GROUND('.', true, false, null),
+    PATH('#', false, true, null),
+    SPAWN('S', false, true, Sprite.SPAWN),
+    BASE('B', false, true, Sprite.BASE),
+    BLOCKED('X', false, false, null);
 
     private final char symbol;
     private final boolean buildable;
     private final boolean walkable;
-    private final Color color;
-    private final String label;
+    private final Sprite marker;
 
-    TileType(char symbol, boolean buildable, boolean walkable, Color color, String label) {
+    TileType(char symbol, boolean buildable, boolean walkable, Sprite marker) {
         this.symbol = symbol;
         this.buildable = buildable;
         this.walkable = walkable;
-        this.color = color;
-        this.label = label;
+        this.marker = marker;
     }
 
     /** Looks up a file character, returning null for an unknown character. */
@@ -51,13 +49,8 @@ public enum TileType {
         return walkable;
     }
 
-    /** Returns the tile's fill color. */
-    public Color getColor() {
-        return color;
-    }
-
-    /** Returns the tile's map label, or an empty string for plain terrain. */
-    public String getLabel() {
-        return label;
+    /** Returns the endpoint marker, or null for ordinary terrain. */
+    public Sprite getMarker() {
+        return marker;
     }
 }

@@ -7,14 +7,19 @@
  */
 package towerdefense.entity.enemy;
 
+import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.GameObject;
+import towerdefense.entity.Sprite;
 import towerdefense.map.PathRoute;
 
 /** Shared statistics and route movement for enemies. */
 public abstract class Enemy extends GameObject {
+    private final PathRoute route;
+    private final Sprite sprite;
+    private double heading;
     private final int maxHp;
     private int hp;
     private final double speed;
@@ -23,9 +28,12 @@ public abstract class Enemy extends GameObject {
     private double distanceTravelled;
 
     /** Creates an enemy at the spawn centre and scales its initial HP for the wave. */
-    protected Enemy(Point2D.Double spawn, int wave, int baseHp, double speed,
-                    int reward, int livesCost) {
-        super(spawn.x, spawn.y);
+    protected Enemy(PathRoute route, int wave, int baseHp, double speed,
+                    int reward, int livesCost, Sprite sprite) {
+        super(route.positionAt(0).x, route.positionAt(0).y);
+        this.route = route;
+        this.sprite = sprite;
+        heading = route.headingAt(0);
         double multiplier = 1 + GameConfig.HP_GROWTH_PER_WAVE * (wave - GameConfig.FIRST_WAVE);
         maxHp = (int) Math.round(baseHp * multiplier);
         hp = maxHp;
@@ -34,10 +42,9 @@ public abstract class Enemy extends GameObject {
         this.livesCost = livesCost;
     }
 
-    /** Advances along the world's route and applies the escape cost at its end. */
+    /** Advances along the route and applies the escape cost at its end. */
     @Override
     public void update(double dt, World world) {
-        PathRoute route = world.getMap().getRoute();
         distanceTravelled += speed * dt;
         if (distanceTravelled >= route.getLength()) {
             world.getPlayer().loseLives(livesCost);
@@ -45,6 +52,13 @@ public abstract class Enemy extends GameObject {
         }
         Point2D.Double position = route.positionAt(distanceTravelled);
         setPosition(position.x, position.y);
+        heading = route.headingAt(distanceTravelled);
+    }
+
+    /** Draws the enemy facing along its current route segment. */
+    @Override
+    public void render(Graphics2D g) {
+        sprite.draw(g, getX(), getY(), heading);
     }
 
     /** Returns the distance travelled from spawn in tiles. */

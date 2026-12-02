@@ -10,6 +10,8 @@ package towerdefense.core;
 /** Shared constants for the level and the simulation. */
 public final class GameConfig {
     public static final String LEVEL_FILE = "data/maps/level1.txt";
+    public static final String SPRITE_DIR = "assets";
+    public static final int SPRITE_PIXELS_PER_TILE = 128;
     public static final int MAP_COLS = 20;
     public static final int MAP_ROWS = 12;
     public static final int TILE_SIZE = 40;

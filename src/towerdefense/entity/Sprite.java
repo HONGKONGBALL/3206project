@@ -1,0 +1,64 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-02
+ * Description: Loads the game's sprite images and draws them at map coordinates.
+ */
+package towerdefense.entity;
+
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import towerdefense.core.GameConfig;
+
+/** The sprite images used by the game. */
+public enum Sprite {
+    GROUND("ground.png"),
+    ROAD_EW("road_ew.png"), ROAD_NS("road_ns.png"),
+    ROAD_NE("road_ne.png"), ROAD_NW("road_nw.png"),
+    ROAD_ES("road_es.png"), ROAD_SW("road_sw.png"),
+    BLOCKED_0("blocked_0.png"), BLOCKED_1("blocked_1.png"), BLOCKED_2("blocked_2.png"),
+    SPAWN("spawn.png"), BASE("base.png"),
+    TOWER_BASE("tower_base.png"),
+    TURRET_ARROW("turret_arrow.png"), TURRET_CANNON("turret_cannon.png"), TURRET_ICE("turret_ice.png"),
+    ENEMY_GRUNT("enemy_grunt.png"), ENEMY_RUNNER("enemy_runner.png"),
+    ENEMY_TANK("enemy_tank.png"), ENEMY_BOSS("enemy_boss.png"),
+    ARROW("arrow.png"), SHELL("shell.png"), EXPLOSION("explosion.png");
+
+    private final String fileName;
+    private BufferedImage image;
+
+    Sprite(String fileName) {
+        this.fileName = fileName;
+    }
+
+    /** Loads every sprite from the directory before the window opens. */
+    public static void loadAll(File directory) throws IOException {
+        for (Sprite sprite : values()) {
+            File file = new File(directory, sprite.fileName);
+            try (FileInputStream input = new FileInputStream(file)) {
+                sprite.image = ImageIO.read(input);
+                if (sprite.image == null) {
+                    throw new IOException("Cannot decode sprite " + file);
+                }
+            }
+        }
+    }
+
+    /** Draws the image centred at (x, y) in tiles, rotated clockwise in radians. */
+    public void draw(Graphics2D g, double x, double y, double angle) {
+        AffineTransform original = g.getTransform();
+        double scale = (double) GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
+        g.translate(x * GameConfig.TILE_SIZE, y * GameConfig.TILE_SIZE);
+        g.rotate(angle);
+        g.scale(scale, scale);
+        g.translate(-image.getWidth() / 2.0, -image.getHeight() / 2.0);
+        g.drawImage(image, 0, 0, null);
+        g.setTransform(original);
+    }
+}
