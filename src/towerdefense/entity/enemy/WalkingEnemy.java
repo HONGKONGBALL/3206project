@@ -45,7 +45,13 @@ abstract class WalkingEnemy extends GameObject {
         distance = progress;
         Point2D.Double point = route.positionAt(progress);
         setPosition(point.x, point.y);
-        heading = route.headingAt(distance);
+        if (turnsWithPath()) heading = route.headingAt(distance);
+    }
+
+    /** Places a split or summoned creature at its parent's position and facing. */
+    protected void startBeside(WalkingEnemy parent) {
+        startAt(parent.distance);
+        mirrored = parent.mirrored;
     }
 
     void push(double tiles) {

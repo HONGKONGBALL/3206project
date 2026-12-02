@@ -20,6 +20,7 @@ public final class ClimbUiChecks {
         System.setProperty("java.awt.headless", "true");
         if (!ClimbUiChecks.class.desiredAssertionStatus()) throw new AssertionError("Run ClimbUiChecks with -ea.");
         Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
+        ClimbEnemyPaintChecks.run();
         towerdefense.ui.ClimbUiChecks.run();
     }
 }

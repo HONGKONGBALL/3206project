@@ -105,6 +105,7 @@ public enum Sprite {
 
     private final String fileName;
     private BufferedImage image;
+    private int firstPaintedRow = -1;
     private final Map<Color, BufferedImage> silhouettes = new HashMap<>();
 
     Sprite(String fileName) {
@@ -114,6 +115,7 @@ public enum Sprite {
     /** Loads every sprite from the directory before the window opens. */
     public static void loadAll(File directory) throws IOException {
         for (Sprite sprite : values()) {
+            sprite.firstPaintedRow = -1;
             File file = new File(directory, sprite.fileName);
             if (!file.exists() && (sprite.fileName.startsWith("enemies/")
                     || sprite.fileName.startsWith("relics/")
@@ -145,6 +147,31 @@ public enum Sprite {
                 (size + g.getFontMetrics().getAscent() - g.getFontMetrics().getDescent()) / 2);
         g.dispose();
         return result;
+    }
+
+    /** Returns the top painted edge of an upright sprite in map pixels. */
+    public int paintedTop(double y, double scale) {
+        if (firstPaintedRow < 0) firstPaintedRow = findPaintedRow();
+        double offset = (firstPaintedRow - image.getHeight() / 2.0) * pixelScale(scale);
+        return (int) Math.floor(y * GameConfig.TILE_SIZE + offset);
+    }
+
+    private int findPaintedRow() {
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if ((image.getRGB(x, y) >>> 24) != 0) return y;
+            }
+        }
+        return image.getHeight();
+    }
+
+    /** Returns the horizontal extent from the centre of the upright image in map pixels. */
+    public int halfWidth(double scale) {
+        return (int) Math.ceil(image.getWidth() * pixelScale(scale) / 2);
+    }
+
+    private static double pixelScale(double scale) {
+        return scale * GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
     }
 
     /** Stretches the whole sprite into a rectangle in pixels. */
@@ -199,7 +226,7 @@ public enum Sprite {
     private void drawImage(Graphics2D g, BufferedImage picture, double x, double y, double angle,
                            double scale, boolean mirrored) {
         AffineTransform original = g.getTransform();
-        double pixelScale = scale * GameConfig.TILE_SIZE / GameConfig.SPRITE_PIXELS_PER_TILE;
+        double pixelScale = pixelScale(scale);
         g.translate(x * GameConfig.TILE_SIZE, y * GameConfig.TILE_SIZE);
         g.rotate(angle);
         g.scale(mirrored ? -pixelScale : pixelScale, pixelScale);

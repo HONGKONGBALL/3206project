@@ -39,6 +39,16 @@ public abstract class ClimbEnemy extends Enemy {
         }
     }
 
+    @Override
+    protected final boolean turnsWithPath() {
+        return false;
+    }
+
+    @Override
+    protected final boolean fitsBarsToSprite() {
+        return true;
+    }
+
     /** Returns the roster entry for this enemy. */
     public Form getForm() {
         return form;
@@ -90,7 +100,7 @@ public abstract class ClimbEnemy extends Enemy {
     protected void spawnPair(World world, Form childForm, double hp, boolean summon) {
         for (int i = 0; i < ClimbConfig.CHILD_COUNT; i++) {
             ClimbEnemy child = childForm.create(getRoute(), stats);
-            child.startAt(getDistanceTravelled());
+            child.startBeside(this);
             child.setSpawnHp(hp);
             child.summoned = summon;
             world.queueEnemy(child);

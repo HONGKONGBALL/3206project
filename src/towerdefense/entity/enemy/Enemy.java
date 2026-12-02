@@ -102,6 +102,10 @@ public abstract class Enemy extends WalkingEnemy {
         appearance.render(g, this);
     }
 
+    protected boolean fitsBarsToSprite() {
+        return false;
+    }
+
     protected double spriteScale() {
         return champion ? ClimbConfig.CHAMPION_SCALE : 1;
     }

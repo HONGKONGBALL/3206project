@@ -17,6 +17,7 @@ import towerdefense.entity.Sprite;
 final class EnemyAppearance {
     private static final int BAR_WIDTH = 28;
     private static final int BAR_HEIGHT = 4;
+    private static final int BAR_GAP = 3;
     private static final int BAR_OFFSET = 21;
     private static final Color ICE = new Color(139, 220, 255);
     private static final Color LOST_HP = new Color(255, 232, 195);
@@ -56,18 +57,30 @@ final class EnemyAppearance {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, Color.WHITE,
                     flashLeft / GameConfig.HIT_FLASH_TIME, mirrored);
         }
-        drawHealthBar(g, enemy);
+        drawHealthBar(g, enemy, scale);
     }
 
     private double trailingHp(double hp) {
         return hp + (trailStartHp - hp) * trailLeft / GameConfig.HP_TRAIL_TIME;
     }
 
-    private void drawHealthBar(Graphics2D g, Enemy enemy) {
+    private void drawHealthBar(Graphics2D g, Enemy enemy, double scale) {
         double hp = enemy.getExactHp();
         double maxHp = enemy.getExactMaxHp();
         int left = (int) Math.round(enemy.getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
         int top = (int) Math.round(enemy.getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
+        if (enemy.fitsBarsToSprite()) {
+            top = enemy.getSprite().paintedTop(enemy.getY(), scale) - BAR_GAP - BAR_HEIGHT;
+            int minimum = enemy.getShieldCapacity() > 0 ? BAR_HEIGHT : 0;
+            if (top < minimum) {
+                // At the north edge the bars share the sprite's rows. Use the open side of the lane.
+                int centre = left + BAR_WIDTH / 2;
+                int reach = enemy.getSprite().halfWidth(scale) + BAR_GAP;
+                int mapWidth = GameConfig.MAP_COLS * GameConfig.TILE_SIZE;
+                left = centre < mapWidth / 2 ? centre + reach : centre - reach - BAR_WIDTH;
+                top = minimum;
+            }
+        }
         g.setColor(Color.DARK_GRAY);
         g.fillRect(left, top, BAR_WIDTH, BAR_HEIGHT);
         g.setColor(LOST_HP);
