@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
@@ -29,6 +30,7 @@ final class RunResultPanel extends JPanel {
     private final ClimbHighScoreStore store;
     private final JTextField name = new JTextField("Player");
     private final PixelButton submit = new PixelButton("Record score");
+    private final JLabel confirmation = new JLabel("Score recorded.");
     private final PixelButton back = new PixelButton("Back to title");
     private List<ClimbScore> scores = List.of();
     private String error = "";
@@ -42,6 +44,7 @@ final class RunResultPanel extends JPanel {
         setToolTipText("Climb high scores");
         loadRanking();
         configureControls(showTitle);
+        refreshResult(false);
     }
 
     private void loadRanking() {
@@ -54,9 +57,10 @@ final class RunResultPanel extends JPanel {
     }
 
     private void configureControls(Runnable showTitle) {
-        name.setVisible(entering);
+        confirmation.setForeground(HudStyle.light());
+        confirmation.setFont(HudStyle.labelFont());
         name.getAccessibleContext().setAccessibleName("Name for the high-score table");
-        submit.setVisible(entering);
+        add(confirmation);
         back.setFocusable(true);
         back.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "pressed");
         back.getInputMap().put(KeyStroke.getKeyStroke("released ENTER"), "released");
@@ -89,21 +93,29 @@ final class RunResultPanel extends JPanel {
         try {
             scores = store.add(score);
             entering = false;
-            name.setVisible(false);
-            submit.setVisible(false);
-            focusName();
             error = "";
         } catch (IOException | ConfigFormatException e) {
             error = e.getMessage();
         }
-        repaint();
+        refreshResult(!entering);
+        if (!entering) focusName();
         return !entering;
+    }
+
+    private void refreshResult(boolean recorded) {
+        name.setVisible(entering);
+        submit.setVisible(entering);
+        confirmation.setVisible(recorded);
+        revalidate();
+        repaint();
+        if (isShowing()) paintImmediately(0, 0, getWidth(), getHeight());
     }
 
     /** Positions the name editor and result actions inside the battle viewport. */
     @Override
     public void doLayout() {
         ResultLayout.arrange(getWidth(), name, submit, back);
+        confirmation.setBounds(name.getBounds());
     }
 
     @Override

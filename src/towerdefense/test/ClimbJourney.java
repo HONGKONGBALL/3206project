@@ -65,8 +65,13 @@ public final class ClimbJourney {
         desktop.setMuted(true);
         desktop.close();
         assert !Files.exists(state);
+        Files.writeString(state, "camp false\n");
         MusicPlayer browser = MusicPlayer.forLaunch(root);
+        assert Files.readString(state).equals("battle false\n") : "Launch must replace the previous result cue";
+        FileTime marker = FileTime.fromMillis(1_000_000_000L);
+        Files.setLastModifiedTime(state, marker);
         browser.play("battle");
+        assert Files.getLastModifiedTime(state).equals(marker) : "Title repeated the launch publication";
         browser.setMuted(true);
         assert Files.readString(state).equals("battle true\n");
         browser.setMuted(false);

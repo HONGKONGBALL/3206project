@@ -8,19 +8,29 @@
 package towerdefense.ui;
 
 import java.awt.Component;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Difficulty;
+import towerdefense.climb.run.RunConfig;
+import towerdefense.climb.run.RunStage;
+import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
 import towerdefense.io.ClimbHighScoreStore;
 import towerdefense.io.ClimbScore;
+import towerdefense.io.MapLoader;
 import towerdefense.test.ClimbShotWorld;
 
 /** Checks the result presentation and both keyboard paths through the score table. */
@@ -38,6 +48,66 @@ public final class ClimbResultChecks {
         assert run.getFloorsCleared() == 1 && !run.isVictory() && run.getSeed() == -1;
         cutoff(run, false);
         cutoff(run, true);
+        recordOutcome(false);
+        recordOutcome(true);
+    }
+
+    private static void recordOutcome(boolean win) throws Exception {
+        ClimbRun run;
+        World board;
+        if (win) {
+            int summit = RunConfig.floors();
+            run = ClimbRun.standalone(Difficulty.KNIGHT, 0, summit,
+                    MapLoader.loadClimb(Path.of("data/maps/climb/spire_gate.txt").toFile()),
+                    List.of(new SpawnGroup(1, Form.SPIRE_WARDEN, 1, 0, 0, summit, false)), List.of());
+            board = run.getWorld();
+        } else {
+            run = new ClimbRun(Difficulty.WARLORD, 0);
+            board = run.enterDoor(0);
+        }
+        synchronized (board) { ClimbShotWorld.finish(board, win); }
+        assert run.getStage() == RunStage.RESULT && run.isVictory() == win;
+        Path directory = Files.createTempDirectory("climb-record-");
+        Path file = directory.resolve("scores.txt");
+        try {
+            verifyRecord(run, file);
+        } finally {
+            Files.deleteIfExists(file);
+            Files.delete(directory);
+        }
+    }
+
+    private static void verifyRecord(ClimbRun run, Path file) throws Exception {
+        RunResultPanel panel = new RunResultPanel(run, file.toFile(), () -> { throw new AssertionError(); });
+        panel.setSize(1000, 480);
+        panel.doLayout();
+        JTextField editor = (JTextField) panel.entryFocus();
+        JButton record = Arrays.stream(panel.getComponents()).filter(c -> c instanceof JButton)
+                .map(c -> (JButton) c).filter(b -> b.getText().equals("Record score")).findFirst().orElseThrow();
+        assert editor.isVisible() && record.isVisible() && panel.displayedScores().isEmpty();
+        int[] emptyRow = firstRowPixels(panel);
+        JourneyInputs.clickButton(panel, "Record score");
+        assert panel.displayedScores().size() == 1;
+        sameEntry(new ClimbScore(run.getScore(), run.getFloorsCleared(), run.getDifficulty(), "Player"),
+                panel.displayedScores().getFirst());
+        assert !Arrays.equals(emptyRow, firstRowPixels(panel)) : "Ranking row did not paint";
+        assert !editor.isVisible() && !record.isVisible();
+        assert Arrays.stream(panel.getComponents()).anyMatch(c -> c instanceof JLabel && c.isVisible()
+                && ((JLabel) c).getText().equals("Score recorded.") && !c.getBounds().isEmpty()) : "Missing confirmation";
+        FileTime marker = FileTime.fromMillis(1_000_000_000L);
+        Files.setLastModifiedTime(file, marker);
+        record.doClick(0);
+        editor.postActionEvent();
+        assert Files.getLastModifiedTime(file).equals(marker);
+        assert new ClimbHighScoreStore(file.toFile()).load().size() == 1;
+    }
+
+    private static int[] firstRowPixels(RunResultPanel panel) {
+        BufferedImage image = new BufferedImage(panel.getWidth(), panel.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        panel.paint(graphics);
+        graphics.dispose();
+        return image.getRGB(490, 140, 460, 24, null, 0, 460);
     }
 
     private static void cutoff(ClimbRun run, boolean extraFloor) throws Exception {

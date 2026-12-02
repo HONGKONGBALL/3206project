@@ -34,12 +34,12 @@ public final class Main {
             ClimbLaunch options = new ClimbLaunch(args);
             Long climbSeed = options.seed().isPresent() ? options.seed().getAsLong() : null;
             File root = options.positional().isEmpty() ? null : new File(options.positional().getFirst());
+            MusicPlayer music = MusicPlayer.forLaunch(root);
             File level = new File(root, GameConfig.LEVEL_FILE);
             GameMap map = MapLoader.load(level);
             MapLoader.loadPaintings(new File(root, GameConfig.BACKGROUND_DIR), level, map);
             Sprite.loadAll(new File(root, GameConfig.SPRITE_DIR));
             List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
-            MusicPlayer music = MusicPlayer.forLaunch(root);
             SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music, climbSeed).start());
         } catch (IOException | ConfigFormatException | IllegalArgumentException e) {
             SwingUtilities.invokeLater(() -> {

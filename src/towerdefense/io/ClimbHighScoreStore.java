@@ -90,8 +90,9 @@ public final class ClimbHighScoreStore {
             Files.write(writing, best.stream().map(result -> result.getScore() + ", " + result.getFloors()
                     + ", " + result.getDifficulty().getTitle() + ", " + result.getName() + ", " + result.order()).toList());
             replace(writing, destination);
-        } finally {
+        } catch (IOException e) {
             Files.deleteIfExists(writing);
+            throw e;
         }
         return best;
     }

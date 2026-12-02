@@ -52,8 +52,10 @@ public final class MusicPlayer {
     /** Selects desktop audio or the CheerpJ page according to the game's launch arguments. */
     public static MusicPlayer forLaunch(File resourceRoot) {
         File directory = new File(resourceRoot, GameConfig.MUSIC_DIR);
-        return new MusicPlayer(directory, MusicPlayer::openClip,
-                resourceRoot == null ? null : Path.of("music-state.txt"));
+        if (resourceRoot == null) return new MusicPlayer(directory);
+        MusicPlayer browser = new MusicPlayer(directory, MusicPlayer::openClip, Path.of("music-state.txt"));
+        browser.play(GameConfig.BATTLE_TRACK);
+        return browser;
     }
 
     private void publishState() {
@@ -67,7 +69,7 @@ public final class MusicPlayer {
 
     /** Selects a track and starts its loop when music is enabled. */
     public void play(String track) {
-        if (track.equals(wantedTrack)) {
+        if (track.equals(wantedTrack) && (stateFile == null || problem == null)) {
             return;
         }
         wantedTrack = track;
