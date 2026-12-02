@@ -118,7 +118,6 @@ final class BattleHudLayout {
         message.setLineWrap(true);
         message.setWrapStyleWord(true);
         message.setEditable(false);
-        message.enableInputMethods(false);
         message.setFocusable(false);
         message.setOpaque(false);
         message.setFont(HudStyle.labelFont());

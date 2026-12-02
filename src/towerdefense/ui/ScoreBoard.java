@@ -46,6 +46,7 @@ final class ScoreBoard {
                 JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
         editor.addActionListener(event -> prompt.setValue(JOptionPane.OK_OPTION));
         JDialog dialog = prompt.createDialog(parent, UIManager.getString("OptionPane.inputDialogTitle"));
+        GameInput.disableMethods(dialog);
         SwingUtilities.invokeLater(() -> {
             if (editor.isShowing()) {
                 editor.requestFocusInWindow();

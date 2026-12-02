@@ -10,7 +10,7 @@ package towerdefense;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import javax.swing.JOptionPane;
+import towerdefense.ui.GameInput;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.climb.run.ClimbLaunch;
@@ -43,8 +43,7 @@ public final class Main {
             SwingUtilities.invokeLater(() -> new GameFrame(map, groups, root, music, climbSeed).start());
         } catch (IOException | ConfigFormatException | IllegalArgumentException e) {
             SwingUtilities.invokeLater(() -> {
-                JOptionPane.showMessageDialog(null, e.getMessage(), "Level loading error",
-                        JOptionPane.ERROR_MESSAGE);
+                GameInput.showError(null, e.getMessage(), "Level loading error");
                 System.exit(1);
             });
         }

@@ -73,7 +73,7 @@ final class ResultLayout {
     private ResultLayout() { }
 
     static void arrange(int width, JComponent editorSlot, JButton submit, JButton back) {
-        editorSlot.setBounds(TEXT_LEFT, EDITOR_TOP, EDITOR_WIDTH, EDITOR_HEIGHT);
+        if (editorSlot != null) editorSlot.setBounds(TEXT_LEFT, EDITOR_TOP, EDITOR_WIDTH, EDITOR_HEIGHT);
         submit.setBounds(SUBMIT_LEFT, EDITOR_TOP, SUBMIT_WIDTH, EDITOR_HEIGHT);
         back.setBounds((width - GameConfig.TITLE_BUTTON_WIDTH) / 2, BACK_TOP,
                 GameConfig.TITLE_BUTTON_WIDTH, GameConfig.TITLE_BUTTON_HEIGHT);

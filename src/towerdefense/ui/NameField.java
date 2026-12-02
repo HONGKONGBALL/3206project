@@ -7,17 +7,14 @@
  */
 package towerdefense.ui;
 
-import java.awt.im.InputMethodRequests;
 import javax.swing.JTextField;
 
-/** Offers input-method geometry while the name editor is on screen. */
+/** Collects a player name from ordinary typed characters. */
 final class NameField extends JTextField {
     private static final long serialVersionUID = 1L;
 
-    NameField() { super("Player"); }
-
-    @Override
-    public InputMethodRequests getInputMethodRequests() {
-        return isShowing() ? super.getInputMethodRequests() : null;
+    NameField() {
+        super("Player");
+        enableInputMethods(false);
     }
 }

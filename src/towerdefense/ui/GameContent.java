@@ -48,6 +48,7 @@ final class GameContent extends JPanel implements ClimbScreens {
         climb = new ClimbController(this, root, null, seed);
         title = new TitlePanel(this::play, climb::showDifficulty);
         add(title, "title");
+        GameInput.disableMethods(this);
         registerKeyboardAction(event -> toggleMusic(), KeyStroke.getKeyStroke("B"), JComponent.WHEN_IN_FOCUSED_WINDOW);
     }
 
@@ -125,8 +126,7 @@ final class GameContent extends JPanel implements ClimbScreens {
     @Override
     public void showMapError(String message) {
         if (java.awt.GraphicsEnvironment.isHeadless()) throw new IllegalStateException(message);
-        javax.swing.JOptionPane.showMessageDialog(isShowing() ? this : null, message, "Map loading error",
-                javax.swing.JOptionPane.ERROR_MESSAGE);
+        GameInput.showError(isShowing() ? this : null, message, "Map loading error");
     }
 
     void showTitle() {
@@ -137,6 +137,7 @@ final class GameContent extends JPanel implements ClimbScreens {
 
     private void showCard(JPanel card, String name) {
         current = card;
+        GameInput.disableMethods(card);
         add(card, name);
         selectCard(card, name);
     }

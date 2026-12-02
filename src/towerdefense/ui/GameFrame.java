@@ -34,6 +34,7 @@ public final class GameFrame extends JFrame implements ClimbScreens {
         super("Tower Defense");
         content = new GameContent(map, groups, root, music, climbSeed, true);
         setContentPane(content);
+        GameInput.disableMethods(this);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             /** Stops the game before closing its window. */

@@ -18,7 +18,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import towerdefense.climb.ClimbConfig.Form;
@@ -85,15 +84,17 @@ public final class ClimbResultChecks {
         JButton record = Arrays.stream(panel.getComponents()).filter(c -> c instanceof JButton)
                 .map(c -> (JButton) c).filter(b -> b.getText().equals("Record score")).findFirst().orElseThrow();
         assert editor.isVisible() && record.isVisible() && panel.displayedScores().isEmpty();
+        Component[] controls = panel.getComponents();
         int[] emptyRow = firstRowPixels(panel);
         JourneyInputs.clickButton(panel, "Record score");
         assert panel.displayedScores().size() == 1;
         sameEntry(new ClimbScore(run.getScore(), run.getFloorsCleared(), run.getDifficulty(), "Player"),
                 panel.displayedScores().getFirst());
         assert !Arrays.equals(emptyRow, firstRowPixels(panel)) : "Ranking row did not paint";
-        assert !editor.isVisible() && !record.isVisible();
-        assert Arrays.stream(panel.getComponents()).anyMatch(c -> c instanceof JLabel && c.isVisible()
-                && ((JLabel) c).getText().equals("Score recorded.") && !c.getBounds().isEmpty()) : "Missing confirmation";
+        assert Arrays.equals(controls, panel.getComponents());
+        assert editor.isVisible() && !editor.isEditable() && !editor.isEnabled();
+        assert editor.getText().equals("Player");
+        assert record.isVisible() && !record.isEnabled() && record.getText().equals("Score recorded");
         FileTime marker = FileTime.fromMillis(1_000_000_000L);
         Files.setLastModifiedTime(file, marker);
         record.doClick(0);
@@ -123,12 +124,14 @@ public final class ClimbResultChecks {
                 JTextField field = (JTextField) panel.entryFocus();
                 field.setText("Challenger");
                 ClimbUiChecks.key(field, "released ENTER");
-                assert exits[0] == 0 && !field.isVisible();
+                assert exits[0] == 0 && field.isVisible() && !field.isEnabled();
             }
             back(panel);
             assert exits[0] == 1;
             RunResultPanel reopened = new RunResultPanel(run, root.resolve("data/climb-scores.txt").toFile(), () -> {});
             assert reopened.entryFocus() instanceof JButton;
+            assert Arrays.stream(reopened.getComponents()).noneMatch(c -> c instanceof JTextField);
+            ClimbInputChecks.check(reopened);
             List<ClimbScore> ranking = reopened.displayedScores();
             assert ranking.size() == 10;
             for (int i = 0; i < 9; i++) sameEntry(original.get(i), ranking.get(i));

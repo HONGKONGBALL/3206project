@@ -279,7 +279,7 @@ public final class ClimbUiChecks {
                         new KeyEvent(field, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED));
                 assert field.getText().contains("b f");
                 field.postActionEvent();
-                assert !field.isVisible();
+                assert field.isVisible() && !field.isEditable() && !field.isEnabled();
                 field.postActionEvent();
             }
             assert foundName;

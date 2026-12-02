@@ -19,19 +19,15 @@ final class ScreenRefresh {
         screen.revalidate();
         screen.repaint();
         JRootPane root = screen.getRootPane();
-        if (root == null) return;
-        root.revalidate();
-        root.repaint();
-        Window window = SwingUtilities.getWindowAncestor(root);
-        if (window != null) {
-            window.revalidate();
-            window.repaint();
-        }
-        // Flush the current hierarchy after the click and its focus and rollover events finish.
-        SwingUtilities.invokeLater(() -> {
-            if (screen.isShowing() && screen.getRootPane() == root) {
-                root.paintImmediately(0, 0, root.getWidth(), root.getHeight());
+        if (root != null) {
+            root.revalidate();
+            root.repaint();
+            Window window = SwingUtilities.getWindowAncestor(root);
+            if (window != null) {
+                window.revalidate();
+                window.repaint();
             }
-        });
+        }
+        screen.paintImmediately(0, 0, screen.getWidth(), screen.getHeight());
     }
 }
