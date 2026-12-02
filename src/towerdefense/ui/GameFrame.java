@@ -1,0 +1,58 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-02
+ * Description: Owns the game window and starts and joins its simulation thread.
+ */
+package towerdefense.ui;
+
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.JFrame;
+import towerdefense.core.GameLoop;
+import towerdefense.core.World;
+
+/** Hosts the map panel and coordinates shutdown with the game thread. */
+public final class GameFrame extends JFrame {
+    private static final long serialVersionUID = 1L;
+    private final GameLoop loop;
+    private final Thread gameThread;
+
+    /** Creates the packed game window on the event dispatch thread. */
+    public GameFrame(World world) {
+        super("Tower Defense");
+        GamePanel panel = new GamePanel(world);
+        loop = new GameLoop(world, panel::repaint);
+        gameThread = new Thread(loop, "Game Loop");
+        setContentPane(panel);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            /** Stops the game before closing its window. */
+            @Override
+            public void windowClosing(WindowEvent event) {
+                closeGame();
+            }
+        });
+        setResizable(false);
+        pack();
+        setLocationRelativeTo(null);
+    }
+
+    /** Opens the window and starts the simulation thread once. */
+    public void start() {
+        setVisible(true);
+        gameThread.start();
+    }
+
+    private void closeGame() {
+        loop.stop();
+        try {
+            gameThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        dispose();
+        System.exit(0);
+    }
+}
