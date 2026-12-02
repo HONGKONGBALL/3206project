@@ -8,7 +8,6 @@
 package towerdefense.entity.enemy;
 
 import towerdefense.core.GameConfig;
-import towerdefense.effect.StatusEffect;
 import towerdefense.map.PathRoute;
 
 /** A high-health enemy that costs five lives at the base. */
@@ -19,13 +18,15 @@ public final class Boss extends Enemy {
                 GameConfig.BOSS_REWARD, GameConfig.BOSS_LIVES_COST, EnemyType.BOSS.getSprite());
     }
 
-    /** Keeps the Boss moving at full speed through an Ice pulse. */
+    /** Identifies the campaign boss. */
     @Override
-    public void applyEffect(StatusEffect incoming) {
+    public boolean isBoss() {
+        return true;
     }
 
-    /** Keeps its position when hit by a shockwave. */
+    /** Resists the campaign slow and knockback effects. */
     @Override
-    public void knockBack(double tiles) {
+    public boolean isImmune(Control control) {
+        return control == Control.SLOW || control == Control.KNOCKBACK;
     }
 }

@@ -1,0 +1,420 @@
+# Tower Climb — design specification (v2.2)
+
+Tower Climb is a second game mode with its own maps, enemies, towers, upgrade and fusion rules, economy, relics and music. It shares only the engine with the ten-wave campaign (grid, game loop, rendering, on-map menus). The campaign's rules, numbers and tests stay exactly as they are.
+
+Numbers are starting values. The balance pass (section 11) may tune them and lists every change. Rules are binding.
+
+Conventions: coordinates are `(col,row)` from the top-left, 20 × 12 tiles. Distances are between tile centres, in tiles. "Level 3 or mastered" includes mastered towers. HP is kept as a fraction internally and shown rounded up. For nonnegative values, `round(x) = floor(x + 0.5)` (half-up). Wave numbers restart at 1 on each floor.
+
+## 1. Run structure
+
+| Floors | Act | Biome | Waves per floor | Boss |
+|---|---|---|---|---|
+| 1–3 | I Greenwood | forest, stream, mill | 4, 4, 4 | floor 3, last wave: Elder Treant |
+| 4–6 | II Frostpass | snow, frozen lake, pines | 4, 5, 4 | floor 6, last wave: Frost Giant |
+| 7–9 | III Cinderlands | basalt, lava, ash | 5, 5, 4 | floor 9, last wave: Magma Colossus |
+| 10 | Summit: Spire Gate | dark stone causeway | 6 | last wave: Spire Warden |
+
+A run has 45 waves. Loop: **Difficulty → Doors → Battle → Spoils → Camp → Doors → …** Floor 10 has no spoils or camp: victory or defeat goes straight to the result screen. The camp before floor 10 is the last chance to buy.
+
+Target length: a median won Knight run takes 25–35 minutes of real time with the 2× speed key available, about one minute of which per floor is spent on the choice screens. The balance report gives measured combat time per floor.
+
+| Difficulty | Starting lives | Enemy HP | Shard gain | Score multiplier |
+|---|---|---|---|---|
+| Squire | 25 | ×0.85 | ×1.0 | ×0.8 |
+| Knight | 20 | ×1.0 | ×1.0 | ×1.0 |
+| Warlord | 15 | ×1.2 | ×1.25 | ×1.3 |
+
+Lives carry over and are restored only by Mend and relics. Towers and gold do not carry over. Relics, blueprints and shards do.
+
+**Winning and losing.** An ordinary wave clears when its scheduled spawn queue is exhausted, no enemy is alive and no birth (split or summon) is pending. Its clear bonus is awarded once. An ordinary floor clears when its last wave clears with at least one life. An earlier boss that escapes costs its listed lives. The floor may still clear, with the boss rewards reserved for a kill. Reaching zero lives ends the run after Second Wind, if available.
+
+A living Warden reaching the gate ends the run in defeat, regardless of lives or Second Wind. Killing the Warden immediately wins, including on a tick when another enemy would take the last life. Discard that tick's pending escapes, remove remaining enemies and queued spawns or births without bounties, award the final wave and floor exactly once, settle shards (§5.2), then calculate the result. Section 4.3 orders damage before movement.
+
+## 2. Maps
+
+### 2.1 File contract
+
+A climb map file is a 12-line grid followed by one `route:` line per lane.
+
+- Grid characters: `.` buildable, `X` blocked scenery, `#` road, `S` an entrance, `B` the base.
+- A file with route lines has one `S` per distinct entrance, exactly one `B`, and `#` on every other route tile.
+- `route: (c,r) (c,r) …` lists corner waypoints from an `S` to the `B`. Every leg is horizontal or vertical. The loader expands each route to tiles and validates it on its own: it starts on an `S`, ends on the `B`, and every tile in between is `#`. Lanes may share tiles. Every `#` must belong to at least one route.
+- A file without route lines is loaded by the old tracing rule (the campaign map).
+
+Route lines have indices 0…n−1 in file order. Enemy `i` (from 0) of spawn group `g` (from 0) takes index `(i + g) mod n`. A boss takes index 0. A child or summon continues on its parent's lane at its parent's position. Arrows and wave previews label index 0 “Lane 1”, index 1 “Lane 2”, and so on. Loader fixtures: the Treant starts at (0,1) on Mill Stream and at (0,3) on Old Crossroads. Both previews say “Lane 1”.
+
+### 2.2 The seven maps
+
+The grids are in `data/maps/climb/`. The generator `docs/climb-maps-check.py` prints the figures below. *Near* counts buildable centres within 2.0 tiles of a road centre. For *Double*, list the indices of centres within 3.5 on each expanded lane, in travel order. Count a build tile once if two consecutive indices in any such list differ by at least 6 (at least five intervening centres are out of range), or if its range reaches an exclusive centre on each of at least two lanes. An exclusive centre belongs to only one lane. Road centres include entrances and the base. Every map has at least 45 near tiles and at least 10 double tiles.
+
+| Map | Act | Shape | Lane lengths | Buildable | Near | Double | What it asks of the player |
+|---|---|---|---|---|---|---|---|
+| Mill Stream | I | three-pass snake | 57 | 132 | 131 | 72 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
+| Old Crossroads | I | west and north entrances merge at (10,6) | 29 / 25 | 112 | 86 | 31 | Cover two approaches early; the shared 16 steps after the junction are the kill zone. A shrine blocks the tiles nearest the junction. |
+| Frozen Lake | II | inward spiral | 72 | 65 | 65 | 50 | The longest road and the fewest tiles. The lake limits building space, but 50 of the 65 sites cover separate passes. Choose which rings to cover. |
+| Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 89 | 89 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
+| Lava Switchback | III | tight zigzag | 34 | 89 | 78 | 11 | Short. Lava leaves small islands inside the bends; long-range and area towers are worth more than numbers. |
+| Caldera Fork | III | fork at (4,5), rejoin at (13,5) | 28 / 30 | 85 | 73 | 22 | On the twelve ridge sites (columns 6–11, rows 5–6), six cover both exclusive branches at 3.5. Sites (7,6) and (10,6) need √13. Only (8,5), (9,5), (8,6) and (9,6) need 4.0. |
+| Spire Gate | Summit | two lanes into a double-wide causeway (rows 5–6) | 23 / 24 | 102 | 77 | 44 | The shortest road. Build tiles line both sides of the causeway; there is no time to recover from a leak. |
+
+The ten Twin Passes bank and finish sites are (4,4), (5,4), (6,4), (12,7), (13,7), (14,7), (15,4), (16,3), (16,4) and (16,7). On Caldera Fork, (6,5) is √5 tiles from each exclusive branch.
+
+Routes (waypoints):
+
+- Mill Stream: (0,1) (17,1) (17,5) (2,5) (2,9) (19,9)
+- Old Crossroads: A (0,3) (6,3) (6,6) (10,6) (10,9) (16,9) (16,5) (19,5); B (13,0) (13,3) (10,3) (10,6) (10,9) (16,9) (16,5) (19,5)
+- Frozen Lake: (0,1) (18,1) (18,10) (2,10) (2,4) (14,4) (14,7) (6,7)
+- Twin Passes: top (0,2) (7,2) (7,4) (13,4) (13,2) (17,2) (17,5) (19,5); bottom (0,9) (5,9) (5,7) (11,7) (11,9) (17,9) (17,5) (19,5)
+- Lava Switchback: (0,6) (4,6) (4,3) (8,3) (8,8) (12,8) (12,4) (16,4) (16,7) (19,7)
+- Caldera Fork: north (0,5) (4,5) (4,2) (13,2) (13,5) (16,5) (16,8) (19,8); south (0,5) (4,5) (4,9) (13,9) (13,5) (16,5) (16,8) (19,8)
+- Spire Gate: A (0,1) (6,1) (6,5) (19,5); B (0,10) (6,10) (6,6) (16,6) (16,5) (19,5)
+
+### 2.3 Art
+
+Each map has a painted background (1600 × 960) in its biome's palette and an optional foreground layer. The painting is made from a guide image rendered from the map file, so scenery sits on the `X` tiles and open ground on the `.` tiles. The road is drawn by program from the routes and pasted over the painting. Export a tile mask with the painting, labelling each centre as buildable, scenery, road, entrance or base. The art checker must match all 240 cells to the map. At 800 × 480 the reviewer overlays the guide on the final composite, then hides it and checks that every entrance, road, base and build site can still be identified. Either failure sends the painting back. If a map's painting fails twice, that map uses the program-drawn biome tiles (ground texture, road, scenery sprites per blocked tile) that every map has by the end of 3 December.
+
+## 3. Enemies
+
+Thirteen roster entries and one spawned form (Blobling). Regular enemies use
+
+`HP = round(base × (1 + 0.10 × (wave − 1)) × (1 + 0.14 × (floor − 1)) × difficulty × omen)`.
+
+Shields scale like HP. Bosses do not scale with wave or floor: `boss HP = round(base × difficulty × omen)`. A Blobling has one third of its parent's max HP. Enemies summoned or split inherit the wave's multipliers.
+
+| Act | Enemy | Base HP | Speed | Gold | Lives | Price | Interval | Ability |
+|---|---|---|---|---|---|---|---|---|
+| I | Goblin | 55 | 1.6 | 4 | 1 | 4 | 0.8 s | none; the baseline |
+| I | Dire Wolf | 30 | 3.2 | 3 | 1 | 3 | 0.25 s | tight packs |
+| I | Shaman | 90 | 1.3 | 9 | 1 | 10 | 2.5 s | every 2 s heals other enemies within 1.5 by 8 % of their max HP |
+| I boss | Elder Treant | 2400 | 0.6 | 80 | 5 | — | — | regenerates 12 HP/s; cannot be knocked back or frozen (slows work) |
+| II | Raider | 110 | 1.4 | 6 | 1 | 7 | 0.9 s | armor 3 |
+| II | Snow Stalker | 70 | 2.6 | 6 | 1 | 6 | 0.6 s | immune to slow, freeze and stun |
+| II | Shieldbearer | 260 | 1.0 | 14 | 2 | 16 | 2.5 s | ice shield 120 absorbs damage first; refills fully after 3 s without any non-poison hit on the enemy, even with the shield at 0 |
+| II boss | Frost Giant | 3600 | 0.55 | 140 | 6 | — | — | every 7 s freezes towers within 2.5 for 2.5 s (a frozen tower neither attacks nor projects an aura); immune to slow, freeze and stun |
+| III | Imp | 22 | 2.4 | 2 | 1 | 2 | 0.2 s | swarms |
+| III | Magma Blob | 180 | 1.1 | 8 | 2 | 12 | 1.8 s | on death splits into 2 Bloblings (speed 1.8, gold 2, 1 life) at its position |
+| III | Wraith | 140 | 1.7 | 10 | 1 | 10 | 1.5 s | cycles 2.0 s solid / 1.2 s phased |
+| III boss | Magma Colossus | 4800 | 0.5 | 200 | 8 | — | — | armor 8; on death splits into 2 Magma Blobs with triple HP |
+| Summit boss | Spire Warden | 4500 | 0.45 | 0 | run | — | — | armor 8; summons 2 Wraiths at its position every 8 s; at half HP it loses its armor, moves ×1.5 and becomes immune to slow, freeze and stun |
+
+**Phasing.** A phased Wraith is drawn at 35 % opacity, cannot be targeted and takes no damage from any source. Timers on it (poison, slow) keep running. It shimmers for the last 0.3 s before turning solid; auras and poison damage resume on the first solid tick.
+
+**Counters.** Tesla jumps and Bombard blasts punish packs. Strongest selects a Shaman exactly when it wins the in-range comparison of current HP plus current shield, including the lower-spawn-ID tie-break. Burst it before its next heal. Use poison or large Railgun and Siege Bolt hits against armor, and raw damage against Stalkers. A Beacon still increases damage to a Stalker. Sustained hits suppress shield refill and poison reaches HP directly. Burst and poison help overcome regeneration. For the Giant, two tower centres **more than 5 tiles apart** cannot both be frozen by one pulse. A tower can also out-range it by firing from a site more than 2.5 tiles from the Giant throughout the encounter.
+
+A ready weapon holds fire while every potential target is phased. A shot already in flight deals nothing to a Wraith phased at impact. For a Wraith solid from 0 to just before 2.0 s and phased until 3.2 s, a Bombard shell fired at 1.6 s lands at 2.4 s and misses that Wraith. An instant Railgun ready at 2.4 s with no other legal target fires at 3.2 s if the Wraith is still in range. Match impact time to the solid window.
+
+### 3.1 Wave generation
+
+The soft budget is `P = round(40 × (1 + 0.22 × (floor − 1)) × (1 + 0.30 × (wave − 1)))`. Round half-up at each stage: base budget first, then under Horde replace it with `round(P × 1.4)`, then on a boss wave allocate `round(P × 0.60)` to regulars. Otherwise regulars get the whole budget. The boss is free and spawns at 0 s on route index 0.
+
+Each act has five patterns; a pattern is a list of (enemy, share of budget) in spawn order.
+
+| # | Greenwood | Frostpass | Cinderlands |
+|---|---|---|---|
+| 1 | Goblin 100 | Raider 100 | Imp 100 |
+| 2 | Goblin 60, Dire Wolf 40 | Raider 60, Snow Stalker 40 | Imp 50, Magma Blob 50 |
+| 3 | Dire Wolf 100 | Snow Stalker 100 | Wraith 60, Imp 40 |
+| 4 | Goblin 55, Shaman 45 | Shieldbearer 60, Raider 40 | Magma Blob 60, Wraith 40 |
+| 5 | Dire Wolf 50, Goblin 30, Shaman 20 | Shieldbearer 40, Snow Stalker 60 | Imp 40, Magma Blob 30, Wraith 30 |
+
+- In Acts I–III, wave 1 of a floor uses pattern 1. Other waves draw uniformly from the unlocked patterns, never the same pattern twice in a row. The act's first floor unlocks patterns 1–3, its second 1–4, its boss floor 1–5.
+- The summit uses a fixed list: wave 1 Dire Wolf 50, Imp 50; wave 2 Raider 70, Shaman 30; wave 3 Shieldbearer 50, Snow Stalker 50; wave 4 Magma Blob 50, Wraith 50; wave 5 Shieldbearer 35, Wraith 35, Shaman 30; wave 6 the Warden with Imp 100.
+- Group size = `max(1, round((share / 100) × regular budget ÷ price))` for the percentage in the table. Round each group half-up independently and keep its count even if the total cost exceeds the allocation. Discard any remainder. Group `k` (from 0) starts `4.0 × k` seconds into the wave and spawns at its enemy's interval.
+- Under Champions the first enemy of the first group of each wave is the Champion.
+
+Worked examples on Knight (Calm unless stated):
+
+- Floor 1, wave 1: `P = 40`, pattern 1 → 10 Goblins, 55 HP each, one every 0.8 s from 0 s.
+- Floor 3, wave 4 (boss): `P = round(40 × 1.44 × 1.9) = 109`, regular budget `round(109 × 0.6) = 65`. With pattern 4: `round(0.55 × 65 ÷ 4) = 9` Goblins from 0 s, `round(0.45 × 65 ÷ 10) = 3` Shamans from 4.0 s every 2.5 s, and the Elder Treant (2400 HP) at 0 s on index 0. The escort costs 66 points. Goblin HP `round(55 × 1.30 × 1.28) = 92`.
+- The same floor 3 boss wave under Horde: base 109 → Horde 153 → regular allocation 92. Pattern 4 buys 13 Goblins and 4 Shamans for 92 points. The Treant still spawns free on index 0.
+
+## 4. Towers
+
+Six climb-only towers. A run starts with Ballista, Tesla Coil and Chill Beacon; Bombard, Venom Spire and War Banner are blueprints.
+
+| Tower | Cost | Levels 1 / 2 / 3 | Upgrades | Behaviour |
+|---|---|---|---|---|
+| Ballista | 60 | damage 26 / 38 / 52; range 3.5 / 3.75 / 4.0; every 1.1 s; pierces 2 / 2 / 3 | 45, 70 | A bolt flies in a straight line through its target to the end of the range and hits the first enemies within 0.35 of the line. |
+| Tesla Coil | 80 | damage 14 / 20 / 28; range 2.5 / 2.75 / 3.0; every 0.8 s; 2 / 3 / 3 jumps | 60, 90 | Instant lightning. After the target it jumps to the nearest enemy not yet hit within 1.5; each jump deals 70 % of the previous. |
+| Chill Beacon | 70 | slows to 75 / 68 / 60 %; enemies inside take +10 / 15 / 20 % damage; range 2.0 / 2.25 / 2.5 | 55, 85 | A constant aura, no shots. Slow-immune enemies still take the extra damage. |
+| Bombard (blueprint) | 110 | damage 45 / 65 / 90; blast 1.1 / 1.2 / 1.3; range 1.5 to 5.0 / 5.5 / 6.0; every 2.4 s | 85, 130 | A shell lands 0.8 s later where the target is predicted to be. Nothing inside the minimum range can be targeted. No knockback. |
+| Venom Spire (blueprint) | 75 | poison 8 / 12 / 17 per second for 4 s; range 3.0 / 3.25 / 3.5; every 0.6 s | 55, 85 | Poisons the nearest enemy in range that is not poisoned; if all are, it refreshes the one with the least time left. Poison does not stack. |
+| War Banner (blueprint) | 90 | the 8 surrounding towers attack 15 / 22 / 30 % faster | 70, 100 | No attack. Banner bonuses do not stack; the strongest applies. |
+
+Ballista, Tesla Coil and Bombard default to First and allow four modes. Among legal targets, First takes the least remaining distance to the base along the enemy's own lane, Last the greatest, Strongest the greatest current HP plus current shield, and Nearest the shortest centre distance to the tower. Every tie goes to the lower spawn ID. Venom uses its listed poison priorities, with the same ID tie-break. A ready tower with no legal target holds its shot. A tower built, upgraded, mastered or fused in a countdown is ready immediately. During a wave the changed tower starts a full attack interval, including after a sale and rebuild. Constant auras apply on the next aura evaluation. Timed mastery pulses use their own interval.
+
+Ballista and Siege Engine bolts travel 10 tiles/s on their firing ray. A shell aims at the point the target would reach along its assigned lane in 0.8 s at its current movement speed. Clamp the prediction to the lane endpoints and fix it at firing time.
+
+### 4.1 Mastery (the climb's upgrade system)
+
+A level-3 tower takes one of its two masteries. The choice is permanent for that tower.
+
+| Tower | Mastery A | Mastery B | Cost |
+|---|---|---|---|
+| Ballista | Siege Bolt: pierces everything, damage ×1.5, every 1.4 s | Repeater: every 0.45 s, damage ×0.6, pierces 1 | 90 |
+| Tesla Coil | Storm Coil: 6 jumps, each 85 % of the previous | Overload: no jumps, damage ×3.2, stuns 0.35 s (bosses 0.1 s) | 110 |
+| Chill Beacon | Deep Freeze: every 6 s freezes all enemies in range for 1.2 s (bosses 0.4 s) | Brittle: extra damage taken becomes +40 % | 100 |
+| Bombard | Napalm: the blast leaves fire (radius 1.1, 4 s, 12 damage per second) | Cluster: simultaneous impacts at the predicted point and 0.8 tiles before and after it along the same lane (clamp at the ends). All land 0.8 s after firing, each at 55 % damage with the normal blast radius. Overlapping blasts can hit the same enemy | 140 |
+| Venom Spire | Plague: when a poisoned enemy dies, its poison passes to enemies within 1.2 with full duration | Corrosion: poisoned enemies have no armor, their shields cannot refill, poison +25 % | 100 |
+| War Banner | War Drums: surrounding towers also gain +0.5 range | Tithe: each kill by a surrounding tower pays +1 gold | 120 for War Drums, 40 for Tithe |
+
+Kills by poison, fire and blasts are credited to the tower that applied them. One kill pays Tithe at most once when the credited tower is on a tile covered by an active Tithe banner at death. Tithe repays its 40-gold mastery fee after 40 credited kills.
+
+### 4.2 Fusion (the climb's merge system)
+
+Two orthogonally adjacent towers of different types, each level 3 or mastered, fuse by recipe for a 60-gold fee. The result stands on the selected tower's tile and the partner's tile is freed. Every fusion result is terminal: it cannot be upgraded, mastered or fused again. A hybrid has fixed stats; the parents' levels and masteries are gone.
+
+| Recipe | Hybrid | Behaviour |
+|---|---|---|
+| Ballista + Tesla Coil | Railgun | Every 2.2 s an instant forward ray from the tower's centre through the target's centre at firing time to the map edge. Deal 150 damage within 0.4 of that ray segment. Acquisition range 4.5. |
+| Ballista + Bombard | Siege Engine | Every 1.8 s a bolt that explodes on the first enemy it meets: 110 damage in radius 1.4. Range 5.5, no minimum range. |
+| Tesla Coil + Venom Spire | Arc Blight | Every 0.8 s lightning with 5 jumps (30 damage, 85 % per jump); every victim is poisoned for 14 per second, 4 s. Range 3.0. |
+| Chill Beacon + Bombard | Cryo Mortar | Every 2.4 s a shell lands after 0.8 s at the predicted point, as for Bombard, for 80 damage in radius 1.4 that freezes its victims 1.0 s (bosses 0.3 s). Range 1.5 to 6.0. |
+| Chill Beacon + Venom Spire | Frostbite Spire | Aura, range 2.75: slows to 55 %, +20 % damage taken, and 12 damage per second to everything inside, ignoring armor. |
+| War Banner + any other tower | Standard | The one exception to "fixed stats": the other tower keeps its level, mastery and combat stats, attacks 30 % faster, and projects a level-3 banner aura (30 %). The banner and its mastery are consumed. The carrier's own 30 % does not stack with any banner aura on it. |
+
+Every attacking hybrid offers the four modes in §4 and defaults to First. On a Venom Standard, the mode selects within the unpoisoned candidates first, then within the shortest-expiry ties. On a damaging aura the mode identifies its focus for the display, while damage still reaches every enemy inside. The confirmation displays the result's stats, fee, destination tile, both parent towers and which masteries are consumed or carried.
+
+Trade-off, for scale: a Railgun deals 68 damage per second to one target against 82 for its two unmastered level-3 parents together, but it hits a whole line, ignores most of armor's effect through its hit size, and frees a tile.
+
+### 4.3 Damage and effect resolution
+
+The simulation advances in fixed steps of 1/60 game second. Speed 2× runs twice as many steps per real second. Schedule at the first tick at or after the exact due time (use exact decimal ratios for integral-tick durations). A combat purchase at tick t with interval d seconds first becomes ready at t + ceil(60d). Periods run from spawn or firing time. Active intervals include their start and exclude their expiry. Pause advances no ticks.
+
+1. Apply accepted player commands in input order. Enqueue due scheduled spawns (boss first, then group and member order) and admit births queued on the previous tick in creation order. Assign increasing spawn IDs, starting at zero for the floor.
+2. Expire timed effects, update phasing, advance cooldowns, and resolve due enemy abilities in spawn-ID order. The Giant freezes before towers fire. Evaluate active tower auras at these positions. A frozen tower holds its cooldown and projects no aura.
+3. Resolve due in-flight impacts in launch order, then tower attacks in tower creation order. Use current living, solid targets for each attack. Resolve instant hits immediately. For a bolt crossing several victims, use distance along the ray then spawn ID. For a blast, use spawn ID. Resolve Cluster at centre, before, then after. A sold tower's launched effects retain their source ID and firing stats. Keep the firing ray or landing point fixed. Check the impact shape and each victim’s phase on contact. A phased victim takes no hit and consumes no first-hit flag.
+4. Apply poison, fire and damaging auras for this step, in that order, by victim spawn ID. Resolve each hit and its resulting deaths before the next hit. The Warden changes phase immediately on reaching half HP and clears its movement impairments. Queue same-tick death effects in creation order and queue births for the next tick. Process the hit, its deaths and their full death-effect queue before continuing with another hit, including in step 3. A Warden death takes the victory exit in §1 immediately.
+5. Refill an eligible shield after this tick's hits. Move survivors along their lanes by current speed × step and collect gate crossings. A Warden crossing takes the defeat exit first. Otherwise resolve escapes by spawn ID, Second Wind and defeat, then test wave and floor clearance (§1). An escape does not fire death effects.
+
+Within one hit, apply:
+
+1. **Outgoing damage**: the tower's damage with mastery, jump or cluster factors and relic multipliers (Lone Watch, Glass Spire, Whetstone).
+2. **Armor**: subtract armor, minimum 1. Skipped by poison, fire, the Frostbite aura, Chain Reaction, and against targets under Corrosion.
+3. **Vulnerability**: multiply by (1 + the strongest "extra damage taken" on the target). Applies to every kind of damage.
+4. **Shield**: the shield absorbs first and the rest carries through to HP. Poison goes to HP directly. Every non-poison hit, including one on a depleted shield, restarts the 3 s refill delay. At zero the shield stays down until that delay expires. Corrosion prevents refill while active.
+5. **HP** is reduced.
+6. **Executioner** check, if owned.
+7. **Death** fires exactly once per enemy: gold, Tithe, score, Plague, Chain Reaction, splitting. Deaths caused by a death effect are resolved in the same tick, each once.
+
+Slows do not multiply: the strongest applies. Freeze and stun set speed to 0; the longest remaining one applies. Speed bonuses on a tower take the strongest banner bonus plus relic bonuses, added together, then the interval is divided by (1 + total).
+
+Each victim has one poison record: strength per second, expiry and owner (including its mastery). A dose at least as strong as the current dose replaces the record and restarts its full duration. Ignore a weaker dose completely. On expiry clear the record and any Corrosion it supplied. Plague passes its owner's dose with full duration using this same comparison. Among overlapping fire patches, apply the greatest damage rate once and credit its owner. Equal rates use the oldest active patch. Continuous damage is rate × step. A direct poison application carries a dose and zero direct damage. Apply minimum-one armor only to positive direct damage subject to armor.
+
+Resolver fixtures:
+
+- An 8/s dose at 0 s followed by 12/s at 1 s leaves the second owner dealing 12/s until 5 s. An 8/s dose at 2 s changes nothing. An equal 12/s dose at 3 s transfers ownership and expires at 7 s (four-second doses).
+- Two ordinary 12/s Napalm patches overlapping for one second deal 12 fire damage before modifiers. Use the patch with the highest modified outgoing rate; apply the victim’s vulnerability once to that rate.
+- A shield depleted at 0 s and hit again at 2 s while down refills at 5 s if only ordinary poison follows. A non-poison hit at 5 s instead postpones refill to 8 s.
+- With Whetstone, a first level-3 Ballista hit on a fresh 120 shield deals 104, leaving 16 shield. A second hit deals 52, takes that 16 and carries 36 to HP (no Beacon).
+- Two-lane targeting fixture on Spire Gate: place an actor at (9,4), a solid Wraith with ID 0 and 100 HP at (9,6) on index 1, and a Shieldbearer with ID 1, 70 HP and 30 shield at (9,5) on index 0. With both in range, First and Nearest choose ID 1, Last and Strongest choose ID 0. When the Wraith phases, all four select ID 1. With only the phased Wraith in range the ready weapon waits.
+
+Examples. Ballista level 3 (52) hitting a Shieldbearer with shield 120 inside a level-1 Beacon: 52 → no armor → ×1.10 = 57.2 → shield 62.8 left, HP untouched. The same bolt on a Raider (armor 3): (52 − 3) × 1.10 = 53.9. With Chain Reaction, a Goblin of max HP 92 dying deals 9.2 to each enemy within 1 tile; an unshielded neighbour starting on 5 HP dies and explodes once in the same tick.
+
+## 5. Economy
+
+### 5.1 Gold (inside one battle)
+
+- Start: `240 + 30 × (floor − 1)`, ×0.7 under Lean Coffers.
+- Kills pay the table value. Clearing a wave pays `25 + 5 × wave`.
+- **Early call.** The countdown is 20 s before wave 1 of a floor and 10 s thereafter. Calling with at least half remaining (10 s or 5 s respectively, inclusive) gives 30 gold before wave 1 or 15 otherwise, once per wave. Early Bird doubles this to 60 or 30. A later call starts the wave immediately for zero bonus. Calling gives up the remaining build time and switches purchases to the in-wave cooldown rule.
+- **Refunds.** Every tower records the gold actually paid for it: build, upgrades, mastery and fusion fee, after discounts; something received free adds 0; a fused tower sums both parents. Selling pays `floor(rate × paid)`. The rate is 70 %, or 100 % if everything in the tower was bought in the current countdown (an undo), or 100 % always with Scrap Dealer. A refund never exceeds what was paid.
+
+### 5.2 Shards (the whole run)
+
+| Source | Shards |
+|---|---|
+| Floor cleared | 4 + floor ÷ 2, rounded down |
+| No life lost on the floor | +3 |
+| Boss killed | +6 |
+| Door omen | 0, +2, +3 or +4, shown on the door |
+| Champions omen | +1 per Champion killed, at most +3 per floor |
+| Unspent gold | 1 per complete 40 eligible gold at floor clearance, capped at 5 |
+| Skipping the spoils pick | +5 |
+| Blueprint award when all are owned | +5 on a blueprint-award floor |
+
+Floor clearance (§1) is the single settlement instant, including when the last enemy escapes. Snapshot the wallet after kill payouts and before the last wave's clear bonus. During the final wave track unspent sale proceeds: start at zero, add each sale refund, and spend this balance first on builds, upgrades, masteries or fusion. Eligible gold is the snapshot wallet minus the remaining sale proceeds. Earlier-wave gold and any qualifying early call count. Record life losses as events even if healed later.
+
+At clearance snapshot difficulty, previously owned Ember Purse, boss/Champion kills, omen and blueprint ownership. For each legal spoils outcome, sum the integer sources in the table, multiply by Purse (1.3 if owned, otherwise 1), then by the difficulty shard factor, and floor **once**. Record the ordinary total and the skip total at clearance. Credit the ordinary total immediately. A skip credits just the recorded difference before camp, including when every card slot is empty. For example, 8 raw shards on Warlord with Purse give 13 for taking a card or 21 for skipping: post 13 now, then 8 more only on a skip. A Purse picked at spoils applies from the next floor. Floor 10 posts its sole total before the score is calculated.
+
+- Final-leak fixture: Knight/Calm floor 3, Treant escapes last, lives remain, a blueprint is missing. With Scrap Dealer, sell a fully paid 90-gold Banner and then buy a 60-gold Ballista in the final wave. The clearance wallet holds 150 before the wave reward. Eligible gold is 120, worth 3 shards. Base 5 plus 3 gives 8 for a relic pick, or 13 for a skip. The final clear bonus is awarded separately.
+- Floor-10 fixture: Warlord/Calm, Purse already owned, Warden killed, no life lost, 200 eligible gold. The floor-clear award of 9, clean 3, boss 6 and savings 5 give 23 raw. Credit `floor(23 × 1.3 × 1.25) = 37` immediately.
+
+### 5.3 Spoils (after floors 1–9)
+
+Choose one offered relic or skip for shards.
+
+- Filter to distinct, unowned relics, with tower relics eligible only for unlocked towers. Draw without replacement, uniformly within each eligible rarity.
+- Each slot draws a rarity with weights common 60, uncommon 30, rare 10; an empty rarity is left out and the weights are renormalised.
+- After a killed boss reserve the first slot for a uniformly chosen unowned boss relic. If both are owned, use an eligible rare. If that pool is empty, draw an ordinary eligible relic by the usual weights. Fill remaining slots up to three or until the pool is exhausted. Keep the five-shard skip available even with zero cards.
+- After floors 3 and 6 a second pick offers `min(2, missing)` blueprints; after floor 9 one missing blueprint is granted. When no blueprint is missing the player gets 5 shards instead.
+
+### 5.4 Camp (after spoils)
+
+There are three numbered offer slots plus Mend. On the initial draw, if a blueprint is missing, slot 1 has a one-half chance to offer a uniformly chosen missing blueprint. Otherwise it draws a relic. Other slots use the ordinary spoils rarity weights and eligibility, without replacement among visible offers. Mark each purchased slot sold for this visit. A reroll costs 3 shards and redraws only unbought slots, applying the same blueprint coin only if slot 1 is among them and a blueprint is still missing. Leave a slot empty if its draw pool is exhausted. Disable reroll when all three slots are sold. Mend can be bought repeatedly during one visit at its rising run-wide price.
+
+| Offer | Price in shards |
+|---|---|
+| Common / uncommon / rare relic | 8 / 12 / 18 |
+| Blueprint | 14 |
+| Mend: +4 lives | 6, +3 for each Mend already bought this run |
+| Reroll the unbought offers | 3 |
+
+### 5.5 Doors
+
+Three doors (four with Cartographer), each a distinct (map, omen) pair. Door 1 is always Calm. The other omens are drawn without replacement. Whenever the act has two maps, both appear among the doors. On the summit all doors lead to Spire Gate with distinct omens. Each door shows the map's name and thumbnail, the omen, its shard bonus, and the resulting starting gold, enemy HP % and speed %. Also print the affected quantity from the table, with the Champion's capped kill bounty shown separately from the door bonus.
+
+| Omen | Effect on the floor | Bonus |
+|---|---|---|
+| Calm | none | 0 |
+| Swift | enemies move 25 % faster | +3 |
+| Thick Hides | enemies have 35 % more HP | +3 |
+| Horde | wave budgets ×1.4 | +4 |
+| Lean Coffers | 30 % less starting gold | +3 |
+| Fog | outer targeting ranges and tower aura radii ×0.85 after range bonuses. Bombard and Cryo Mortar keep their 1.5 inner ring. For an eight-neighbour banner, scale its centre radius of √2 and test neighbour centres against it | +4 |
+| Champions | one enemy per wave is a Champion: ×4 HP, drawn 1.3× larger | +2, and +1 per Champion killed (at most +3) |
+
+### 5.6 Score
+
+Battle score = 10 × the table gold of every enemy killed (Bloblings and split Blobs count; summoned Wraiths count 0; relic bonuses are ignored) + 100 × the wave number for each wave cleared.
+
+Run score = `round((sum of battle scores + 500 × floors cleared + 20 × shards held + (100 × lives on a win, otherwise 0)) × difficulty multiplier)`.
+
+Score fixture: on Knight/Calm use patterns 1, 3, 1, 2 on each of floors 1–3, kill every enemy including the Treant, then on floor 4 clear wave 1 by leaks and lose in wave 2 (pattern 3) with zero kills. Kill gold for the first three floors is 229, 283 and 374. The battle scores are 3,290, 3,830, 4,740 and 100. Given seven shards held, `(11,960 + 1,500 + 140) × 1.0 = 13,600`. Climb results go to their own high-score table (score, floors, difficulty, name).
+
+## 6. Relics
+
+Twenty-four relics. Each rewards a way of building or changes a rule.
+
+Common (8)
+
+1. Whetstone — each enemy starts with one first-hit flag. The first tower hit of any kind consumes it and doubles step 1 of that hit, even against a shield. Poison and fire ticks leave the flag alone. A direct zero-damage dose consumes it with zero direct damage. Chain Reaction is a death effect.
+2. Lone Watch — a tower with no adjacent tower (8 neighbours) deals 20 % more damage.
+3. Tight Ranks — a tower with two or more adjacent towers attacks 15 % faster.
+4. Quartermaster — the first tower built on each floor is free.
+5. Scrap Dealer — selling always refunds 100 % of the gold paid.
+6. Early Bird — the early-call bonus is doubled.
+7. Field Rations — +1 life after each cleared floor.
+8. Ember Purse — +30 % shards.
+
+Uncommon (8: six tower relics, two craft relics)
+
+9. Barbed Bolts — Ballista bolts pierce one more enemy.
+10. Conductor — an attack with Tesla chain lightning makes one extra jump. Overload has a single strike.
+11. Wide Beacon — Chill Beacon range +0.75.
+12. Heavy Powder — Bombard blast radius +0.4.
+13. Lingering Venom — poison lasts 50 % longer.
+14. Gilded Banner — a projected banner attack-speed aura gains 10 percentage points.
+15. Apprentice — masteries cost half, rounded down.
+16. Master Smith — the fusion fee is 0 and hybrids attack 15 % faster.
+
+Rare (6)
+
+17. Executioner — an enemy under 15 % of its max HP dies at once (bosses 5 %).
+18. Chain Reaction — a dying enemy deals 10 % of its max HP to enemies within 1 tile.
+19. Overtime — once a wave has finished spawning, towers attack 25 % faster.
+20. Second Wind — once per run, lives that would reach 0 become 5. It does not stop the Warden.
+21. Cartographer — four doors instead of three.
+22. Glass Spire — towers deal 40 % more damage; every escaping enemy costs 1 extra life.
+
+Boss relics (2, only from a killed boss)
+
+23. Treant Heart — +8 lives now and +2 after every later boss kill.
+24. Giant's Rime — slows, freezes and stuns last 30 % longer; enemies have 10 % more HP.
+
+Tower relics modify the listed capability. A dash means the hybrid has no matching capability. For a Standard, read the last column using its carrier and retained mastery.
+
+| Relic and capability | Railgun | Siege Engine | Arc Blight | Cryo Mortar | Frostbite Spire | Standard |
+|---|---|---|---|---|---|---|
+| Barbed Bolts, limited bolt pierce | — | — | — | — | — | Ballista carrier gains 1 pierce, including Repeater. Siege Bolt already pierces everything. |
+| Conductor, lightning jumps | — | — | +1 jump | — | — | Tesla carrier gains 1 jump, including Storm Coil. Overload stays single-target. |
+| Wide Beacon, Chill aura radius | — | — | — | — | +0.75 | Chill carrier gains 0.75 tile on its Chill aura and Deep Freeze footprint. |
+| Heavy Powder, shell or bolt blast radius | — | +0.4 | — | +0.4 | — | Bombard carrier gains 0.4 on each shell blast, including Cluster. Napalm's ground patch keeps its listed radius. |
+| Lingering Venom, poison dose duration | — | — | ×1.5 | — | — | Venom carrier's doses last ×1.5, including Plague and Corrosion. |
+| Gilded Banner, projected speed aura | — | — | — | — | — | Projected aura rises from 30% to 40%. The carrier's own bonus stays 30%. |
+
+## 7. Music
+
+Five looping tracks: Greenwood (light, hopeful), Frostpass (sparse, cold), Cinderlands (driving, tense), Boss (fast, urgent; boss waves and the whole summit), Camp (calm; difficulty, spoils, camp and doors). The campaign and title keep their own track. All tracks are 8-bit style, 45–75 s seamless loops, stored as 22.05 kHz mono 16-bit WAV. Music changes when the screen changes and when a boss wave starts, never otherwise mid-wave. The browser page gets a matching audio fallback.
+
+## 8. Screens and controls
+
+The window is 1000 × 480: map 800 × 480, side panel 200 × 480.
+
+- **Side panel, top to bottom**: gold, lives, shards; "Act · Floor n/10 · Wave w/W"; wave preview (each group's icon, count and lane marks; hover or Tab shows the enemy's one-line ability); Start / Pause / Speed / Music; then a context box that is either **Selected tower** (name, level or mastery, stats, sell value) or **Run inventory** (difficulty, blueprints, relic icons six per row). `I` switches the box; with the inventory open, arrow keys move a highlight and the message box shows that relic's text.
+- **Preview focus**: from battle focus, Tab enters the first group and Shift-Tab enters the last. Tab advances in spawn-group order and Shift-Tab reverses. Moving past either end, pressing Esc or starting the wave restores the previous battle control (the map if that control is gone). With no preview groups, focus stays there.
+- **Build menu** (click a free tile): the unlocked towers in up to two rows of three, keys 1–6, each with cost and a range preview (the Bombard shows its inner ring). Clamp the whole menu inside the 800 × 480 map, shifting it left or up at an edge. Locked blueprints are not listed.
+- **Tower menu** (click a tower): Upgrade `U`; at level 3, Mastery A `Q` and Mastery B `E` with name and cost; Fuse `M`; Targeting `T`; Sell `S` with the refund. Options that cannot be used are shown locked with the reason.
+- **Fusion**: `M` highlights every eligible partner on the grid with the result's name above it. Click a partner, or cycle with the arrow keys and select with Enter; Esc or right-click cancels. Selecting a partner opens a confirmation showing the hybrid stats, fee, surviving tile and both parents' levels and masteries, marking what is kept or consumed. Confirm by click or Enter, including for a single partner.
+- **Choice screens** (difficulty, doors, spoils, blueprints, camp): cards with icon, title and text; keys 1–4 choose, `S` skips where allowed, `R` rerolls at camp, Enter continues. Doors show the map thumbnail. Camp shows shards and prices; offers that cannot be afforded are dimmed.
+- **Result**: outcome, floors, difficulty, score breakdown, relics, the climb high-score table, Back to title. If the score qualifies, ask for the player’s name here as in the campaign and record the entry once. At 1000 × 480 verify the prompt, forward/backward traversal of a three-group preview, a full relic inventory and all six build choices on the nearest buildable tile to each map corner. Check clamping separately with menu anchors at all four extreme map pixels.
+
+## 9. Delivery plan
+
+Builders: coding agents write and test the code in packs of 10–40 minutes each; an image model paints maps and sprite sheets (about 15 minutes per map including the tile check); the five music tracks are already generated and need trimming into loops. Each deliverable gets at most three independent scoring rounds. It passes when all dimensions reach 8. After the third round the lead cuts or simplifies anything still below 8 and records the decision.
+
+| Milestone | When | Content |
+|---|---|---|
+| M1 | 3 Dec, first gate | One deterministic playable floor on Mill Stream from countdown to spoils. Replay the same actions through the headless and Swing loops and match the event ledger. |
+| M2 | 3 Dec, second gate | Play all six fixed summit waves headlessly. Exercise route index 0, the Warden transition, both terminal outcomes and exactly-once rewards. Freeze the §11 baseline and begin seeded balance runs as soon as both gates pass. |
+| M3 | 3 Dec evening to 4 Dec midday | Integrate the full ten-floor loop, seven biome tile maps, inventories, art, screens and looped audio. Run the full seed suite as soon as all floors are connected. |
+| M4 | 4 Dec before evening content lock | The lead builds with the existing `build-web.sh`, serves its output and smoke-tests browser title → climb → battle, input, music fallback and the result screen. Complete the §11 report, including the human timing trials, before locking content. |
+| M5 | 5 Dec | Apply release fixes, repeat the affected acceptance checks and publish the documentation and verified build. |
+
+If the schedule slips, first cut the Champions and Fog omens, then the Siege Engine and Cryo Mortar recipes, then the painted backgrounds for Old Crossroads, Twin Passes and Caldera Fork. Those three maps ship on program-drawn biome tiles. All seven map files ship. Record cuts in the rules, offer pools, previews and balance-report manifest for that build.
+
+## 10. What is new compared with the campaign
+
+| Area | Campaign | Tower Climb |
+|---|---|---|
+| Maps | one map, one lane | seven maps in three biomes and a summit; merging, forking, parallel and spiral lanes |
+| Enemies | Grunt, Runner, Tank, Boss | thirteen types with healing, shields, phasing, splitting, summoning and tower freezing |
+| Towers | Arrow, Cannon, Ice | Ballista, Tesla Coil, Chill Beacon and three blueprints |
+| Upgrades | three levels | three levels, then one of two masteries |
+| Fusion | two equal level-3 towers make an Elite | six recipes between different towers |
+| Economy | gold | gold per floor, shards per run, early-call bonus, spoils, camp, doors with omens |
+| Difficulty | fixed | three difficulties and optional omens |
+| Music | one track | five tracks by place |
+
+## 11. Balance targets
+
+The balance report is a release deliverable. The calculations below are reference inputs. A pass needs recorded runs from the candidate build.
+
+### 11.1 Repeatable players and seeds
+
+Before tuning any game value, publish and freeze the v2.2 baseline rules, the scripts, their numeric action-value table, the ordered random-draw inputs and the seed list. Record their versions or digests with each run. The main cohort is the integers 0 through 199 inclusive, reused for each difficulty and player. Give each screen visit or wave its own `java.util.Random`. Seed it with `(((runSeed × 11 + floor) × 8 + stream) × 32 + drawSet)`. Stream IDs in order are doors 0, patterns 1, spoils 2, blueprint pick 3 and camp 4. Here drawSet is the wave number for patterns, zero otherwise; camp rerolls continue the visit’s stream. Draw by slot from candidates in document order using `nextInt(sum of integer weights)` and cumulative half-open bands. Equal weights are 1. For each door set first draw the distinct non-Calm omens, then assign each map uniformly, redrawing just the map assignment until both maps appear where required. Publish test vectors with the frozen scripts. A repeated seed and action list must reproduce every spawn, purchase, damage event, escape and award at the same tick. Keep the reference policy and its values fixed while tuning the game.
+
+**Action-value table.** Generate the numeric table once using the following headless reference fixture and the untuned stats. This fixture is a straight test lane from (0,5) to (19,5), with a level-3 Ballista at (10,4). For each candidate state, place it already built at (9,4), ready at tick zero. Include all three levels, both masteries, all hybrids and each legal Standard carrier/mastery. Use First, Knight/Calm, base HP, ordinary starting shields, no relics and the §4.3 tick order. Reference columns are the regular enemy types in §3, in roster order. For a column spawn ten of that type at its listed interval, starting at 0 s. Give this test lane unlimited lives and run to clearance, allowing all escapes. Score each enemy or child by the fraction of its initial HP plus shield removed at death or escape, clamped to [0,1], times its table gold. Add any Tithe earned. A kill contributes its full table gold. The cell value is that total less the total for the companion Ballista alone. Record the table at full precision and publish it with the fixture and one complete column ledger before the first tuning change. Use the nine regular roster entries (children enter through their parent). For a standalone support with no attack use its listed aura footprint. In all fixtures the baseline companion uses default First.
+
+For the coming wave, weight each reference column by its share of scheduled regular enemies by **count**. For a tower at a given tile, multiply the weighted value by the number of unique road centres in its current footprint, including range bonuses and a minimum ring. For a stand-alone War Banner use the sum of those road counts for its affected attacking neighbours. For a Standard use the carrier's footprint, plus the neighbours' counts for its projected banner contribution: use the level-3 Banner's table value for the neighbours and subtract that Banner value from the Standard's table value for the carrier. Recompute the sum over the board before and after each candidate action, including both consumed parents and the chosen fusion site. The difference is the estimated gain. This table ranks actions for the bot; actual damage and rewards always come from the combat rules.
+
+- **Naive player.** Every countdown, repeatedly build the cheapest affordable unlocked attacking tower. Place it on the free tile with the highest unique-road count in its firing footprint. Use tower roster order, then lower row, then lower column for ties. End building if there is no legal purchase. Take door 1 and the first card of each free pick (skip an empty spoils offer). Buy nothing at camp, let each countdown expire and keep default targeting.
+- **Competent opening.** At the start of each floor queue one Ballista per lane in file order, then from floor 2 one Chill Beacon per lane in the same order. Each placement maximises the count of that lane's distinct road centres inside its range. Ties take lower row, then column. Use a separate free tile for each entry. If short of gold, resume the queue next countdown. Skip an entry only when there is no legal site.
+- **Competent spending.** After the opening, each countdown enumerate every legal affordable build, upgrade, mastery and ordered fusion on every eligible tile. Take the greatest positive estimated gain per gold. A positive zero-cost action precedes paid actions, highest gain first. Break ties by build, upgrade, mastery, fusion, then §4 roster/recipe order, mastery A before B, destination row/column, partner row/column. Repeat until no positive legal action remains. Keep default targeting. Both players change their tower builds only during countdowns. The competent player calls immediately after buying when the preceding wave on that floor had no leak. On the first wave and after a leak it waits for automatic start.
+- **Competent choices.** At 12 or more lives choose the highest printed guaranteed door bonus, breaking ties by slot. Otherwise take Calm. Track tower builds by type over the run. For spoils prefer a relic for the most-built type (roster order on a type tie), then a boss relic, a rare, an economy relic (Quartermaster, Scrap Dealer, Early Bird, Ember Purse, Apprentice, Master Smith), then the first eligible card. Use slot order within a priority. Take the first missing blueprint offered. At camp buy the affordable blueprint first, then Mend while lives are at most 10 and Mend is affordable, then affordable relics in spoils priority order. Leave when no such purchase remains. Neither script rerolls. Both scripts accept the fixed blueprint compensation.
+
+### 11.2 Balance report acceptance
+
+1. **Difficulty.** Run the frozen players on the main cohort. Naive Knight must win fewer than 5% with median floor reached 4–6. Competent win rates must be 75–90% on Squire, 40–65% on Knight and 10–30% on Warlord. Publish seed, outcome, floor reached and tick totals, plus the tuning change list. Rerunning the candidate must reproduce the same rows.
+2. **Options.** For every blueprint tower, mastery, hybrid and relic, count distinct competent Knight runs with a legal, affordable opportunity, runs taking it, and wins in each group. A free offered pick is affordable. Count a tower when built, a mastery when bought, a hybrid when fused and a relic when acquired. Also tabulate the three starting towers separately. For an adoption verdict require at least 30 eligible **winning** runs and 10–80% taken among those winners. For sparse options use the preregistered supplemental seeds 200–2199 in ascending order until the denominator reaches 30 or the list ends. Keep these separate from the main win-rate cohort. Below 30, report insufficient evidence and leave that option open.
+3. **Disputed choices.** For each out-of-band option or suspected dominant or useless choice, fork each eligible seed at its first affordable opportunity. Force the option in one replay and the best legal alternative by the frozen policy in the other (the other mastery, the unfused parents, another card, or saving the gold if needed). Use identical incoming state and random inputs, then resume the policy. Publish both actions, spend, leaks, lives, floor reached and win/loss per seed, including losses. Pass when the adoption test passes and both choices have a documented trade-off on the paired runs; if one is at least as good on every outcome on every paired seed and strictly better on any, revise and retest. Compare smaller spend and fewer leaks, and greater lives, floors and wins, as favourable.
+4. **HP and kill traces.** Run Knight/Calm fixture seed 0 on Mill Stream and 1 on Old Crossroads from a fresh floor 1, patterns 1, 3, 1, 2. Run seed 0 on Frozen Lake and 1 on Twin Passes from floor 5, patterns 1, 2, 1, 2, 4. For the standalone floor-5 fixtures start with Knight's 20 lives, ordinary floor gold, the starting trio, no relics and zero shards. Use the competent policy. These fixed map/pattern inputs are separate from the random cohort. Log by tick or event: spawn ID and lane, purchases and running wallet, tower coordinates, target IDs, range entry/exit, attacks and impacts, HP/shield changes and refills, leak HP and lives. Pass if both opening maps clear with wave 1 leak-free, both middle floors clear with at least one shielded enemy killed on wave 5, purchases are legal, and a replay reproduces the ledger. Arithmetic checks: four opening Ballistas give 94.55 raw single-target DPS against 68.75 incoming Goblin HP/s; one 55-HP Goblin takes three separate 26-damage hits. The floor-5 wave-5 Shieldbearer has 568 HP and 262 shield: 16 unmodified 52-damage hits with no refill.
+5. **Summit.** Reproduce the arithmetic in §11.3, then run the complete six-wave Spire Gate on Knight/Calm fixture seed 0 with 20 lives, all three blueprints, no relics, ordinary starting gold and the two actual routes. Record and replay one legal winning purchase and input sequence, which may be hand-authored. Keep every escort, split, summon, shield, phase, projectile and gate event active. Include all fields from test 4, plus Warden HP at every tower range entry/exit, phase change and death position. Pass only on a kill on route index 0 with affordable purchases, balanced cash ledger, a single final award and an identical replay. Also publish the full summit from the lowest-numbered **main-cohort** competent Knight win with its actual door, relics, lives and spending. Include terminal fixtures for an ordinary spawn gap, a pending birth, Warden kill plus lethal ordinary escape on the same tick, and a living Warden crossing the gate. For the placement check, use seed 0 in an isolated Warden fixture with Railguns at (8,4) and (10,4), Brittle at (7,4), level-3 Venom at (11,4) and level-1 Ballista at (12,3). Replay on index 0 and again with only the test route overridden to index 1. Report shots, damage by source, death position or HP at escape on each route. The two ledgers must reproduce at the game tick rate. Only the full-wave run with the normal route counts toward the summit win.
+6. **Time.** The median simulated active combat time of main-cohort Knight wins must be at most 30 minutes at 1×. Report combat per floor. Before content lock time at least two human Knight runs, starting with seeds 0 and 1, using successive seeds for any further attempts. Keep every attempt in the report. Let players use 2× freely. Record non-overlapping wall-clock countdown/build, active combat, choice-screen and pause time by floor and log speed changes. Time from entering difficulty selection through the result, assigning transitions to the incoming screen. Pass with at least two timed attempts and a median total of **won** runs, including pauses, of 25–35 minutes. With zero wins the timing target remains unverified. Use the mean of the middle two observations for an even sample. Report losses separately.
+
+### 11.3 Summit arithmetic
+
+For a clean Knight/Calm floor 10, these are the scheduled counts and full kill gold under §§3 and 5. The cash check assumes every enemy dies and uses ordinary bounties. It excludes optional early calls and relic income.
+
+| Wave | Counts in spawn-group order | Kill gold | Clear gold |
+|---|---|---:|---:|
+| 1 | 20 Dire Wolves, 30 Imps | 120 | 30 |
+| 2 | 16 Raiders, 5 Shamans | 141 | 35 |
+| 3 | 6 Shieldbearers, 16 Snow Stalkers | 180 | 40 |
+| 4 | 9 Magma Blobs, their 18 Bloblings, 11 Wraiths | 218 | 45 |
+| 5 | 6 Shieldbearers, 9 Wraiths, 8 Shamans | 246 | 50 |
+
+Through wave 5, total purchasing power is **510 + 905 + 200 = 1,615 gold**. Two Railguns at 465 each, a Brittle Beacon at 310, a level-3 Venom Spire at 215 and a level-1 Ballista at 60 cost **1,515**, leaving 100. Wave 6 allocates 179 points to 90 Imps and spawns the free Warden on index 0. Its summons follow that lane.
+
+Against the 4,500-HP Warden, one Railgun averages **64.55 / 90.36 DPS** outside/inside Brittle before half HP, and **68.18 / 95.45 DPS** afterward. The armored hit is 150 − 8, the unarmored hit is 150, the interval is 2.2 s and Brittle multiplies damage by 1.4. Level-3 poison gives 17.0 / 23.8 per second while applied. The Warden needs **2.22 s per tile** at 0.45 outside the Beacon, **3.70 s** at 0.45 × 0.60 inside it during phase one, and **1.48 s** at 0.45 × 1.5 throughout phase two. Actual damage depends on placement, discrete shots, target selection and time on the assigned route. Test 5 establishes the kill with the full wave in play.

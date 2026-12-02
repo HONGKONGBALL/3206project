@@ -10,26 +10,38 @@ package towerdefense.map;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import towerdefense.core.GameConfig;
 import towerdefense.entity.Renderable;
 import towerdefense.entity.Sprite;
 
-/** The terrain and walking route of a loaded level. */
+/** The terrain and ordered walking lanes of a loaded level. */
 public final class GameMap implements Renderable {
     private static final Color GRID = new Color(0, 0, 0, 32);
     private static final Sprite[] BLOCKED = {Sprite.BLOCKED_0, Sprite.BLOCKED_1, Sprite.BLOCKED_2};
     private final TileType[][] tiles;
-    private final PathRoute route;
+    private final List<PathRoute> lanes;
+    private final boolean declaredLanes;
     private BufferedImage background;
     private BufferedImage foreground;
 
     /** Copies the validated terrain rows and stores their traced route. */
     public GameMap(TileType[][] tiles, PathRoute route) {
+        this(tiles, List.of(route), false);
+    }
+
+    /** Copies the terrain and its lanes in file order. */
+    public GameMap(TileType[][] tiles, List<PathRoute> lanes) {
+        this(tiles, lanes, true);
+    }
+
+    private GameMap(TileType[][] tiles, List<PathRoute> lanes, boolean declaredLanes) {
+        this.declaredLanes = declaredLanes;
         this.tiles = new TileType[tiles.length][];
         for (int row = 0; row < tiles.length; row++) {
             this.tiles[row] = tiles[row].clone();
         }
-        this.route = route;
+        this.lanes = List.copyOf(lanes);
     }
 
     /** Returns the terrain at a zero-based column and row. */
@@ -39,7 +51,17 @@ public final class GameMap implements Renderable {
 
     /** Returns the walking route for this level. */
     public PathRoute getRoute() {
-        return route;
+        return lanes.get(0);
+    }
+
+    /** Returns every lane in file order. */
+    public List<PathRoute> getLanes() {
+        return lanes;
+    }
+
+    /** Reports whether the file explicitly declares its lanes. */
+    public boolean hasDeclaredLanes() {
+        return declaredLanes;
     }
 
     /** Sets the painted terrain for this level. */

@@ -9,6 +9,7 @@ package towerdefense.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.tower.TowerType;
 
 /** Combines modifiers by passing each result to the next modifier. */
@@ -108,6 +109,16 @@ public final class ModifierSet extends Modifier {
             bonus = part.waveBonus(bonus, goldBeforeBonus);
         }
         return bonus;
+    }
+
+    /** Returns the highest execution threshold enabled for this enemy. */
+    @Override
+    public double executionThreshold(Enemy enemy) {
+        double threshold = 0;
+        for (Modifier part : parts) {
+            threshold = Math.max(threshold, part.executionThreshold(enemy));
+        }
+        return threshold;
     }
 
     /** Returns the enemy maximum health multiplier under these rules. */

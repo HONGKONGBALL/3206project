@@ -23,6 +23,19 @@ import towerdefense.core.GameConfig;
 
 /** The sprite images used by the game. */
 public enum Sprite {
+    GOBLIN("enemies/goblin.png"),
+    DIRE_WOLF("enemies/dire_wolf.png"),
+    SHAMAN("enemies/shaman.png"),
+    ELDER_TREANT("enemies/elder_treant.png"),
+    RAIDER("enemies/raider.png"),
+    SNOW_STALKER("enemies/snow_stalker.png"),
+    SHIELDBEARER("enemies/shieldbearer.png"),
+    FROST_GIANT("enemies/frost_giant.png"),
+    IMP("enemies/imp.png"),
+    MAGMA_BLOB("enemies/magma_blob.png"),
+    WRAITH("enemies/wraith.png"),
+    MAGMA_COLOSSUS("enemies/magma_colossus.png"),
+    SPIRE_WARDEN("enemies/spire_warden.png"),
     GROUND("ground.png"),
     ROAD_EW("road_ew.png"), ROAD_NS("road_ns.png"),
     ROAD_NE("road_ne.png"), ROAD_NW("road_nw.png"),
@@ -72,6 +85,12 @@ public enum Sprite {
     public static void loadAll(File directory) throws IOException {
         for (Sprite sprite : values()) {
             File file = new File(directory, sprite.fileName);
+            if (!file.exists() && (sprite.fileName.startsWith("enemies/")
+                    || sprite.fileName.startsWith("towers/") || sprite.fileName.startsWith("climb/"))) {
+                sprite.image = standIn(file.getName());
+                sprite.silhouettes.clear();
+                continue;
+            }
             try (FileInputStream input = new FileInputStream(file)) {
                 sprite.image = ImageIO.read(input);
                 sprite.silhouettes.clear();
@@ -80,6 +99,21 @@ public enum Sprite {
                 }
             }
         }
+    }
+
+    private static BufferedImage standIn(String name) {
+        int size = GameConfig.SPRITE_PIXELS_PER_TILE;
+        BufferedImage result = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = result.createGraphics();
+        g.setColor(new Color(name.hashCode()));
+        g.fillOval(0, 0, size, size);
+        g.setColor(Color.WHITE);
+        g.setFont(g.getFont().deriveFont((float) size / 2));
+        String letter = name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        g.drawString(letter, (size - g.getFontMetrics().stringWidth(letter)) / 2,
+                (size + g.getFontMetrics().getAscent() - g.getFontMetrics().getDescent()) / 2);
+        g.dispose();
+        return result;
     }
 
     /** Stretches the whole sprite into a rectangle in pixels. */
@@ -112,6 +146,9 @@ public enum Sprite {
                            Color tint, double alpha, boolean mirrored) {
         BufferedImage silhouette = silhouettes.computeIfAbsent(tint, this::makeSilhouette);
         Composite original = g.getComposite();
+        if (original instanceof AlphaComposite) {
+            alpha *= ((AlphaComposite) original).getAlpha();
+        }
         g.setComposite(AlphaComposite.SrcOver.derive((float) alpha));
         drawImage(g, silhouette, x, y, angle, scale, mirrored);
         g.setComposite(original);

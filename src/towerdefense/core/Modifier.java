@@ -7,6 +7,7 @@
  */
 package towerdefense.core;
 
+import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.tower.TowerType;
 
 /** Supplies rule adjustments for one game. */
@@ -61,6 +62,11 @@ public class Modifier {
     /** Returns the gold for clearing a wave under these rules. */
     public int waveBonus(int bonus, int goldBeforeBonus) {
         return bonus;
+    }
+
+    /** Returns the health fraction below which a damaged enemy is executed. */
+    public double executionThreshold(Enemy enemy) {
+        return 0;
     }
 
     /** Returns the enemy maximum health multiplier under these rules. */

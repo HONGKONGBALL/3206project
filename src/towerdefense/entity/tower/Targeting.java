@@ -16,11 +16,12 @@ import towerdefense.entity.enemy.Enemy;
 /** Targeting strategies shared by towers. */
 public enum Targeting implements TargetingStrategy {
     FIRST("First", (enemies, tower) ->
-            enemies.stream().max(Comparator.comparingDouble(Enemy::getDistanceTravelled))),
+            enemies.stream().min(Comparator.comparingDouble(enemy ->
+                    enemy.getRoute().getLength() - enemy.getDistanceTravelled()))),
     NEAREST("Nearest", (enemies, tower) ->
             GameObjectManager.nearest(enemies, tower.getX(), tower.getY())),
     STRONGEST("Strongest", (enemies, tower) ->
-            enemies.stream().max(Comparator.comparingInt(Enemy::getHp)));
+            enemies.stream().max(Comparator.comparingDouble(enemy -> enemy.getExactHp() + enemy.getShield())));
 
     private final String displayLabel;
     private final TargetingStrategy strategy;

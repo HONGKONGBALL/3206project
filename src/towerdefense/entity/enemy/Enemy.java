@@ -7,54 +7,42 @@
  */
 package towerdefense.entity.enemy;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Point2D;
+import java.util.function.Consumer;
+import towerdefense.climb.ClimbConfig;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.effect.StatusEffect;
-import towerdefense.entity.GameObject;
 import towerdefense.entity.Sprite;
+import towerdefense.entity.tower.Tower;
 import towerdefense.map.PathRoute;
 
 /** Shared statistics and route movement for enemies. */
-public abstract class Enemy extends GameObject {
-    private static final int BAR_WIDTH = 28;
-    private static final int BAR_HEIGHT = 4;
-    private static final int BAR_OFFSET = 21;
-    private static final Color ICE = new Color(139, 220, 255);
-    private static final Color LOST_HP = new Color(255, 232, 195);
-    private double slideLeft;
-    private double flashLeft;
-    private double trailLeft;
-    private double trailStartHp;
-    private final PathRoute route;
+public abstract class Enemy extends WalkingEnemy {
+    private final EnemyAppearance appearance = new EnemyAppearance();
+    private final EnemyHealth health = new EnemyHealth();
+    private final EnemyStatus status = new EnemyStatus(this);
     private final Sprite sprite;
-    private double heading;
-    private boolean mirrored;
-    private double hitPopLeft;
-    private int maxHp;
-    private int hp;
+    private boolean champion;
+    private Tower killer;
+    private int spawnId;
+    private Consumer<Enemy> deathListener = enemy -> { };
     private double speed;
     private final int reward;
     private final int livesCost;
-    private double distanceTravelled;
-    private StatusEffect effect;
 
     /** Creates an enemy at the spawn centre and scales its initial HP for the wave. */
     protected Enemy(PathRoute route, int wave, int baseHp, double speed,
                     int reward, int livesCost, Sprite sprite) {
-        super(route.positionAt(0).x, route.positionAt(0).y);
-        this.route = route;
+        this(route, Math.round(baseHp * (1 + GameConfig.HP_GROWTH_PER_WAVE * (wave - GameConfig.FIRST_WAVE))),
+                speed, reward, livesCost, sprite);
+    }
+
+    /** Creates an enemy with its resolved spawn health. */
+    protected Enemy(PathRoute route, double hp, double speed, int reward, int livesCost, Sprite sprite) {
+        super(route);
         this.sprite = sprite;
-        if (turnsWithPath()) {
-            heading = route.headingAt(0);
-        } else {
-            mirrored = route.positionAt(1).x < getX();
-        }
-        double multiplier = 1 + GameConfig.HP_GROWTH_PER_WAVE * (wave - GameConfig.FIRST_WAVE);
-        maxHp = (int) Math.round(baseHp * multiplier);
-        hp = maxHp;
+        health.reset(hp);
         this.speed = speed;
         this.reward = reward;
         this.livesCost = livesCost;
@@ -63,99 +51,168 @@ public abstract class Enemy extends GameObject {
     /** Advances along the route and applies the escape cost at its end. */
     @Override
     public void update(double dt, World world) {
-        if (effect != null) {
-            effect.tick(dt);
-            if (effect.isExpired()) {
-                effect = null;
-            }
+        resolveAbility(world);
+        applyPoison(world);
+        if (isAlive()) {
+            finishStep(dt, world);
         }
-        moveAlongRoute(dt);
-        if (distanceTravelled >= route.getLength()) {
+    }
+
+    /** Releases an ability due at the current tick and lane position. */
+    public void resolveAbility(World world) {
+    }
+
+    /** Deals this tick's active poison damage. */
+    public void applyPoison(World world) {
+        status.applyPoison(world);
+    }
+
+    protected int ageTicks() {
+        return status.age();
+    }
+
+    /** Refills eligible shields, moves the survivor and advances its local clock. */
+    public void finishStep(double dt, World world) {
+        status.tickCampaignSlow(dt);
+        health.refill(ageTicks(), status.isCorroded());
+        advance(dt, getCurrentSpeed());
+        if (getDistanceTravelled() >= getRoute().getLength()) {
             world.enemyEscaped(this);
         }
-        Point2D.Double position = route.positionAt(distanceTravelled);
-        if (turnsWithPath()) {
-            turnTowards(route.headingAt(distanceTravelled), dt);
-        } else if (position.x != getX()) {
-            mirrored = position.x < getX();
-        }
-        setPosition(position.x, position.y);
-        flashLeft = Math.max(0, flashLeft - dt);
-        trailLeft = Math.max(0, trailLeft - dt);
-        hitPopLeft = Math.max(0, hitPopLeft - dt);
+        appearance.tick(dt);
+        status.advance();
     }
 
     /** Starts or extends a slide backwards along the route. */
     public void knockBack(double tiles) {
-        slideLeft = Math.min(distanceTravelled, Math.max(slideLeft, tiles));
+        if (isTargetable() && !isImmune(Control.KNOCKBACK)) {
+            push(tiles);
+        }
     }
 
     /** Scales the health and walking speed of a newly spawned enemy. */
     public void scale(double hpFactor, double speedFactor) {
-        maxHp = (int) Math.round(maxHp * hpFactor);
-        hp = maxHp;
+        health.reset(Math.round(health.maximum() * hpFactor));
         speed *= speedFactor;
     }
 
-    private void moveAlongRoute(double dt) {
-        if (slideLeft > 0) {
-            double step = Math.min(slideLeft, GameConfig.KNOCKBACK_SPEED * dt);
-            slideLeft -= step;
-            distanceTravelled -= step;
-            if (slideLeft > 0) {
-                return;
-            }
-            dt -= step / GameConfig.KNOCKBACK_SPEED;
-        }
-        distanceTravelled += getCurrentSpeed() * dt;
-    }
-
-    private void turnTowards(double targetHeading, double dt) {
-        double difference = targetHeading - heading;
-        double shortestArc = Math.atan2(Math.sin(difference), Math.cos(difference));
-        double maxTurn = GameConfig.ENEMY_TURN_RATE * dt;
-        heading += Math.copySign(Math.min(Math.abs(shortestArc), maxTurn), shortestArc);
-    }
-
-    /** Draws the facing sprite with a health bar above it. */
+    /** Draws the sprite and health bars. */
     @Override
     public void render(Graphics2D g) {
-        double scale = 1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME;
-        sprite.draw(g, getX(), getY(), heading, scale, mirrored);
-        if (getCurrentSpeed() < speed) {
-            sprite.drawTinted(g, getX(), getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored);
-        }
-        if (flashLeft > 0) {
-            sprite.drawTinted(g, getX(), getY(), heading, scale, Color.WHITE,
-                    flashLeft / GameConfig.HIT_FLASH_TIME, mirrored);
-        }
-        drawHealthBar(g);
+        appearance.render(g, this);
     }
 
-    private double trailingHp() {
-        return hp + (trailStartHp - hp) * trailLeft / GameConfig.HP_TRAIL_TIME;
-    }
-
-    private void drawHealthBar(Graphics2D g) {
-        int left = (int) Math.round(getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
-        int top = (int) Math.round(getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
-        g.setColor(Color.DARK_GRAY);
-        g.fillRect(left, top, BAR_WIDTH, BAR_HEIGHT);
-        g.setColor(LOST_HP);
-        g.fillRect(left + 1, top + 1, (int) ((BAR_WIDTH - 2) * trailingHp() / maxHp), BAR_HEIGHT - 2);
-        g.setColor(Color.GREEN);
-        g.fillRect(left + 1, top + 1, (BAR_WIDTH - 2) * hp / maxHp, BAR_HEIGHT - 2);
+    protected double spriteScale() {
+        return champion ? ClimbConfig.CHAMPION_SCALE : 1;
     }
 
     /** Returns the hit points removed by the hit. */
     public int takeDamage(int amount) {
-        int previousHp = hp;
-        trailStartHp = trailingHp();
-        trailLeft = GameConfig.HP_TRAIL_TIME;
-        flashLeft = GameConfig.HIT_FLASH_TIME;
-        hp = Math.max(0, hp - amount);
-        hitPopLeft = GameConfig.HIT_POP_TIME;
-        return previousHp - hp;
+        return (int) Math.ceil(takeDamage(amount, DamageKind.HIT, null, 0));
+    }
+
+    /** Resolves a hit and fires the registered death listener on the lethal transition. */
+    public double takeDamage(double amount, DamageKind kind, Tower source, double executeBelow) {
+        if (!isTargetable() || amount <= 0) {
+            return 0;
+        }
+        appearance.hit(health.hp());
+        if (kind == DamageKind.HIT && !status.isCorroded()) {
+            amount = afterArmor(amount);
+        }
+        double lost = health.hit(amount, kind, status, executeBelow);
+        afterDamage();
+        if (health.hp() == 0) {
+            killer = source;
+            markDead();
+            deathListener.accept(this);
+        }
+        return lost;
+    }
+
+    protected void afterDamage() {
+    }
+
+    protected double afterArmor(double amount) {
+        return amount;
+    }
+
+    /** Returns the tower responsible for the lethal hit or effect. */
+    public Tower getKiller() {
+        return killer;
+    }
+
+    /** Registers the world's callback for the lethal transition. */
+    public void admit(int id, Consumer<Enemy> listener) {
+        spawnId = id;
+        deathListener = listener;
+    }
+
+    /** Returns the admission order within this floor. */
+    public int getSpawnId() {
+        return spawnId;
+    }
+
+    /** Applies this form's death ability in the owning world. */
+    public void onDeath(World world) {
+    }
+
+    /** Reports whether this enemy can receive hits or be selected. */
+    public boolean isTargetable() {
+        return isAlive();
+    }
+
+    /** Reports whether boss-specific effect durations apply. */
+    public boolean isBoss() {
+        return false;
+    }
+
+    /** Reports whether reaching the gate ends a climb run. */
+    public boolean endsRunAtGate() {
+        return false;
+    }
+
+    /** Gives a newly spawned enemy the Champion health and size bonus. */
+    public void makeChampion() {
+        if (!champion) {
+            champion = true;
+            health.reset(health.maximum() * ClimbConfig.CHAMPION_HP);
+        }
+    }
+
+    /** Reports whether this is the wave's Champion. */
+    public boolean isChampion() {
+        return champion;
+    }
+
+    protected void setSpawnHp(double hp) {
+        health.reset(hp);
+    }
+
+    protected void setShield(double capacity) {
+        health.shield(capacity);
+    }
+
+    /** Returns the shield remaining after absorption. */
+    public double getShield() {
+        return health.shield();
+    }
+
+    /** Returns the maximum shield at this wave's scaling. */
+    public double getShieldCapacity() {
+        return health.capacity();
+    }
+
+    /** Returns this enemy's timed vulnerability and poison effects. */
+    public EnemyStatus getStatus() {
+        return status;
+    }
+
+    /** Restores health up to the spawn maximum. */
+    public void heal(double amount) {
+        if (isAlive()) {
+            health.heal(amount);
+        }
     }
 
     /** Returns the image used for this enemy and its death silhouette. */
@@ -163,34 +220,24 @@ public abstract class Enemy extends GameObject {
         return sprite;
     }
 
-    /** Returns whether the sprite rotates along the path. */
-    protected boolean turnsWithPath() {
-        return true;
-    }
-
-    /** Returns whether the upright sprite currently faces left. */
-    public boolean isMirrored() {
-        return mirrored;
-    }
-
-    /** Returns the current drawing angle in radians. */
-    public double getHeading() {
-        return heading;
-    }
-
-    /** Returns the distance travelled from spawn in tiles. */
-    public double getDistanceTravelled() {
-        return distanceTravelled;
-    }
-
     /** Returns the current hit points. */
     public int getHp() {
-        return hp;
+        return (int) Math.ceil(health.hp());
     }
 
     /** Returns the hit points at spawn. */
     public int getMaxHp() {
-        return maxHp;
+        return (int) Math.ceil(health.maximum());
+    }
+
+    /** Returns fractional health for combat calculations. */
+    public double getExactHp() {
+        return health.hp();
+    }
+
+    /** Returns fractional maximum health for healing and splitting. */
+    public double getExactMaxHp() {
+        return health.maximum();
     }
 
     /** Returns the walking speed in tiles per second. */
@@ -200,20 +247,51 @@ public abstract class Enemy extends GameObject {
 
     /** Applies the stronger slow and restarts its timer. */
     public void applyEffect(StatusEffect incoming) {
-        if (effect != null && !effect.isExpired() && effect.getSpeedFactor() < incoming.getSpeedFactor()) {
-            effect.refreshDuration(incoming.getRemainingDuration());
-        } else {
-            effect = incoming;
+        if (isTargetable() && !isImmune(Control.SLOW)) {
+            status.slow(incoming, usesCampaignSlow());
         }
     }
 
-    /** Returns walking speed after the active effect is applied. */
+    /** Returns whether the current form or phase resists a movement effect. */
+    public boolean isImmune(Control control) {
+        return false;
+    }
+
+    /** Immobilizes this enemy for the longest remaining freeze. */
+    public void freeze(double seconds) {
+        if (isTargetable() && !isImmune(Control.FREEZE)) {
+            status.stop(seconds);
+        }
+    }
+
+    /** Immobilizes this enemy for the longest remaining stun. */
+    public void stun(double seconds) {
+        if (isTargetable() && !isImmune(Control.STUN)) {
+            status.stop(seconds);
+        }
+    }
+
+    /** Returns walking speed after movement effects. */
     public double getCurrentSpeed() {
-        return effect == null ? speed : speed * effect.getSpeedFactor();
+        return getSpeed() * status.speedFactor();
+    }
+
+    protected boolean usesCampaignSlow() {
+        return true;
+    }
+
+    protected void clearMovementEffects() {
+        status.clearMovement();
+        cancelPush();
     }
 
     /** Returns the gold awarded for defeating the enemy. */
     public int getReward() {
+        return reward;
+    }
+
+    /** Returns the table gold counted toward the kill score. */
+    public int getScoreGold() {
         return reward;
     }
 

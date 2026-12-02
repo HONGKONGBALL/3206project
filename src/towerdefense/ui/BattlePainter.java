@@ -66,7 +66,7 @@ final class BattlePainter {
             feedback.applyShake(g);
             world.getMap().render(g);
             if (world.getState() == GameState.BUILD && world.getCurrentWave() == 0) {
-                routeHint.draw(g, world.getMap().getRoute());
+                routeHint.draw(g, world.getMap());
             }
             renderAll(g, world.getTowers());
             renderAll(g, world.getEnemies());

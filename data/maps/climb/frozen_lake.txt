@@ -1,0 +1,13 @@
+XXXXXXXX....XXXXXXXX
+S##################X
+.....XXXXX........#X
+.....XXXXX........#X
+..#############...#X
+X.#.XXXXXXXXX.#.XX#X
+X.#.XXXXXXXXX.#.XX#X
+X.#...B########.XX#X
+X.#XX...XXXXXX....#X
+X.#XX...XXXXXX....#X
+X.#################X
+XXXXXXXXXXXXXXXXXXXX
+route: (0,1) (18,1) (18,10) (2,10) (2,4) (14,4) (14,7) (6,7)

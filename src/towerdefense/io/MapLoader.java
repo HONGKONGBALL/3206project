@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Reads a fixed-size map and traces its unique walking route.
+ * Description: Reads a fixed-size map and validates its walking lanes.
  */
 package towerdefense.io;
 
@@ -27,7 +27,8 @@ public final class MapLoader {
     private static final int[][] DIRECTIONS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final File file;
     private final TileType[][] tiles = new TileType[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
-    private Point spawn;
+    private final List<Point> entrances = new ArrayList<>();
+    private final List<PathRoute> routes = new ArrayList<>();
     private Point base;
 
     private MapLoader(File file) {
@@ -35,15 +36,17 @@ public final class MapLoader {
     }
 
     /**
-     * Loads a level. A short file reports the first missing row, and a long file
-     * reports the first extra row. A missing endpoint reports the last required row.
+     * Loads the grid and its explicit lanes, or traces the road when the grid stands alone.
      * @throws ConfigFormatException if the terrain or route is invalid
      * @throws IOException if the file cannot be opened or read
      */
     public static GameMap load(File file) throws IOException, ConfigFormatException {
         MapLoader loader = new MapLoader(file);
         loader.readTerrain();
-        return new GameMap(loader.tiles, loader.traceRoute());
+        if (loader.routes.isEmpty()) {
+            return new GameMap(loader.tiles, loader.traceRoute());
+        }
+        return new GameMap(loader.tiles, loader.routes);
     }
 
     /** Loads the optional background and foreground paintings for a level. */
@@ -77,12 +80,21 @@ public final class MapLoader {
                 }
                 readRow(row, line);
             }
-            if (reader.readLine() != null) {
-                throw error(tiles.length, "Unexpected extra map row.");
+            if (entrances.isEmpty()) {
+                throw error(tiles.length - 1, "Missing entrance S.");
+            }
+            if (base == null) {
+                throw error(tiles.length - 1, "Missing base B.");
+            }
+            String line;
+            while ((line = reader.readLine()) != null) {
+                routes.add(readRoute(line, tiles.length + routes.size()));
             }
         }
-        if (spawn == null || base == null) {
-            throw error(tiles.length - 1, "The map requires one S and one B.");
+        if (!routes.isEmpty()) {
+            checkCoverage();
+        } else if (entrances.size() > 1) {
+            throw error(entrances.get(1).y, "Duplicate spawn S.");
         }
     }
 
@@ -98,10 +110,7 @@ public final class MapLoader {
             }
             tiles[row][col] = tile;
             if (tile == TileType.SPAWN) {
-                if (spawn != null) {
-                    throw error(row, "Duplicate spawn S.");
-                }
-                spawn = new Point(col, row);
+                entrances.add(new Point(col, row));
             } else if (tile == TileType.BASE) {
                 if (base != null) {
                     throw error(row, "Duplicate base B.");
@@ -111,10 +120,82 @@ public final class MapLoader {
         }
     }
 
+    private PathRoute readRoute(String line, int row) throws ConfigFormatException {
+        if (!line.startsWith("route:")) {
+            throw error(row, "Expected a route: line.");
+        }
+        String[] words = line.substring("route:".length()).trim().split("\\s+");
+        if (words.length < 2) {
+            throw error(row, "A route needs at least two waypoints.");
+        }
+        List<Point> path = new ArrayList<>();
+        Point current = waypoint(words[0], row);
+        if (!entrances.contains(current)) {
+            throw error(row, "Route must start on S.");
+        }
+        path.add(current);
+        for (int i = 1; i < words.length; i++) {
+            Point end = waypoint(words[i], row);
+            int dx = Integer.compare(end.x, current.x);
+            int dy = Integer.compare(end.y, current.y);
+            if (dx != 0 && dy != 0) {
+                throw error(row, "Diagonal route leg.");
+            }
+            while (!current.equals(end)) {
+                current = new Point(current.x + dx, current.y + dy);
+                path.add(current);
+            }
+        }
+        if (!current.equals(base)) {
+            throw error(row, "Route must end on B.");
+        }
+        for (Point point : path.subList(1, path.size() - 1)) {
+            if (tiles[point.y][point.x] != TileType.PATH) {
+                throw error(row, "Interior route tile must be # at " + point.x + "," + point.y);
+            }
+        }
+        return new PathRoute(path);
+    }
+
+    private Point waypoint(String word, int row) throws ConfigFormatException {
+        if (!word.matches("\\(-?[0-9]+,-?[0-9]+\\)")) {
+            throw error(row, "Malformed route waypoint " + word);
+        }
+        String[] coordinate = word.substring(1, word.length() - 1).split(",");
+        try {
+            int x = Integer.parseInt(coordinate[0]);
+            int y = Integer.parseInt(coordinate[1]);
+            if (y >= 0 && y < tiles.length && x >= 0 && x < tiles[y].length) {
+                return new Point(x, y);
+            }
+        } catch (NumberFormatException e) {
+            throw error(row, "Waypoint outside map: " + word);
+        }
+        throw error(row, "Waypoint outside map: " + word);
+    }
+
+    private void checkCoverage() throws ConfigFormatException {
+        boolean[][] covered = new boolean[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
+        for (PathRoute route : routes) {
+            for (int i = 0; i < route.getTileCount(); i++) {
+                Point point = route.getTile(i);
+                covered[point.y][point.x] = true;
+            }
+        }
+        for (int row = 0; row < tiles.length; row++) {
+            for (int col = 0; col < tiles[row].length; col++) {
+                if (tiles[row][col].isWalkable() && !covered[row][col]) {
+                    String reason = tiles[row][col] == TileType.SPAWN ? "Unused entrance S" : "Uncovered road #";
+                    throw error(row, reason + " at column " + col);
+                }
+            }
+        }
+    }
+
     private PathRoute traceRoute() throws ConfigFormatException {
         List<Point> route = new ArrayList<>();
         boolean[][] visited = new boolean[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
-        Point current = spawn;
+        Point current = entrances.get(0);
         while (true) {
             route.add(current);
             visited[current.y][current.x] = true;

@@ -1,0 +1,81 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-03
+ * Description: Draws health bars and the sprite feedback for an enemy.
+ */
+package towerdefense.entity.enemy;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import towerdefense.core.GameConfig;
+import towerdefense.entity.Sprite;
+
+/** Tracks the short visual effects of one enemy. */
+final class EnemyAppearance {
+    private static final int BAR_WIDTH = 28;
+    private static final int BAR_HEIGHT = 4;
+    private static final int BAR_OFFSET = 21;
+    private static final Color ICE = new Color(139, 220, 255);
+    private static final Color LOST_HP = new Color(255, 232, 195);
+    private double flashLeft;
+    private double trailLeft;
+    private double trailStartHp;
+    private double hitPopLeft;
+
+    void hit(double hp) {
+        trailStartHp = trailingHp(hp);
+        trailLeft = GameConfig.HP_TRAIL_TIME;
+        flashLeft = GameConfig.HIT_FLASH_TIME;
+        hitPopLeft = GameConfig.HIT_POP_TIME;
+    }
+
+    void tick(double dt) {
+        flashLeft = Math.max(0, flashLeft - dt);
+        trailLeft = Math.max(0, trailLeft - dt);
+        hitPopLeft = Math.max(0, hitPopLeft - dt);
+    }
+
+    /** Draws the facing sprite with a health bar above it. */
+    void render(Graphics2D g, Enemy enemy) {
+        double scale = enemy.spriteScale() * (1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME);
+        Sprite sprite = enemy.getSprite();
+        double heading = enemy.getHeading();
+        boolean mirrored = enemy.isMirrored();
+        sprite.draw(g, enemy.getX(), enemy.getY(), heading, scale, mirrored);
+        if (enemy.isTargetable() && enemy.getCurrentSpeed() < enemy.getSpeed()) {
+            sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored);
+        }
+        if (enemy.isTargetable() && flashLeft > 0) {
+            sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, Color.WHITE,
+                    flashLeft / GameConfig.HIT_FLASH_TIME, mirrored);
+        }
+        drawHealthBar(g, enemy);
+    }
+
+    private double trailingHp(double hp) {
+        return hp + (trailStartHp - hp) * trailLeft / GameConfig.HP_TRAIL_TIME;
+    }
+
+    private void drawHealthBar(Graphics2D g, Enemy enemy) {
+        double hp = enemy.getExactHp();
+        double maxHp = enemy.getExactMaxHp();
+        int left = (int) Math.round(enemy.getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
+        int top = (int) Math.round(enemy.getY() * GameConfig.TILE_SIZE) - BAR_OFFSET;
+        g.setColor(Color.DARK_GRAY);
+        g.fillRect(left, top, BAR_WIDTH, BAR_HEIGHT);
+        g.setColor(LOST_HP);
+        g.fillRect(left + 1, top + 1, (int) ((BAR_WIDTH - 2) * trailingHp(hp) / maxHp), BAR_HEIGHT - 2);
+        g.setColor(Color.GREEN);
+        g.fillRect(left + 1, top + 1, (int) ((BAR_WIDTH - 2) * hp / maxHp), BAR_HEIGHT - 2);
+        if (enemy.getShieldCapacity() > 0) {
+            g.setColor(Color.DARK_GRAY);
+            g.fillRect(left, top - BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
+            g.setColor(ICE);
+            g.fillRect(left + 1, top - BAR_HEIGHT + 1,
+                    (int) ((BAR_WIDTH - 2) * enemy.getShield() / enemy.getShieldCapacity()), BAR_HEIGHT - 2);
+        }
+    }
+
+}

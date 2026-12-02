@@ -20,12 +20,15 @@ public final class WaveManager {
     private final int totalWaves;
     private int currentWave;
     private double time;
+    private int tick;
+    private final int[] dueTicks;
 
     /** Stores the level schedule and its route-specific factory. */
     public WaveManager(List<SpawnGroup> groups, EnemyFactory factory) {
         this.groups = new ArrayList<>(groups);
         this.factory = factory;
         spawned = new int[groups.size()];
+        dueTicks = new int[groups.size()];
         int last = 0;
         for (SpawnGroup group : groups) {
             last = Math.max(last, group.getWave());
@@ -48,22 +51,51 @@ public final class WaveManager {
     public void startNextWave() {
         currentWave++;
         time = 0;
+        tick = 0;
         Arrays.fill(spawned, 0);
     }
 
     /** Releases every enemy due at the start of this simulation step. */
     public void update(double dt, World world) {
-        for (int i = 0; i < groups.size(); i++) {
-            SpawnGroup group = groups.get(i);
-            if (group.getWave() == currentWave) {
-                while (spawned[i] < group.getCount() && time + GameConfig.TIME_EPSILON
-                        >= group.getStartDelay() + spawned[i] * group.getInterval()) {
-                    world.addEnemy(factory.create(group.getType(), currentWave));
-                    spawned[i]++;
+        boolean climb = world.usesClimbOrder();
+        if (climb) {
+            if (tick == 0) {
+                for (int i = 0; i < groups.size(); i++) {
+                    dueTicks[i] = groups.get(i).dueTick(0);
                 }
             }
+            spawnDue(world, true, true);
         }
+        spawnDue(world, climb, false);
+        tick++;
         time += dt;
+    }
+
+    private void spawnDue(World world, boolean climb, boolean bosses) {
+        int groupIndex = 0;
+        for (int i = 0; i < groups.size(); i++) {
+            SpawnGroup group = groups.get(i);
+            if (group.getWave() != currentWave) {
+                continue;
+            }
+            if (!climb || group.getType().isBoss() == bosses) {
+                while (spawned[i] < group.getCount() && due(i, group, climb)) {
+                    world.addEnemy(factory.create(group, spawned[i], groupIndex));
+                    spawned[i]++;
+                    if (climb && spawned[i] < group.getCount()) {
+                        dueTicks[i] = group.dueTick(spawned[i]);
+                    }
+                }
+            }
+            groupIndex++;
+        }
+    }
+
+    private boolean due(int index, SpawnGroup group, boolean climb) {
+        if (climb) {
+            return tick >= dueTicks[index];
+        }
+        return time + GameConfig.TIME_EPSILON >= group.getStartDelay() + spawned[index] * group.getInterval();
     }
 
     /** Returns whether every group of the current wave has finished spawning. */
@@ -95,6 +127,7 @@ public final class WaveManager {
     void restore(int wave) {
         currentWave = wave;
         time = 0;
+        tick = 0;
         Arrays.fill(spawned, 0);
     }
 }

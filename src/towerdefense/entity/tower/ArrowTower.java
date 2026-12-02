@@ -33,7 +33,7 @@ public final class ArrowTower extends Tower {
             double tipX = getX() + GameConfig.MUZZLE_OFFSET * Math.cos(angle);
             double tipY = getY() + GameConfig.MUZZLE_OFFSET * Math.sin(angle);
             world.addEffect(Burst.muzzle(tipX, tipY));
-            world.addProjectile(new Arrow(getX(), getY(), target, getDamage()));
+            world.addProjectile(new Arrow(getX(), getY(), target, getDamage(), this));
         }
     }
 

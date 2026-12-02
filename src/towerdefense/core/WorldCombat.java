@@ -1,0 +1,209 @@
+/*
+ * Name:        TODO
+ * Student ID:  TODO
+ * Section:     TODO
+ * Date:        2026-12-03
+ * Description: Updates combat objects and resolves hits, escapes and queued births.
+ */
+package towerdefense.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import towerdefense.climb.enemy.ClimbEnemy;
+import towerdefense.entity.GameObjectManager;
+import towerdefense.entity.enemy.Enemy;
+import towerdefense.entity.enemy.DamageKind;
+import towerdefense.entity.fx.Burst;
+import towerdefense.entity.fx.FloatingText;
+import towerdefense.entity.fx.Particles;
+import towerdefense.entity.fx.SpriteEffect;
+import towerdefense.entity.fx.VisualEffect;
+import towerdefense.entity.projectile.Projectile;
+import towerdefense.entity.tower.Tower;
+
+/** Updates combat objects and resolves hits, escapes and queued births. */
+final class WorldCombat {
+    private final World world;
+    private final List<GameListener> listeners;
+    private final List<Enemy> births = new ArrayList<>();
+    private boolean climbCombat;
+    private int nextSpawnId;
+    private int hitVariant;
+    private final GameObjectManager<Tower> towers;
+    private final GameObjectManager<Enemy> enemies = new GameObjectManager<>();
+    private final GameObjectManager<Projectile> projectiles = new GameObjectManager<>();
+    private final GameObjectManager<VisualEffect> effects = new GameObjectManager<>();
+
+    WorldCombat(World world, GameObjectManager<Tower> towers, List<GameListener> listeners,
+                boolean climbCombat) {
+        this.world = world;
+        this.towers = towers;
+        this.listeners = listeners;
+        this.climbCombat = climbCombat;
+    }
+
+    boolean usesClimbOrder() {
+        return climbCombat;
+    }
+
+    boolean isClear() {
+        return births.isEmpty() && enemies.getObjects().isEmpty();
+    }
+
+    void clearProjectiles() {
+        projectiles.clear();
+    }
+
+    void clear() {
+        enemies.clear();
+        births.clear();
+        nextSpawnId = 0;
+        hitVariant = 0;
+        towers.clear();
+        projectiles.clear();
+        effects.clear();
+    }
+
+    /** Returns a read-only view of the enemies in insertion order. */
+    List<Enemy> getEnemies() {
+        return enemies.getObjects();
+    }
+
+    /** Adds an enemy between frames or during the spawn step. */
+    void addEnemy(Enemy enemy) {
+        climbCombat |= enemy instanceof ClimbEnemy;
+        enemy.admit(nextSpawnId++, this::enemyKilled);
+        enemies.add(enemy);
+        enemies.commit();
+    }
+
+    /** Queues a split or summon for the frame boundary before wave clearance. */
+    void queueEnemy(Enemy enemy) {
+        births.add(enemy);
+    }
+
+    /** Returns a read-only view of towers in placement order. */
+    List<Tower> getTowers() {
+        return towers.getObjects();
+    }
+
+    /** Returns a read-only view of projectiles in launch order. */
+    List<Projectile> getProjectiles() {
+        return projectiles.getObjects();
+    }
+
+    /** Queues a projectile to join at the end of this frame. */
+    void addProjectile(Projectile projectile) {
+        projectiles.add(projectile);
+    }
+
+    /** Queues an effect for the end of the simulation step. */
+    void addEffect(VisualEffect effect) {
+        effects.add(effect);
+    }
+
+    /** Returns a read-only view of active effects in drawing order. */
+    List<VisualEffect> getEffects() {
+        return effects.getObjects();
+    }
+
+    /** Applies damage and credits the player once when a living enemy is defeated. */
+    void damageEnemy(Enemy enemy, int amount) {
+        damageEnemy(enemy, amount, DamageKind.HIT, null);
+    }
+
+    /** Resolves a sourced hit using the floor's execution threshold. */
+    void damageEnemy(Enemy enemy, double amount, DamageKind kind, Tower source) {
+        if (!enemy.isTargetable()) {
+            return;
+        }
+        hitVariant++;
+        addEffect(Burst.hit(enemy.getX(), enemy.getY()));
+        double lost = enemy.takeDamage(amount, kind, source, world.getModifier().executionThreshold(enemy));
+        addEffect(FloatingText.damage(enemy.getX(), enemy.getY(), (int) Math.ceil(lost), hitVariant));
+    }
+
+    private void enemyKilled(Enemy enemy) {
+        enemy.onDeath(world);
+        int gold = world.getModifier().killReward(enemy.getReward());
+        world.getPlayer().earn(gold);
+        world.getPlayer().addScore(enemy.getScoreGold() * GameConfig.SCORE_PER_REWARD_GOLD);
+        addEffect(SpriteEffect.death(enemy.getX(), enemy.getY(), enemy.getSprite(),
+                enemy.getHeading(), enemy.isMirrored()));
+        addEffect(Particles.death(enemy.getX(), enemy.getY(), hitVariant));
+        addEffect(Burst.death(enemy.getX(), enemy.getY()));
+        addEffect(FloatingText.gold(enemy.getX(), enemy.getY(), gold));
+        for (GameListener listener : listeners) {
+            listener.onEnemyKilled(enemy);
+        }
+    }
+
+    /** Returns the current hit number for visual patterns. */
+    int getHitVariant() {
+        return hitVariant;
+    }
+
+    /** Queues the shell impact effects and announces the blast to listeners. */
+    void blast(double x, double y) {
+        addEffect(SpriteEffect.explosion(x, y));
+        addEffect(Burst.blast(x, y, world.getModifier().blastRadius(GameConfig.BLAST_RADIUS)));
+        addEffect(Particles.debris(x, y, hitVariant));
+        for (GameListener listener : listeners) {
+            listener.onBlast(x, y);
+        }
+    }
+
+    /** Charges the escape cost and marks the enemy for removal. */
+    void enemyEscaped(Enemy enemy) {
+        world.getPlayer().loseLives(enemy.getLivesCost());
+        enemy.markDead();
+        addEffect(Burst.baseHit(enemy.getX(), enemy.getY()));
+        addEffect(FloatingText.livesLost(enemy.getX(), enemy.getY(), enemy.getLivesCost()));
+        for (GameListener listener : listeners) {
+            listener.onEnemyEscaped(enemy);
+        }
+    }
+
+    void update(double dt) {
+        for (Enemy child : births) {
+            addEnemy(child);
+        }
+        births.clear();
+        if (climbCombat) {
+            climbStep(dt);
+        } else {
+            for (Tower tower : getTowers()) {
+                tower.advanceFreeze();
+            }
+            enemies.updateAll(dt, world);
+            towers.updateAll(dt, world);
+            projectiles.updateAll(dt, world);
+        }
+        effects.updateAll(dt, world);
+        enemies.commit();
+        towers.commit();
+        projectiles.commit();
+        effects.commit();
+    }
+
+    private void climbStep(double dt) {
+        for (Enemy enemy : getEnemies()) {
+            if (enemy.isAlive()) {
+                enemy.resolveAbility(world);
+            }
+        }
+        projectiles.updateAll(dt, world);
+        towers.updateAll(dt, world);
+        for (Enemy enemy : getEnemies()) {
+            enemy.applyPoison(world);
+        }
+        for (Enemy enemy : getEnemies()) {
+            if (enemy.isAlive()) {
+                enemy.finishStep(dt, world);
+            }
+        }
+        for (Tower tower : getTowers()) {
+            tower.advanceFreeze();
+        }
+    }
+}

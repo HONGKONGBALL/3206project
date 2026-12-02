@@ -13,6 +13,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import towerdefense.core.GameConfig;
+import towerdefense.map.GameMap;
 import towerdefense.map.PathRoute;
 
 final class RouteHint {
@@ -22,7 +23,39 @@ final class RouteHint {
     private static final BasicStroke SHADOW_LINE = new BasicStroke(1);
     private final long start = System.nanoTime();
 
-    void draw(Graphics2D graphics, PathRoute route) {
+    void draw(Graphics2D g, GameMap map) {
+        for (PathRoute route : map.getLanes()) {
+            drawArrows(g, route);
+        }
+        if (map.hasDeclaredLanes()) {
+            for (int i = 0; i < map.getLanes().size(); i++) {
+                PathRoute lane = map.getLanes().get(i);
+                int index = 0;
+                while (index + 1 < lane.getTileCount() && shared(map, lane, index)) {
+                    index++;
+                }
+                Point2D.Double p = lane.positionAt(index);
+                String label = "Lane " + (i + 1);
+                int x = (int) (p.x * GameConfig.TILE_SIZE) - g.getFontMetrics().stringWidth(label) / 2;
+                int y = (int) (p.y * GameConfig.TILE_SIZE);
+                g.setColor(Color.BLACK);
+                g.drawString(label, x + 1, y + 1);
+                g.setColor(Color.WHITE);
+                g.drawString(label, x, y);
+            }
+        }
+    }
+
+    private boolean shared(GameMap map, PathRoute lane, int index) {
+        for (PathRoute other : map.getLanes()) {
+            if (other != lane && index < other.getTileCount() && other.getTile(index).equals(lane.getTile(index))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void drawArrows(Graphics2D graphics, PathRoute route) {
         double phase = ((System.nanoTime() - start) / 1_000_000_000.0 * 1.5) % 1;
         Graphics2D g = (Graphics2D) graphics.create();
         AffineTransform original = g.getTransform();

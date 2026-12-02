@@ -13,6 +13,7 @@ import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.util.ArrayList;
 import java.util.List;
+import towerdefense.climb.ClimbConfig;
 import towerdefense.core.GameConfig;
 import towerdefense.core.Modifier;
 import towerdefense.core.World;
@@ -30,6 +31,7 @@ public abstract class Tower extends GameObject {
     private final double interval;
     private final Modifier modifier;
     private Targeting targeting = Targeting.FIRST;
+    private int frozenTicks;
     private double cooldown;
     private double aimAngle;
     private double buildAge;
@@ -49,12 +51,15 @@ public abstract class Tower extends GameObject {
     /** Advances the cooldown and attacks if a living enemy is within range. */
     @Override
     public final void update(double dt, World world) {
+        if (isFrozen()) {
+            return;
+        }
         cooldown = Math.max(0, cooldown - dt);
         buildAge = Math.min(GameConfig.BUILD_POP_TIME, buildAge + dt);
         recoilLeft = Math.max(0, recoilLeft - dt);
         List<Enemy> inRange = new ArrayList<>();
         for (Enemy enemy : world.getEnemies()) {
-            if (enemy.isAlive() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= getRange()) {
+            if (enemy.isTargetable() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= getRange()) {
                 inRange.add(enemy);
             }
         }
@@ -70,6 +75,26 @@ public abstract class Tower extends GameObject {
         } else if (aimsAtTargets()) {
             targeting.select(inRange, this).ifPresent(this::aimAt);
         }
+    }
+
+    /** Suspends attacks and aura projection for the longest remaining freeze. */
+    public void freeze(double seconds) {
+        frozenTicks = Math.max(frozenTicks, ClimbConfig.ticks(seconds));
+    }
+
+    /** Advances the freeze clock by one fixed simulation step. */
+    public void advanceFreeze() {
+        frozenTicks = Math.max(0, frozenTicks - 1);
+    }
+
+    /** Returns whether attacks and auras are currently disabled. */
+    public boolean isFrozen() {
+        return frozenTicks > 0;
+    }
+
+    /** Reports whether an aura belonging to this tower can affect its neighbours. */
+    public boolean canProjectAura() {
+        return isAlive() && !isFrozen();
     }
 
     /** Performs the tower's attack on the enemies currently in range. */
