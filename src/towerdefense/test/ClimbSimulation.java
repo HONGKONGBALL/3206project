@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import towerdefense.audio.MusicPlayer;
 import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.WaveGenerator;
@@ -101,6 +102,7 @@ public final class ClimbSimulation {
         System.out.println("C110 PASS");
         BoundaryEvidence.summitScoreChecks(new java.io.PrintWriter(java.io.Writer.nullWriter()));
         System.out.println("C111 PASS");
+        assert MusicPlayer.realLoopsStarted() == 0 : "checks played real audio";
         System.out.println("ALL CLIMB TESTS PASSED");
     }
 

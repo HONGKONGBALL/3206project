@@ -96,7 +96,7 @@ public final class JourneyScreens {
         List<SpawnGroup> groups = WaveLoader.load(new File(GameConfig.WAVE_FILE));
         ClimbRun[] result = new ClimbRun[1];
         SwingUtilities.invokeAndWait(() -> {
-            MusicPlayer music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
+            MusicPlayer music = MusicPlayer.silent(new File(GameConfig.MUSIC_DIR));
             GameContent content = new GameContent(map, groups, new File("."), music, seed, false);
             try {
                 selectDifficulty(content, cue -> checkMusic(music, cue), difficulty, seed);

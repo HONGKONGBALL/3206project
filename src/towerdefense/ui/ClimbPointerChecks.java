@@ -102,7 +102,7 @@ final class ClimbPointerChecks {
     private void openTitle(File resources) throws Exception {
         GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
         dispatch(() -> {
-            game = new GameContent(map, List.of(), resources, new MusicPlayer(new File(GameConfig.MUSIC_DIR)), 0L, false);
+            game = new GameContent(map, List.of(), resources, MusicPlayer.silent(new File(GameConfig.MUSIC_DIR)), 0L, false);
             root = new PaintRoot(game);
             game.showTitle();
         });

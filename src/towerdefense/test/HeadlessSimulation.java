@@ -83,6 +83,7 @@ public final class HeadlessSimulation {
         testHighScores();
         testMissingMusic();
         testModifiers();
+        assert MusicPlayer.realLoopsStarted() == 0 : "checks played real audio";
         System.out.println("ALL TESTS PASSED");
     }
 
