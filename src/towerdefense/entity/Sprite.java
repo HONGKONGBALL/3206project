@@ -2,7 +2,7 @@
  * Name:        TODO
  * Student ID:  TODO
  * Section:     TODO
- * Date:        2026-12-02
+ * Date:        2026-12-03
  * Description: Loads the game's sprite images and draws them at map coordinates.
  */
 package towerdefense.entity;
@@ -108,8 +108,12 @@ public enum Sprite {
     private BufferedImage image;
     private BufferedImage smallImage;
     private BufferedImage phaseOverlay;
+    private BufferedImage[] walkFrames;
+    private BufferedImage[] overlayFrames;
     private int firstPaintedRow = -1;
-    private final Map<Color, BufferedImage> silhouettes = new HashMap<>();
+    private record TintKey(int frame, Color tint) { }
+
+    private final Map<TintKey, BufferedImage> silhouettes = new HashMap<>();
 
     Sprite(String fileName) {
         this.fileName = fileName;
@@ -124,7 +128,12 @@ public enum Sprite {
                 String small = sprite.fileName.substring(0, sprite.fileName.length() - 4) + "_small.png";
                 sprite.smallImage = readOptional(new File(directory, small));
             }
+            if (sprite.fileName.startsWith("enemies/")) {
+                String walk = sprite.fileName.substring(0, sprite.fileName.length() - 4) + "_walk.png";
+                sprite.walkFrames = readStrip(new File(directory, walk));
+            }
             if (sprite == WRAITH) {
+                sprite.overlayFrames = readStrip(new File(directory, "enemies/wraith_phase_overlay_walk.png"));
                 sprite.phaseOverlay = readOptional(new File(directory, "enemies/wraith_phase_overlay.png"));
             }
             if (!file.exists() && (sprite.fileName.startsWith("enemies/")
@@ -137,6 +146,27 @@ public enum Sprite {
             sprite.image = readImage(file);
             sprite.silhouettes.clear();
         }
+    }
+
+    private static BufferedImage[] readStrip(File file) throws IOException {
+        BufferedImage strip = readOptional(file);
+        if (strip == null) return null;
+        int size = strip.getHeight();
+        if (strip.getWidth() % size != 0) throw new IOException("Invalid walk strip dimensions: " + file);
+        BufferedImage[] frames = new BufferedImage[strip.getWidth() / size];
+        for (int i = 0; i < frames.length; i++) {
+            frames[i] = strip.getSubimage(i * size, 0, size, size);
+        }
+        return frames;
+    }
+
+    /** Returns the number of poses in the walk cycle. */
+    public int frameCount() {
+        return walkFrames == null ? 1 : walkFrames.length;
+    }
+
+    private BufferedImage bodyFrame(int frame) {
+        return walkFrames == null ? image : walkFrames[frame];
     }
 
     private static BufferedImage readOptional(File file) throws IOException {
@@ -209,12 +239,22 @@ public enum Sprite {
 
     /** Draws a scaled sprite, optionally mirrored across its local vertical axis. */
     public void draw(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored) {
-        drawImage(g, image, x, y, angle, scale, mirrored);
+        draw(g, x, y, angle, scale, mirrored, 0);
+    }
+
+    public void draw(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored, int frame) {
+        drawImage(g, bodyFrame(frame), x, y, angle, scale, mirrored);
     }
 
     /** Paints the phase artwork using the wraith body as the transform origin. */
     public void drawPhaseOverlay(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored) {
-        if (phaseOverlay != null) drawImage(g, phaseOverlay, x, y, angle, scale, mirrored);
+        drawPhaseOverlay(g, x, y, angle, scale, mirrored, 0);
+    }
+
+    public void drawPhaseOverlay(Graphics2D g, double x, double y, double angle, double scale,
+                                 boolean mirrored, int frame) {
+        BufferedImage overlay = overlayFrames == null ? phaseOverlay : overlayFrames[frame];
+        if (overlay != null) drawImage(g, overlay, x, y, angle, scale, mirrored);
     }
 
     /** Draws the opaque parts of the image in the given colour and opacity. */
@@ -225,7 +265,12 @@ public enum Sprite {
     /** Draws the tinted silhouette with the same facing as the sprite. */
     public void drawTinted(Graphics2D g, double x, double y, double angle, double scale,
                            Color tint, double alpha, boolean mirrored) {
-        BufferedImage silhouette = silhouettes.computeIfAbsent(tint, this::makeSilhouette);
+        drawTinted(g, x, y, angle, scale, tint, alpha, mirrored, 0);
+    }
+
+    public void drawTinted(Graphics2D g, double x, double y, double angle, double scale,
+                           Color tint, double alpha, boolean mirrored, int frame) {
+        BufferedImage silhouette = silhouettes.computeIfAbsent(new TintKey(frame, tint), this::makeSilhouette);
         Composite original = g.getComposite();
         if (original instanceof AlphaComposite) {
             alpha *= ((AlphaComposite) original).getAlpha();
@@ -235,12 +280,13 @@ public enum Sprite {
         g.setComposite(original);
     }
 
-    private BufferedImage makeSilhouette(Color tint) {
-        BufferedImage result = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+    private BufferedImage makeSilhouette(TintKey key) {
+        BufferedImage pose = bodyFrame(key.frame());
+        BufferedImage result = new BufferedImage(pose.getWidth(), pose.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = result.createGraphics();
-        g.drawImage(image, 0, 0, null);
+        g.drawImage(pose, 0, 0, null);
         g.setComposite(AlphaComposite.SrcIn);
-        g.setColor(tint);
+        g.setColor(key.tint());
         g.fillRect(0, 0, result.getWidth(), result.getHeight());
         g.dispose();
         return result;

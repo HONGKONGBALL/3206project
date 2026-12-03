@@ -47,13 +47,13 @@ final class ClimbEnemyPaintChecks {
     private static void checkPainting(Enemy enemy, boolean west, double scale) {
         BufferedImage body = image();
         Graphics2D g = body.createGraphics();
-        enemy.getSprite().draw(g, enemy.getX(), enemy.getY(), 0, scale, west);
+        enemy.getSprite().draw(g, enemy.getX(), enemy.getY(), 0, scale, west, enemy.getWalkFrame());
         g.dispose();
         BufferedImage actual = image();
         g = actual.createGraphics();
         enemy.render(g);
         g.dispose();
-        int spriteTop = SIZE;
+        int spriteTop = Math.max(0, enemy.getSprite().paintedTop(enemy.getY(), scale));
         int barBottom = -1;
         int shieldPixels = 0;
         for (int y = 0; y < SIZE; y++) {
@@ -61,7 +61,6 @@ final class ClimbEnemyPaintChecks {
                 int expected = body.getRGB(x, y);
                 int pixel = actual.getRGB(x, y);
                 if (expected != 0) {
-                    spriteTop = Math.min(spriteTop, y);
                     assert pixel == expected : enemy.getSprite() + " sprite differs at " + x + "," + y;
                 } else if (pixel != 0) {
                     assert pixel == Color.DARK_GRAY.getRGB() || pixel == Color.GREEN.getRGB()

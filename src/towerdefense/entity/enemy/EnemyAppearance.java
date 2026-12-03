@@ -21,6 +21,7 @@ final class EnemyAppearance {
     private static final int BAR_OFFSET = 21;
     private static final Color ICE = new Color(139, 220, 255);
     private static final Color LOST_HP = new Color(255, 232, 195);
+    private double walkPhase = (System.identityHashCode(this) & 0xffff) / 65536.0;
     private double flashLeft;
     private double trailLeft;
     private double trailStartHp;
@@ -33,7 +34,17 @@ final class EnemyAppearance {
         hitPopLeft = GameConfig.HIT_POP_TIME;
     }
 
-    void tick(double dt) {
+    int walkFrame(Sprite sprite) {
+        return (int) (walkPhase * sprite.frameCount());
+    }
+
+    void tick(double dt, double walkingTime, double speed, Enemy enemy) {
+        if (enemy.getSprite().frameCount() > 1 && speed > 0 && walkingTime > 0) {
+            double rate = speed / (ClimbConfig.WALK_CYCLE_TILES * enemy.spriteScale());
+            rate = Math.max(ClimbConfig.WALK_MIN_CYCLES_PER_SECOND,
+                    Math.min(ClimbConfig.WALK_MAX_CYCLES_PER_SECOND, rate));
+            walkPhase = (walkPhase + walkingTime * rate) % 1;
+        }
         flashLeft = Math.max(0, flashLeft - dt);
         trailLeft = Math.max(0, trailLeft - dt);
         hitPopLeft = Math.max(0, hitPopLeft - dt);
@@ -48,17 +59,18 @@ final class EnemyAppearance {
         Sprite sprite = enemy.getSprite();
         double heading = enemy.getHeading();
         boolean mirrored = enemy.isMirrored();
-        sprite.draw(g, enemy.getX(), enemy.getY(), heading, scale, mirrored);
+        int frame = walkFrame(sprite);
+        sprite.draw(g, enemy.getX(), enemy.getY(), heading, scale, mirrored, frame);
         if (enemy.isTargetable() && enemy.getCurrentSpeed() < enemy.getSpeed()) {
-            sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored);
+            sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, ICE, GameConfig.ICE_TINT_ALPHA, mirrored, frame);
         }
         if (enemy.isTargetable() && enemy.getStatus().getPoisonLeft() > 0) {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale,
-                    ClimbConfig.POISON_TINT, ClimbConfig.POISON_TINT_ALPHA, mirrored);
+                    ClimbConfig.POISON_TINT, ClimbConfig.POISON_TINT_ALPHA, mirrored, frame);
         }
         if (enemy.isTargetable() && flashLeft > 0) {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, Color.WHITE,
-                    flashLeft / GameConfig.HIT_FLASH_TIME, mirrored);
+                    flashLeft / GameConfig.HIT_FLASH_TIME, mirrored, frame);
         }
         drawHealthBar(g, enemy, scale);
     }

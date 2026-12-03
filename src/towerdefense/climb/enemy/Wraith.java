@@ -48,15 +48,16 @@ public final class Wraith extends ClimbEnemy {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setComposite(AlphaComposite.SrcOver.derive(ClimbConfig.PHASE_ALPHA));
         super.render(g);
+        int frame = getWalkFrame();
         double left = (PERIOD - ageTicks() % PERIOD) * GameConfig.STEP;
         if (left <= ClimbConfig.SHIMMER_TIME + GameConfig.TIME_EPSILON) {
             double glow = Math.sin(Math.PI * left / ClimbConfig.SHIMMER_TIME);
-            getSprite().drawTinted(g, getX(), getY(), getHeading(), spriteScale(), Color.WHITE,
-                    ClimbConfig.PHASE_ALPHA * glow * glow, isMirrored());
+            getSprite().drawTinted(g, getX(), getY(), getHeading(), paintedScale(), Color.WHITE,
+                    ClimbConfig.PHASE_ALPHA * glow * glow, isMirrored(), frame);
         }
         if (isAlive()) {
             g.setComposite(AlphaComposite.SrcOver);
-            getSprite().drawPhaseOverlay(g, getX(), getY(), getHeading(), paintedScale(), isMirrored());
+            getSprite().drawPhaseOverlay(g, getX(), getY(), getHeading(), paintedScale(), isMirrored(), frame);
         }
         g.dispose();
     }

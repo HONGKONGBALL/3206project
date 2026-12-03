@@ -2,7 +2,7 @@
  * Name:        TODO
  * Student ID:  TODO
  * Section:     TODO
- * Date:        2026-12-02
+ * Date:        2026-12-03
  * Description: Moves a walking enemy along the route and charges lives when it reaches the base.
  */
 package towerdefense.entity.enemy;
@@ -75,11 +75,12 @@ public abstract class Enemy extends WalkingEnemy {
     public void finishStep(double dt, World world) {
         status.tickCampaignSlow(dt);
         health.refill(ageTicks(), status.isCorroded());
-        advance(dt, getCurrentSpeed());
+        double currentSpeed = getCurrentSpeed();
+        double walkingTime = advance(dt, currentSpeed);
         if (getDistanceTravelled() >= getRoute().getLength()) {
             world.enemyEscaped(this);
         }
-        appearance.tick(dt);
+        appearance.tick(dt, walkingTime, currentSpeed, this);
         status.advance();
     }
 
@@ -100,6 +101,11 @@ public abstract class Enemy extends WalkingEnemy {
     @Override
     public void render(Graphics2D g) {
         appearance.render(g, this, paintedScale());
+    }
+
+    /** Returns the current pose for drawing the body and its overlays. */
+    public int getWalkFrame() {
+        return appearance.walkFrame(sprite);
     }
 
     protected double paintedScale() {

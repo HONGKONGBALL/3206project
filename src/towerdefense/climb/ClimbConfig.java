@@ -57,6 +57,9 @@ public final class ClimbConfig {
     public static final double GROUP_DELAY = 4;
     public static final int CHAMPION_HP = 4;
     public static final double CHAMPION_SCALE = 1.3;
+    public static final double WALK_CYCLE_TILES = 0.9;
+    public static final double WALK_MIN_CYCLES_PER_SECOND = 0.9;
+    public static final double WALK_MAX_CYCLES_PER_SECOND = 2.2;
     public static final int RAIDER_ARMOR = 3;
     public static final int BOSS_ARMOR = 8;
     public static final int SHIELD_HP = 120;

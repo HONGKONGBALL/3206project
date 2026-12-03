@@ -30,8 +30,9 @@ abstract class WalkingEnemy extends GameObject {
         }
     }
 
-    void advance(double dt, double speed) {
-        move(dt, speed);
+    /** Returns the part of this step available for forward movement. */
+    double advance(double dt, double speed) {
+        double walkingTime = move(dt, speed);
         Point2D.Double position = route.positionAt(distance);
         if (turnsWithPath()) {
             turnTowards(route.headingAt(distance), dt);
@@ -39,6 +40,7 @@ abstract class WalkingEnemy extends GameObject {
             mirrored = position.x < getX();
         }
         setPosition(position.x, position.y);
+        return walkingTime;
     }
 
     protected void startAt(double progress) {
@@ -86,17 +88,18 @@ abstract class WalkingEnemy extends GameObject {
         return true;
     }
 
-    private void move(double dt, double speed) {
+    private double move(double dt, double speed) {
         if (slideLeft > 0) {
             double step = Math.min(slideLeft, GameConfig.KNOCKBACK_SPEED * dt);
             slideLeft -= step;
             distance -= step;
             if (slideLeft > 0) {
-                return;
+                return 0;
             }
             dt -= step / GameConfig.KNOCKBACK_SPEED;
         }
         distance += speed * dt;
+        return dt;
     }
 
     private void turnTowards(double targetHeading, double dt) {
