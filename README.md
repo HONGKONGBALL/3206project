@@ -54,6 +54,8 @@ The **Music** button below the game starts or pauses the browser’s audio loop.
 
 ## How to play
 
+Click **Developers** on the title screen to see the team.
+
 Click **Start Game** or press **Enter**. Choose a difficulty, then a door. To replay a seed, launch with `java -cp bin towerdefense.Main --climb-seed 37`.
 
 Click grass and choose an unlocked blueprint to build. Select an existing tower to upgrade, change targeting, sell, or inspect a fusion recipe. Arrow keys move the cursor and **Enter** selects. **Space** calls the first wave and can call later waves early for bonus gold. **Esc** closes a map menu or pauses the battle. **F** changes speed, **I** opens the run inventory, and **B** toggles desktop music.

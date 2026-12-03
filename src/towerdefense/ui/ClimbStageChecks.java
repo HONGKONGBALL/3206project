@@ -7,6 +7,8 @@
  */
 package towerdefense.ui;
 
+import java.awt.Component;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.List;
 import java.util.function.Consumer;
@@ -30,6 +32,7 @@ final class ClimbStageChecks implements ClimbScreens {
         ClimbStageChecks host = new ClimbStageChecks();
         ClimbController controller = new ClimbController(host, new File("."));
         TitlePanel title = new TitlePanel(controller::showDifficulty);
+        host.checkDevelopers(title);
         ClimbUiChecks.key(title, "released ENTER");
         assert host.choices != null;
         ClimbUiChecks.key(title, "C");
@@ -52,6 +55,27 @@ final class ClimbStageChecks implements ClimbScreens {
             assert host.run.getStage() == RunStage.DOORS;
         }
         assert host.result && !host.run.isVictory();
+    }
+
+    /** Exercises the card through the title buttons, pointer targets and keyboard bindings. */
+    private void checkDevelopers(TitlePanel title) {
+        title.setSize(title.getPreferredSize());
+        JourneyInputs.clickButton(title, "Developers");
+        int centerX = title.getWidth() / 2;
+        int centerY = title.getHeight() / 2;
+        Component overlay = title.getComponentAt(centerX, centerY);
+        assert overlay instanceof CreditsOverlay && overlay.isVisible();
+        ClimbUiChecks.key(title, "released ENTER");
+        ClimbUiChecks.key(title, "C");
+        assert choices == null;
+        JourneyInputs.click(overlay, centerX, centerY, MouseEvent.BUTTON1);
+        assert overlay.isVisible();
+        assert title.getComponentAt(5, 5) == overlay;
+        JourneyInputs.click(overlay, 5, 5, MouseEvent.BUTTON1);
+        assert !overlay.isVisible();
+        JourneyInputs.clickButton(title, "Developers");
+        ClimbUiChecks.key(title, "ESCAPE");
+        assert !overlay.isVisible();
     }
 
     private void key(String stroke) { ClimbUiChecks.key(choices, stroke); }

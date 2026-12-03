@@ -16,6 +16,8 @@ public final class GameConfig {
     public static final int TITLE_LOGO_SCALE = 6;
     public static final double TITLE_LOGO_TOP_FRACTION = 0.12;
     public static final int TITLE_START_SCALE = 3;
+    public static final int TITLE_CREDITS_BUTTON_SCALE = 2;
+    public static final int TITLE_BUTTON_GAP_PX = 14;
     public static final double TITLE_BUTTON_TOP_FRACTION = 0.38;
     public static final int TITLE_HINT_SCALE = 2;
     public static final double TITLE_HINT_TOP_FRACTION = 0.90;

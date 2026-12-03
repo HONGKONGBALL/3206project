@@ -75,7 +75,8 @@ final class JourneyInputs {
                 new KeyEvent(map, KeyEvent.KEY_PRESSED, 0, 0, code, KeyEvent.CHAR_UNDEFINED));
     }
 
-    private static void click(Component part, int x, int y, int button) {
+    /** Dispatches a mouse press and release at the given component coordinates. */
+    static void click(Component part, int x, int y, int button) {
         for (int id : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED)) {
             part.dispatchEvent(new MouseEvent(part, id, 0, 0, x, y, x, y, 1, false, button));
         }
