@@ -29,10 +29,27 @@ final class TitlePanel extends JPanel {
         new Color(238, 154, 48), new Color(224, 129, 42), new Color(201, 104, 42),
     };
     private static final Color GLINT = new Color(255, 251, 232);
-    private static final BufferedImage LOGO = PixelFont.render("Tower Defense",
+    private static final BufferedImage LOGO = PixelFont.render("EE3206: SOTA",
             new PixelFont.Style(GOLD, GLINT, INK, new Color(43, 22, 49, 150), true));
     private static final BufferedImage HINT = PixelFont.render("Press Enter to start   \u00b7   B for music",
             new PixelFont.Style(new Color[] {new Color(250, 242, 222)}, null, INK, new Color(43, 22, 49, 120), false));
+    private static final Color CREAM = new Color(250, 242, 222);
+    private static final String[] AUTHORS = {"A", "B", "C", "D", "E"};
+    private static final BufferedImage AUTHOR_LABEL = PixelFont.render("Author:",
+            new PixelFont.Style(GOLD, GLINT, INK, new Color(43, 22, 49, 120), false));
+    private static final BufferedImage[] AUTHOR_NAMES = new BufferedImage[AUTHORS.length];
+    /** Font cells between the tops of two credit lines and between the label and the names. */
+    private static final int CREDIT_PITCH = 11;
+    private static final int CREDIT_GAP = 3;
+    private static final int CREDIT_SCALE = 2;
+    private static final int CREDIT_MARGIN_PX = 26;
+
+    static {
+        for (int i = 0; i < AUTHORS.length; i++) {
+            AUTHOR_NAMES[i] = PixelFont.render(AUTHORS[i], new PixelFont.Style(new Color[] {CREAM}, null, INK, new Color(43, 22, 49, 120), false));
+        }
+    }
+
     private final StartButton start = new StartButton();
 
     TitlePanel(Runnable startClimb) {
@@ -61,6 +78,23 @@ final class TitlePanel extends JPanel {
         Sprite.TITLE.drawInto(g, 0, 0, getWidth(), getHeight());
         drawCentered(g, LOGO, GameConfig.TITLE_LOGO_SCALE, GameConfig.TITLE_LOGO_TOP_FRACTION);
         drawCentered(g, HINT, GameConfig.TITLE_HINT_SCALE, GameConfig.TITLE_HINT_TOP_FRACTION);
+        drawCredits(g);
+    }
+
+    /** Draws the developer list in the lower right corner: "Author:" and one name per line. */
+    private void drawCredits(Graphics2D g) {
+        int nameWidth = 0;
+        for (BufferedImage name : AUTHOR_NAMES) nameWidth = Math.max(nameWidth, name.getWidth());
+        int s = CREDIT_SCALE;
+        int width = (AUTHOR_LABEL.getWidth() + CREDIT_GAP + nameWidth) * s;
+        int height = ((AUTHOR_NAMES.length - 1) * CREDIT_PITCH + AUTHOR_LABEL.getHeight()) * s;
+        int x = getWidth() - CREDIT_MARGIN_PX - width;
+        int y = getHeight() - CREDIT_MARGIN_PX - height;
+        PixelFont.draw(g, AUTHOR_LABEL, x, y, s);
+        int nameX = x + (AUTHOR_LABEL.getWidth() + CREDIT_GAP) * s;
+        for (int i = 0; i < AUTHOR_NAMES.length; i++) {
+            PixelFont.draw(g, AUTHOR_NAMES[i], nameX, y + i * CREDIT_PITCH * s, s);
+        }
     }
 
     private void drawCentered(Graphics2D g, BufferedImage image, int scale, double topFraction) {
