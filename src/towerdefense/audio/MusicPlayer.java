@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -24,6 +25,7 @@ import towerdefense.core.GameConfig;
 
 /** Plays one looping track at a time and caches loaded clips. */
 public final class MusicPlayer {
+    private static final AtomicInteger REAL_LOOPS_STARTED = new AtomicInteger();
     private static final Set<String> CLIMB_TRACKS = Set.of("greenwood", "frostpass", "cinder", "boss", "camp");
     private final File directory;
     private final Loader loader;
@@ -43,11 +45,23 @@ public final class MusicPlayer {
         this(directory, loader, null);
     }
 
-    private MusicPlayer(File directory, Loader loader, Path stateFile) {
+    MusicPlayer(File directory, Loader loader, Path stateFile) {
         this.stateFile = stateFile;
         this.directory = directory;
         this.loader = loader;
     }
+
+    /** Creates a desktop player for checks and tools that must not make sound. */
+    public static MusicPlayer silent(File directory) {
+        return new MusicPlayer(directory, file -> new Loop() {
+            public void start() { }
+            public void stop() { }
+            public void close() { }
+        });
+    }
+
+    /** Lets check suites assert they never played sound. */
+    public static int realLoopsStarted() { return REAL_LOOPS_STARTED.get(); }
 
     /** Selects desktop audio or the CheerpJ page according to the game's launch arguments. */
     public static MusicPlayer forLaunch(File resourceRoot) {
@@ -110,6 +124,7 @@ public final class MusicPlayer {
                 public void start() {
                     clip.setFramePosition(0);
                     clip.loop(Clip.LOOP_CONTINUOUSLY);
+                    REAL_LOOPS_STARTED.incrementAndGet();
                 }
                 public void stop() { clip.stop(); }
                 public void close() { clip.close(); }

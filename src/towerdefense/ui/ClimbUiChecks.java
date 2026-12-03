@@ -26,6 +26,7 @@ import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.MusicPlayer;
+import towerdefense.audio.RecordingMusic;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.run.ClimbRun;
@@ -69,7 +70,10 @@ public final class ClimbUiChecks {
                 throw new AssertionError(e);
             }
         });
+        MusicOverlapChecks.run();
+        RecordingMusic.checkPageBridge();
         ClimbPointerChecks.run();
+        assert MusicPlayer.realLoopsStarted() == 0 : "checks played real audio";
         System.out.println("C91 PASS");
     }
 
@@ -79,7 +83,7 @@ public final class ClimbUiChecks {
         while (!run.getDoors().get(slot).getMapName().equals("Mill Stream")) slot++;
         World world = run.enterDoor(slot);
         world.getPlayer().earn(465 - world.getPlayer().getGold());
-        SidePanel side = new SidePanel(world, new MusicPlayer(new File("assets/music")), run);
+        SidePanel side = new SidePanel(world, MusicPlayer.silent(new File("assets/music")), run);
         GamePanel panel = new GamePanel(world, side, run);
         panel.setSize(800, 480);
         GameLoop loop = new GameLoop(world, panel::repaint, run.getCommands());
@@ -149,7 +153,7 @@ public final class ClimbUiChecks {
         World world = World.climb(map, groups, Modifier.NONE, 1, 20, false, SIX);
         ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
         JPanel battle = new JPanel(new BorderLayout());
-        SidePanel side = new SidePanel(world, new MusicPlayer(new File("assets/music")), run);
+        SidePanel side = new SidePanel(world, MusicPlayer.silent(new File("assets/music")), run);
         GamePanel mapPanel = new GamePanel(world, side, run);
         battle.add(mapPanel, BorderLayout.CENTER);
         battle.add(side, BorderLayout.EAST);
