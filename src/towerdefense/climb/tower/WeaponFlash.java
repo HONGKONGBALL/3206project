@@ -74,20 +74,7 @@ abstract class WeaponFlash extends VisualEffect {
     }
 
     static void fire(World world, double x, double y, double radius, double duration) {
-        world.addEffect(new WeaponFlash(x, y, duration) {
-            /** Removes the fire drawing when its ground patch is cleared. */
-            @Override
-            public void waveCleared() {
-                markDead();
-            }
-
-            @Override
-            void draw(Graphics2D g) {
-                g.translate(x - radius, y - radius);
-                g.scale(2 * radius, 2 * radius);
-                Sprite.FIRE_PATCH.drawInto(g, 0, 0, 1, 1);
-            }
-        });
+        world.addEffect(new GroundFire(x, y, radius, duration));
     }
 
     /** Draws the effect using map tile units. */

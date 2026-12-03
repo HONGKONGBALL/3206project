@@ -125,6 +125,9 @@ public enum Sprite {
                 String walk = sprite.fileName.substring(0, sprite.fileName.length() - 4) + "_walk.png";
                 sprite.walkFrames = readStrip(new File(directory, walk));
             }
+            if (sprite == FIRE_PATCH) {
+                sprite.walkFrames = readStrip(new File(directory, "climb/fire_patch_anim.png"));
+            }
             if (sprite == WRAITH) {
                 sprite.overlayFrames = readStrip(new File(directory, "enemies/wraith_phase_overlay_walk.png"));
                 sprite.phaseOverlay = readOptional(new File(directory, "enemies/wraith_phase_overlay.png"));
