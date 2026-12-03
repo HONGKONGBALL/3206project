@@ -43,6 +43,7 @@ final class BattleInteractionChecks {
             int wallet = world.getPlayer().getGold();
             int wave = world.getCurrentWave();
             double countdown = world.getSecondsToNextWave();
+            assert countdown == Double.POSITIVE_INFINITY;
             long tick = run.getCommands().getTick();
             int initial = run.getCommands().getHistory().size();
             assert wallet >= world.getBuildCost(TowerType.BALLISTA) && world.canPlace(0, 2);

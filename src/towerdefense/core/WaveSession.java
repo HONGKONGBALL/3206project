@@ -17,7 +17,7 @@ final class WaveSession {
     private double accumulated;
     private GameState beforePause = GameState.BUILD;
     private boolean autoStart;
-    private double secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
+    private double secondsToNextWave;
     private GameState state = GameState.BUILD;
     private final World world;
     private final WorldCombat combat;
@@ -35,7 +35,7 @@ final class WaveSession {
         lastWaveBonus = 0;
         waves.reset();
         accumulated = 0;
-        secondsToNextWave = GameConfig.FIRST_WAVE_DELAY;
+        secondsToNextWave = 0;
         beforePause = GameState.BUILD;
         state = GameState.BUILD;
     }
@@ -43,7 +43,7 @@ final class WaveSession {
     void restore(int wave) {
         waves.restore(wave);
         accumulated = 0;
-        secondsToNextWave = wave == 0 ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY;
+        secondsToNextWave = wave == 0 ? 0 : GameConfig.NEXT_WAVE_DELAY;
     }
 
     /** Enables automatic wave starts after the build countdown. */
@@ -51,18 +51,20 @@ final class WaveSession {
         autoStart = true;
     }
 
-    /** Returns the countdown in simulation seconds, or zero when automatic starts are off. */
+    /** Returns simulation seconds until auto-start, positive infinity while awaiting the first call, or zero with auto-start off. */
     double getSecondsToNextWave() {
-        return autoStart ? secondsToNextWave : 0;
+        if (!autoStart) return 0;
+        if (waves.getCurrentWave() == 0 && (state == GameState.BUILD
+                || (state == GameState.PAUSED && beforePause == GameState.BUILD))) return Double.POSITIVE_INFINITY;
+        return secondsToNextWave;
     }
 
     /** Returns the gold a manual call would award at this instant. */
     int callBonus() {
-        if (state != GameState.BUILD || !world.isClimbBattle()) return 0;
-        boolean first = waves.getCurrentWave() == 0;
-        double half = (first ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
+        if (state != GameState.BUILD || !world.isClimbBattle() || waves.getCurrentWave() == 0) return 0;
+        double half = GameConfig.NEXT_WAVE_DELAY / 2;
         if (secondsToNextWave + GameConfig.TIME_EPSILON < half) return 0;
-        return world.getModifier().earlyCallBonus(first ? ClimbConfig.FIRST_CALL : ClimbConfig.LATER_CALL);
+        return world.getModifier().earlyCallBonus(ClimbConfig.LATER_CALL);
     }
 
     /** Starts the next wave during the build phase. */
@@ -114,7 +116,7 @@ final class WaveSession {
     }
 
     private void updateStep(double dt) {
-        if (state == GameState.BUILD && autoStart) {
+        if (state == GameState.BUILD && autoStart && waves.getCurrentWave() > 0) {
             secondsToNextWave -= dt;
             if (secondsToNextWave <= GameConfig.TIME_EPSILON) {
                 startNextWave();

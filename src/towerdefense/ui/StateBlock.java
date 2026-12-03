@@ -37,14 +37,17 @@ final class StateBlock extends JComponent {
             g.drawString(state.getDisplayLabel().toUpperCase(Locale.ROOT), 0, 11);
             double remaining = world.getSecondsToNextWave();
             if (state == GameState.BUILD && remaining > 0) {
+                if (remaining == Double.POSITIVE_INFINITY) {
+                    g.drawString("Press Space to start", 0, 26);
+                    return;
+                }
                 int seconds = (int) Math.ceil(remaining - GameConfig.TIME_EPSILON);
                 g.setColor(HudStyle.dim());
                 g.drawString("Next wave in " + seconds + " s", 0, 26);
                 g.setColor(HudStyle.fill());
                 g.fillRect(0, getHeight() - 4, getWidth(), 4);
-                double total = world.getCurrentWave() == 0 ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY;
                 g.setColor(BUILD);
-                g.fillRect(0, getHeight() - 4, (int) Math.round(getWidth() * remaining / total), 4);
+                g.fillRect(0, getHeight() - 4, (int) Math.round(getWidth() * remaining / GameConfig.NEXT_WAVE_DELAY), 4);
             }
         }
     }

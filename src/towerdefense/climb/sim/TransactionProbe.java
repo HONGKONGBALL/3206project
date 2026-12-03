@@ -61,7 +61,7 @@ final class TransactionProbe {
         World world = run.getWorld();
         if (world.getState() != GameState.BUILD) return;
         double remaining = world.getSecondsToNextWave();
-        double half = (world.getCurrentWave() == 0 ? GameConfig.FIRST_WAVE_DELAY : GameConfig.NEXT_WAVE_DELAY) / 2;
+        double half = GameConfig.NEXT_WAVE_DELAY / 2;
         if (remaining > half + GameConfig.TIME_EPSILON) return;
         int gold = world.getPlayer().getGold();
         run.getCommands().enqueue(CommandAction.CALL, reason -> {

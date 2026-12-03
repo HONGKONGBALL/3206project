@@ -94,14 +94,14 @@ final class PurchaseOrderChecks {
         board.placeTower(BALLISTA, 0,5);
         assert board.getPlayer().getGold() == start - 60;
         board.startNextWave();
-        assert board.getPlayer().getGold() == start - 60 + 30;
+        assert board.getPlayer().getGold() == start - 60;
         board.update(GameConfig.STEP);
         int wallet = board.getPlayer().getGold();
         board.startNextWave();
         assert board.getPlayer().getGold() == wallet + 15;
-        int ordinary = 10 * 30 + 35 * 15;
-        int floorOne = 30 + 3 * 15;
-        assert ordinary == 825 && floorOne + 2 * (ordinary - floorOne) == 1575;
+        int ordinary = 35 * 15;
+        int floorOne = 3 * 15;
+        assert ordinary == 525 && floorOne + 2 * (ordinary - floorOne) == 1005;
     }
 
     private static void callAfter(CommandAction action) throws Exception {

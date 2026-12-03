@@ -407,15 +407,23 @@ public final class HeadlessSimulation {
 
     private static void testAutomaticWaveStart() throws IOException, ConfigFormatException {
         World world = new World(MapLoader.load(LEVEL), WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        assert world.getSecondsToNextWave() == 0;
         world.enableAutoStart();
-        int steps = (int) Math.round(GameConfig.FIRST_WAVE_DELAY / GameConfig.STEP);
-        for (int i = 1; i < steps; i++) {
-            world.update(GameConfig.STEP);
-        }
+        for (int i = 0; i < Math.round(600 / GameConfig.STEP); i++) world.update(GameConfig.STEP);
         assert world.getState() == GameState.BUILD && world.getCurrentWave() == 0;
-        assert Math.abs(world.getSecondsToNextWave() - GameConfig.STEP) < GameConfig.TIME_EPSILON;
-        world.update(GameConfig.STEP);
+        assert world.getSecondsToNextWave() == Double.POSITIVE_INFINITY;
+        world.togglePause();
+        assert world.getSecondsToNextWave() == Double.POSITIVE_INFINITY;
+        world.togglePause();
+        world.startNextWave();
         assert world.getState() == GameState.WAVE && world.getCurrentWave() == 1;
+        while (world.getState() == GameState.WAVE) world.update(GameConfig.STEP);
+        assert world.getSecondsToNextWave() == GameConfig.NEXT_WAVE_DELAY;
+        int steps = (int) Math.round(GameConfig.NEXT_WAVE_DELAY / GameConfig.STEP);
+        for (int i = 1; i < steps; i++) world.update(GameConfig.STEP);
+        assert world.getState() == GameState.BUILD && world.getCurrentWave() == 1;
+        world.update(GameConfig.STEP);
+        assert world.getState() == GameState.WAVE && world.getCurrentWave() == 2;
         System.out.println("T14 PASS");
     }
 
@@ -517,6 +525,7 @@ public final class HeadlessSimulation {
     private static void testSaveGame() throws IOException, GameException {
         GameMap map = MapLoader.load(LEVEL);
         World original = new World(map, WaveLoader.load(new File(GameConfig.WAVE_FILE)));
+        var opening = original.createSaveData();
         original.getPlayer().earn(1000);
         Tower arrow = original.placeTower(TowerType.ARROW, 0, 0);
         Tower partner = original.placeTower(TowerType.ARROW, 1, 0);
@@ -552,6 +561,9 @@ public final class HeadlessSimulation {
         finishWave(original);
         finishWave(restored);
         checkSavedWorld(original, restored);
+        restored.restore(opening);
+        restored.update(GameConfig.NEXT_WAVE_DELAY);
+        assert restored.getCurrentWave() == 0 && restored.getSecondsToNextWave() == Double.POSITIVE_INFINITY;
         System.out.println("T17 PASS");
     }
 

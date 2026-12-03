@@ -8,9 +8,11 @@
 package towerdefense.core;
 
 import java.math.BigDecimal;
+import java.util.List;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.entity.enemy.EnemyKind;
 import towerdefense.entity.enemy.EnemyType;
+import towerdefense.map.PathRoute;
 
 /** The immutable schedule for one group in one wave. */
 public final class SpawnGroup {
@@ -39,9 +41,15 @@ public final class SpawnGroup {
         this.startDelay = startDelay;
     }
 
-    /** Returns the zero-based lane shared by the preview and spawn scheduler. */
-    public int lane(int enemy, int group, int lanes) {
-        return type.isBoss() ? 0 : (enemy + group) % lanes;
+    /** Bosses use lane zero. When all routes have separate entrances, each of the first
+     * n waves uses its corresponding lane. Other spawns rotate by enemy and group index. */
+    public int lane(int enemy, int group, List<PathRoute> lanes) {
+        if (type.isBoss()) return 0;
+        int n = lanes.size();
+        if (n >= 2 && wave <= n && lanes.stream().map(route -> route.getTile(0)).distinct().count() == n) {
+            return wave - 1;
+        }
+        return (enemy + group) % n;
     }
 
     int dueTick(int member) {

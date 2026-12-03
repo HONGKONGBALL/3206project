@@ -167,7 +167,7 @@ final class FloorBoundaryChecks {
         }
         assert world.getStats().wasBossKilled() && world.getState() == GameState.VICTORY;
         assert world.getEnemies().isEmpty() && world.isSpawningFinished();
-        assert world.getStats().getEligibleGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 9 * towerdefense.climb.ClimbConfig.FLOOR_GOLD + 905 + 200 + 30 + 5 * 15;
+        assert world.getStats().getEligibleGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 9 * towerdefense.climb.ClimbConfig.FLOOR_GOLD + 905 + 200 + 5 * 15;
         int score = world.getPlayer().getScore();
         int gold = world.getPlayer().getGold();
         world.update(30);

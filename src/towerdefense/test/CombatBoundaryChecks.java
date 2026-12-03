@@ -113,7 +113,7 @@ final class CombatBoundaryChecks {
         commands.enqueue(CommandAction.SPEED, result::add);
         commands.enqueue(CommandAction.PAUSE, message -> {
             result.add(message);
-            near(countdown, w.getSecondsToNextWave());
+            assert countdown == w.getSecondsToNextWave();
             assert w.getTowerAt(0,2) == null && w.getPlayer().getGold() == wallet;
             assert w.getCurrentWave() == 0 && w.getState() == GameState.BUILD && commands.getTick() == 0;
         });

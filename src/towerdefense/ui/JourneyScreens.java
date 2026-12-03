@@ -151,6 +151,8 @@ public final class JourneyScreens {
         SwingUtilities.invokeAndWait(() -> {
             JourneyInputs.shortcut(game.screen(), "1");
             ClimbRun run = game.currentRun();
+            BorderLayout layout = (BorderLayout) game.screen().getLayout();
+            ((GamePanel) layout.getLayoutComponent(BorderLayout.CENTER)).startWave();
             while (run.getStage() == RunStage.BATTLE) game.stepBattle();
         });
         SwingUtilities.invokeAndWait(() -> {
