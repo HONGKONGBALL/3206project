@@ -1,10 +1,10 @@
 # Tower Climb balance report
 
-## Release decision · revision 8 · 3 December 2026
+## Release decision · revision 9 · 3 December 2026
 
-**Five of six mandatory checks passed. Shipment is blocked pending the real-browser progression check.** The tested game revision is `d0e3b135bf09a7c8ff89095206d9770f128d120c` on `climb-v2`. Its rebuilt bundle passes the four combat checks and the difficulty ladder. **Zero fallback hashes have six documented passes.** The tags `climb-fallback-1` through `climb-fallback-9`, including `climb-fallback-3`, identify candidates. Of 52 individual options on pack I, **30 passed, 11 failed and 11 have insufficient evidence**. The aggregate Standard row is reported separately. The separate human Knight timing test has insufficient evidence, with zero attempts.
+**Measured commit `d0e3b13` (pack I). Served tester commit `7bd73f3` (pack J, rendering only). Shipment remains blocked.** The five documented passes out of six apply to the measured pack I hash. H1–H6 use the pack J ZIP, SHA-256 `077e20c6b6802fd8db23888addecbb746fec7cdab2fe59bd1ba321aa8b387eb8`. Pack J requires its own §9 records before shipment. [Tester bundle and build](../balance/pack-r8/identity-7bd73f3/build.log) The tested game revision is `d0e3b135bf09a7c8ff89095206d9770f128d120c` on `climb-v2`. Its rebuilt bundle passes the four combat checks and the difficulty ladder. **Zero fallback hashes have six documented passes.** The tags `climb-fallback-1` through `climb-fallback-9`, including `climb-fallback-3`, identify candidates. Of 52 individual options on pack I, **30 passed, 11 failed and 11 have insufficient evidence**. The aggregate Standard row is reported separately. The separate human Knight timing test has insufficient evidence, with zero attempts.
 
-| §9 mandatory check | Status | Bundle SHA-256 prefix | Evidence on this bundle |
+| §9 mandatory check on measured pack I | Status | Measured ZIP SHA-256 prefix | Evidence on the measured hash |
 | --- | --- | --- | --- |
 | Swing game loop and headless input replay | passed | `5b08a56e946b` | Seed 0, Mill Stream through spoils. Both clocks reproduced all 928 events and all 15 accepted inputs. The four 2× boundary comparisons also matched. [Full-floor record](../balance/pack-r8/mill/mill-replay.tsv) · [Boundary ledger checksums](../balance/pack-r8/fixture-rerun.tsv) |
 | Warden terminal outcomes | passed | `5b08a56e946b` | Same-tick kill and lethal crossing gave victory. A living Warden crossing gave defeat. [Terminal events](../balance/pack-r8/combat/terminal.tsv) |
@@ -13,21 +13,28 @@
 | Shipping-interface progression | **insufficient evidence** | `5b08a56e946b` | **0 documented real-browser attempts.** The off-screen Swing journey reached all ten floors and restored the score on restart. [Attempt status](../balance/pack-r8/attempt-status.tsv) · [Supporting Swing output](../balance/pack-r8/assertions/ClimbJourney.log) |
 | Difficulty ladder | passed | `5b08a56e946b` | All 1,200 rows reproduced. Naive Knight won 2/200 with median floor 4. Competent wins were 175/128/59. [Rerun output](../balance/pack-r8/main.log) · [Seed rows](../balance/pack-r8/main.tsv.gz) |
 
-The full served-bundle SHA-256 is `5b08a56e946b0b99a0601eed6a8e8e25eadc79c4fe52926b31fea567cfe1b985`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `1e50a5cc842e0fbaeb9463797b39a831233fa64aa4ff9fb546bb8695ce969b97`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 226 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The cohort and combat reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-r8/gates.tsv) · [Retained bundle](../balance/pack-r8/identity/served-bundle.zip) · [Per-file checksums](../balance/pack-r8/identity/web-files.sha256) · [Difficulty bytecode](../balance/pack-r8/difficulty-bytecode.txt)
+The measured pack I bundle SHA-256 is `5b08a56e946b0b99a0601eed6a8e8e25eadc79c4fe52926b31fea567cfe1b985`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `1e50a5cc842e0fbaeb9463797b39a831233fa64aa4ff9fb546bb8695ce969b97`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 226 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The cohort and combat reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-r8/gates.tsv) · [Measured bundle](../balance/pack-r8/identity/served-bundle.zip) · [Per-file checksums](../balance/pack-r8/identity/web-files.sha256) · [Difficulty bytecode](../balance/pack-r8/difficulty-bytecode.txt)
+
+**All six human assessments below are OPEN (not performed).** The browser journey blocks shipment of the identified bundle. The timing and two listening checks leave their respective timing and audio assessments open. The two §2.3 checks leave map and combat-art approval open at selection. The human procedure and blank result sheet appear under “Open work before the 5 December delivery.”
+
+The measurements use the v2.13 rules. The current workspace design document is v2.15. The committed design in the served game revision is v2.14 (`git show 7bd73f3:docs/climb-design.md`). Both documentation revisions clarify the rules used here.
+
+Between the measured and served commits, four production files changed: `src/towerdefense/climb/enemy/Wraith.java` draws the optional full-opacity phase overlay; `src/towerdefense/entity/Sprite.java` loads that overlay and selects optional small icons when both dimensions are at most 32 px; `src/towerdefense/entity/enemy/Enemy.java` and `src/towerdefense/entity/enemy/EnemyAppearance.java` share the painted scale between the body and overlay. The fifth file, `src/towerdefense/test/ClimbUiChecks.java`, tests those rendering paths. Simulation logic, rules, numbers, `data/` and `assets/` are unchanged. All 31 files under `src/towerdefense/climb/sim/` matched their entries in the measured manifest. The manifest covers the entire source tree, so its overall digest changed with those five files. [Commit diff statistics](../balance/pack-r8/identity-7bd73f3/source-diff.log) · [Simulator checksum checks](../balance/pack-r8/identity-7bd73f3/simulator-check.log) · [Pack J UI check](../balance/pack-r8/identity-7bd73f3/ui-check.log)
 
 ### Directory for browser qualification
 
-The R8 tester bundle was built with `sh build-web.sh` in a scratch export of the tested commit. Its **128-file manifest** has SHA-256 `5802c1b66d43d9991029b7ce19bc28938a591e50014296692b824b1a846dfa34`. The inventory includes the pack I climb plinth at `web/assets/climb/tower_base.png`. The R7 comparison of a stale workspace directory concerned the earlier 127-file bundle. [R8 build record](../balance/pack-r8/build.log) · [Historical directory comparison](../balance/pack-r7/workspace-check.log)
+The tester ZIP was rebuilt with `sh build-web.sh` in a scratch export of `7bd73f36753be7c883cde492453aca3279aaee83`. Its **128-file manifest** has SHA-256 `bc9aaa7f63e09cdb0848811cc3c8f81e08d5f8bf1b2c02dcbeac5cc1fc87e26c`. All 226 packaged classes matched an independent compilation. Relative to pack I, only `web/game.jar` changed. Its new SHA-256 is `034bf0bf2b1d640340516d6d7711dfed1e1061507cc870dcc261c881cf34a6f3`. The packaged assets include the climb plinth and use the existing artwork for the optional small-icon and phase-overlay paths. The R7 stale-workspace comparison concerned an earlier 127-file bundle. [Tester ZIP](../balance/pack-r8/identity-7bd73f3/served-bundle.zip) · [Tester manifest](../balance/pack-r8/identity-7bd73f3/web-files.sha256) · [Build record](../balance/pack-r8/identity-7bd73f3/build.log) · [Historical workspace comparison](../balance/pack-r7/workspace-check.log)
 
 From the repository root, run the following for each browser qualification session. Serve the extracted `$handoff/web` at the printed URL. Save `handoff.log` with the attempt, including failed journeys. It identifies the exact serving directory, bundle and manifest, and records the result for every file.
 
 ```sh
 set -eu
-evidence="$PWD/balance/pack-r8/identity"
+evidence="$PWD/balance/pack-r8/identity-7bd73f3"
 handoff=$(mktemp -d)
 (
   cd "$evidence"
   shasum -a 256 -c bundle.sha256
+  echo "bc9aaa7f63e09cdb0848811cc3c8f81e08d5f8bf1b2c02dcbeac5cc1fc87e26c  web-files.sha256" | shasum -a 256 -c -
   shasum -a 256 served-bundle.zip web-files.sha256
   cd "$handoff"
   unzip -q "$evidence/served-bundle.zip"
@@ -40,11 +47,11 @@ echo "Open http://127.0.0.1:8000/ and retain $handoff/handoff.log"
 python3 -m http.server 8000 --bind 127.0.0.1 --directory "$handoff/web"
 ```
 
-The R8 handoff rehearsal verified all 128 files. The first real-browser attempt is pending. Its record must link the log from its own serving session and identify the browser/version, origin and effective seed. [Rehearsal log](../balance/pack-r8/handoff-rehearsal.log) · [Attempt register](../balance/pack-r8/attempt-status.tsv)
+The pack J handoff rehearsal verified all 128 files. The first real-browser attempt is pending. Its record must link the log from its own serving session and identify the browser/version, origin and effective seed. [Rehearsal log](../balance/pack-r8/identity-7bd73f3/handoff-rehearsal.log) · [Attempt register](../balance/pack-r8/attempt-status.tsv)
 
 ### Score persistence and music checks
 
-| Requirement | Verified off-screen | Human check |
+| Requirement | Verified off-screen on measured pack I | Human check on served pack J |
 | --- | --- | --- |
 | Browser score survives restart | Served bytecode uses relative `data/climb-scores.txt`. In the child JVM the working directory was a fixture directory named `files`, separate from the packaged resources. The Squire seed-0 journey saved a named score and read it back after restarting the controller. [Bytecode](../balance/pack-r8/bundle-paths.log) · [Child JVM setup](../src/towerdefense/test/ClimbJourney.java) · [Transcript](../balance/pack-r8/assertions/ClimbJourney.log) | **Open.** The expected CheerpJ location is `/files/data/climb-scores.txt`. In the qualification attempt, record the observed virtual file path and named score after saving, restart the served game in the same browser profile at the same origin, and record the name and score read back. |
 | Desktop audio (§7) | The rebuilt inventory contains Greenwood (`greenwood.wav`), Frostpass (`frostpass.wav`), Cinderlands (`cinder.wav`), Boss (`boss.wav`) and Camp (`camp.wav`), plus the campaign loop `battle.wav`. [WAV inventory](../balance/pack-r8/measurements.txt) | **Open.** On desktop listen to three consecutive loop joins per climb track (15 joins). Record clicks or gaps at each join. Require zero. Confirm Camp continues from its current position through spoils → camp → doors. From a summit battle, hear Boss switch to Camp on victory and again on defeat. |
@@ -54,13 +61,14 @@ The R8 handoff rehearsal verified all 128 files. The first real-browser attempt 
 
 | Question | Retained evidence |
 | --- | --- |
-| Which build and simulator ran at this revision? | [Build and class comparison](../balance/pack-r8/build.log), [served files](../balance/pack-r8/identity/web-files.sha256), [simulator sources](../balance/pack-r8/identity/source-files.sha256) |
+| Which build produced the pack I balance measurements? | [Build and class comparison](../balance/pack-r8/build.log), [measured files](../balance/pack-r8/identity/web-files.sha256), [simulator sources](../balance/pack-r8/identity/source-files.sha256) |
+| Which directory do H1–H6 use? | [Pack J ZIP](../balance/pack-r8/identity-7bd73f3/served-bundle.zip), [128 checksums](../balance/pack-r8/identity-7bd73f3/web-files.sha256), [verified extraction](../balance/pack-r8/identity-7bd73f3/handoff-rehearsal.log), [simulator comparison](../balance/pack-r8/identity-7bd73f3/simulator-check.log) |
 | What was fixed before the D4 forks ran? | [Plan](../balance/pack-d4/fork-plan.md), [42 options](../balance/pack-d4/suspects.txt), [registration hashes](../balance/pack-d4/registration.sha256) |
 | Which decisions changed? | [D4 to R8 seed-level changes](../balance/pack-r8/pair-changes.tsv), [all R8 receipts](../balance/pack-r8/forks/pairs.tsv.gz), [53-row summary](../balance/pack-r8/forks/summary.tsv) |
 | Which screens referred each option? | [Acceptance](../balance/pack-r8/acceptance-screen.tsv), [extended screen](../balance/pack-r8/extended-screen.tsv) |
 | What reproduced in the D4 clean clone? | [Execution log](../balance/pack-d4/clean-reproduction.log), [timed cohorts and forks](../balance/pack-d4/run-timings.tsv), [suite transcripts](../balance/pack-d4/assertions.tsv), [ledger hashes](../balance/pack-d4/fixture-rerun.tsv) |
 | Which historical checkpoint was verified for the handoff? | [Working-tree copy and checksum check](../balance/pack-d4/checkpoint-copy.log), [v2.7 archive](../balance/pack-d-v2.7-checkpoint.zip) |
-| What evidence supports browser qualification? | [Page module check](../balance/pack-r8/page-check.log), [six gate records](../balance/pack-r8/gates.tsv), [attempt register](../balance/pack-r8/attempt-status.tsv) |
+| What supporting evidence was collected on measured pack I? | [Page module check](../balance/pack-r8/page-check.log), [six gate records](../balance/pack-r8/gates.tsv), [attempt register](../balance/pack-r8/attempt-status.tsv) |
 
 ## Method
 
@@ -80,7 +88,7 @@ The [reproduction sequence](#reproducing-the-evidence) builds the simulator and 
 
 ## Paired-use registration
 
-R8 repeats both branches of every inherited suspect and any new referral on the current rows. Its first-eligible seed lists are calculated from the pack I cohorts. [R8 selection rule](../balance/pack-r8/selection.md)
+The fixed list of 42 suspects and the D4 fork procedures predate R8. R8 repeated those suspects and included any fresh screen referral. Its seed selection can be checked independently: for each exercised option, filter the R8 competent Knight rows to legal opportunities, sort by seed and compare the first 30 distinct seeds to its receipts. All 42 sets match; the latest seed was 1267. The R8 selection document first appears with the results in `f1b2135`. Separate advance registration of that document and of the R8 referral rule is unverified. [Seed check](../balance/pack-r8/analyse.py) · [R8 selection rule](../balance/pack-r8/selection.md)
 
 **Historical preregistration is unverified.** The retained D, D2 and D3 commits contain the plans alongside their results. They establish the methods and seed ceilings, but do not establish that the suspect lists, economic use actions or extensions were registered before their outcomes. D2 used seeds through 4199 and D3 through 6199. D2 selected Ballista, Tesla Coil, Venom Spire, Standard Bombard, Siege Bolt, Deep Freeze, Napalm and Cluster after the D option results, and refined Scrap Dealer after its pilot. D3 selected the four unresolved masteries and Frostbite Spire after the D2 results. D3 assembled its common comparison list after screening the ladder-qualified candidates. Repeater was the addition to the 41 exercised D2 rows. The historical D4 main or combined acceptance screen referred 39 options. War Drums, Tithe and Lingering Venom came from earlier comparisons. The archived D4 screen records those historical trial origins.
 
@@ -198,7 +206,7 @@ The act-II price hypothesis remains open. D3 trial 1 as a whole changed Ballista
 
 ## Pack D3 tuning history
 
-The candidate rankings and paired counts in this section are the historical D3 measurements. The D4 rerun below supplies the release verdicts.
+The candidate rankings and paired counts in this section are the historical D3 measurements. D4 is the historical comparator correction (34 passed, 8 failed, 10 insufficient). The current R8 runner verdicts are 30 passed, 11 failed and 11 insufficient. [Historical D4 comparator](../balance/pack-d4/paired-summary.tsv) · [Current R8 verdicts](../balance/pack-r8/forks/summary.tsv)
 
 Batch wall times for D3 trials 1–4 are **historically reported** in the D3 report at commit `621fafb`. [D3 report, trial table](https://github.com/HONGKONGBALL/3206project/blob/621fafb565f19f88efdaafb5bebf6a58fd1b39e3/docs/climb-balance-report.md#pack-d3-tuning-history)
 
@@ -428,6 +436,8 @@ Standard Bombard, Brittle and Plague previously passed. Their R8 gameplay decisi
 | Apprentice | 30/30 | 30/30 | 30 | passed |
 | Master Smith | 30/30 | 30/30 | 30 | passed |
 
+**Ember Purse passes the numerical economic test.** Exclusive wins were 3/2, other gameplay decisions 12/7 and spend-only decisions 4/2, giving 19/11 decisions, an exclusive-win gap of one and 27 matched uses. Across 52 individual options the numerical criteria give 31 passed, 11 failed and 10 insufficient. The runner’s additional transaction-identity check moves Ember Purse to insufficient evidence, producing the reported **30/11/11**. [R8 totals by option](../balance/pack-r8/forks/summary.tsv) · [Runner decision order](../src/towerdefense/climb/sim/PairVerdict.java)
+
 Ember Purse has 30 completed forks and 27 matched uses. On seed 3 the take branch lost before settlement. The hold branch settled floor 3 wave 4 for 18 shards and eventually won. Two other pairs had no use on either side. The runner records one transaction mismatch and leaves the economic verdict open.
 
 On seed 0 the Quartermaster Ballista at (12,6) cost 0/60 gold. Scrap Dealer sold at (16,4) for 60/42 and both branches spent 60 to rebuild at (4,3). Apprentice paid 22/45 for Siege Bolt at (16,4). Master Smith paid 0/60 to fuse Railgun there with Tesla at (15,4). Prices are take/hold. [Transaction receipts](../balance/pack-r8/forks/pairs.tsv.gz)
@@ -507,13 +517,81 @@ The first victorious main competent Knight seed was 0. It entered Spire Gate thr
 
 ## Open work before the 5 December delivery
 
-**1. Qualify the served build first.** All four assertion-enabled suites passed on this revision. At M3 the lead should follow [the extraction and manifest check](#directory-for-browser-qualification), serve that verified directory, begin with a fresh score table and record one real-browser journey from title and difficulty selection through doors, battle, spoils, camp, every act transition and summit victory. Start a normal browser session and record the effective seed displayed by the game for each attempt. The owner or group member should record the tester, browser/version, seed, date, bundle and candidate hashes, checkpoints reached, input and music observations, final result, entered name and the score seen after restart. Exercise mouse and keyboard, record the score-path and playback observations specified above, enter a qualifying name, return to title, restart and verify the saved score. Retain every attempt and link the completed journey to the shipping-interface gate. If a different bundle is selected, apply §9 to that hash and rerun its shipping journey. At M3 close, record the first fallback hash with six passes. If none qualifies, record zero qualified fallbacks and keep shipment blocked. [Current gate records](../balance/pack-r8/gates.tsv) · [Four suite transcripts](../balance/pack-r8/assertions.tsv)
+### 1. Human-only gates: procedure and result sheet
 
-**2. Time human Knight attempts before M4 content lock.** Status **insufficient evidence**, with **0 documented attempts and 0 documented winning seeds**. The testers are the project owner and one group member. A proposed booking is **4 December, 14:00–16:00 China Standard Time (UTC+8)**. The lead must confirm the booking and content-lock time. Open the retained launcher with **`?seed=0`, `?seed=1`, then `?seed=2`, `?seed=3`, …** in order across testers. Record the effective seed alongside the URL. Keep every attempt until there are wins on at least two distinct seeds or the reserved window closes. Let the testers use 2× freely. [Attempt register status](../balance/pack-r8/attempt-status.tsv)
+**H1–H6 are OPEN.** The R8 attempt register records zero browser journeys, timed attempts and listening sessions. The two §2.3 visual assessments also await their first human observation. The project owner or a group member performs each check. For H6 a second person prepares and marks the frames, keeping the answer key private until the reviewer submits answers. Only human observations may populate the sheet. [Attempt register](../balance/pack-r8/attempt-status.tsv) · [Art criteria](climb-design.md#23-art)
 
-For each attempt record the tester, seed, bundle hash, result, floor reached and wall-clock entry into difficulty selection and the result screen. Per floor record disjoint countdown/build, active combat, choice and pause durations, timestamp each speed change and assign each transition to its incoming screen. Sum difficulty, door, spoils, blueprint and camp time per run. Report losses separately. Across **all wins** take the median total including pauses (target **25–35 min**) and the median of the per-run choice sums (**8–12 min**). For an even count use the mean of the middle two. At window close, fewer than two winning seeds leaves the human test at insufficient evidence. [Timing protocol](climb-design.md#112-balance-report-acceptance)
+**Common setup for H1–H6.** Use the [directory extraction and checksum commands](#directory-for-browser-qualification) from the repository root. Use the 128-file pack J tester ZIP SHA-256 `077e20c6b6802fd8db23888addecbb746fec7cdab2fe59bd1ba321aa8b387eb8`, served-file manifest SHA-256 `bc9aaa7f63e09cdb0848811cc3c8f81e08d5f8bf1b2c02dcbeac5cc1fc87e26c` and candidate stat manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. Keep the server running. For the commands below, set `web` in a second terminal to the absolute “Verified serving directory” printed in `handoff.log`. Keep that log with the results. The planned configuration is macOS, Chrome at 100% zoom with a 1280 × 800 CSS-pixel viewport, and the game's native 1000 × 480 content area (800 × 480 map). For desktop use Temurin 21 and the same native game size. Record actual OS/browser or Java versions, viewport, zoom and audio output. Use a separate evidence directory per session and save its path in the sheet.
 
-**3. Bound retuning by the rules cutoff.** Use the earlier of M3 close (4 December midday) and M4 content lock minus the confirmed human window and the measured main, supplemental and paired rerun allowance. R8 took 42.939 s for the main cohort, 333.987 s for the supplemental cohort and 224.21 s for all pairs on eight workers (601.14 s, about 10 minutes in sequence). Allow time for build, fixture verification and host contention. The precise cutoff depends on the lead’s confirmed clock times. Keep the selected candidate available for the two outstanding play sessions. [R8 main](../balance/pack-r8/main.log) · [R8 supplemental](../balance/pack-r8/supplemental.log) · [R8 forks](../balance/pack-r8/pairs.log)
+1. **H1 · Browser journey and score restart (§9, shipment).** Open `http://127.0.0.1:8000/` in a fresh persistent Chrome profile. Confirm a fresh score table. Use the title and difficulty controls, note the displayed seed, use both keyboard and mouse, enable the page Music control and confirm audible cue changes. Play the same run through doors, battles, spoils, camp, all three act transitions and summit victory. Enter a qualifying name, return to title, close and reopen the game at the same origin in the same profile, then read the score table. Record all attempts, checkpoint times, inputs, cues, seed, result, saved name/score, observed virtual file location (expected `/files/data/climb-scores.txt`) and the readback. Pass on one complete witnessed journey with correct controls, fallback playback and the same named score after restart. Record a reproducible malfunction as FAIL. A loss or interrupted run stays in the log and leaves qualification open until the journey is covered.
+2. **H2 · Human Knight timing (§11.2 test 6).** The proposed owner/group-member booking is 4 December, 14:00–16:00 China Standard Time (UTC+8), subject to lead confirmation before content lock. Start at `http://127.0.0.1:8000/?seed=0`, then use `?seed=1`, `?seed=2` and successive integers across testers. Select Knight, confirm the displayed seed and allow 2× freely. Time every attempt from entry into difficulty selection to the result. Record per floor disjoint countdown/build, active combat, choice and pause times, each speed change, final floor and outcome. Assign transitions to the incoming screen. Keep losses separately. Stop at two distinct winning seeds or window close. Across **all wins**, compute median total time including pauses and median per-run sum on difficulty, doors, spoils, blueprints and camp. Average the middle two for an even count. Pass with two or more distinct winning seeds and both medians within 25–35 and 8–12 minutes respectively, inclusive. With enough wins an out-of-band median fails. Fewer winning seeds leaves timing open.
+3. **H3 · Desktop listening (§7, desktop audio approval).** Run `(cd "$web" && java -jar game.jar)` on macOS with audio enabled. In play, hear Greenwood, Frostpass, Cinderlands, Boss and Camp through three consecutive loop joins **each**. Record each join, track, time and any click or gap. Confirm Camp continues from its current position through spoils → camp → doors. From summit battle hear Boss switch to Camp on victory and separately on defeat. Pass when all 15 joins are free of audible clicks and gaps, both Camp transitions continue uninterrupted and both result cues switch correctly. Any observed breach fails.
+4. **H4 · Browser listening (§7, browser audio approval).** Open `http://127.0.0.1:8000/` and enable the page Music button. Repeat the entire H3 procedure through the browser fallback. Keep a separate 15-join log, both continuity checks and both summit outcomes, linked to the relevant browser attempts. Apply the same pass/fail criteria to this output. A missing track or outcome leaves coverage open. [Packaged track inventory](../balance/pack-r8/measurements.txt)
+5. **H5 · Seven-map legibility (§2.3, painting approval).** Use the preparation commands below. For each map, view the 800 × 480 composite with its matching guide overlaid, then hide the guide. At native size identify every entrance, road, base and build site. Save the guide-on and guide-off images, map name, attempt number and coordinates of every error. Separately compare the painting’s exported five-class tile mask against all 240 cells of its source map. The map-derived guide supplies the reference for that comparison; the art owner must supply the independent painting mask. Pass a map only with 240 matching cells and complete unaided legibility. A mismatch or misidentification returns that painting for revision. After two failed painting reviews the map uses the program-drawn biome tiles. The assessment passes when all seven selected map treatments meet the criteria. Missing inputs leave the affected map open.
+6. **H6 · Combat-state identification (§2.3, combat-art approval).** Use the four `readability-*.png` frames prepared below, one each from Greenwood, Frostpass, Cinderlands and the summit. Display at 1000 × 480, giving 40 px per tile. The preparer marks actors with neutral numbers and retains a separate key from the staged scene. The reviewer names each marked actor and its state unaided, including shield up/down, Wraith solid/phased, a Champion, a frozen tower and **both** members of the overlapping pair. Save the numbered frames, verbatim answers and subsequently revealed key. Pass only if every required actor and state is correctly identified. A wrong identification fails and returns combat readability to art review. Incomplete coverage stays open. [Staged actor key for the preparer](../src/towerdefense/test/ClimbShotReadability.java)
+
+**Art inputs for H5 and H6.** From the repository root with `web` set as above, the preparer runs the following in scratch. It uses the served pack J source for the gallery driver and the verified JAR and assets for rendering.
+
+```sh
+set -eu
+art=$(mktemp -d)
+git archive 7bd73f36753be7c883cde492453aca3279aaee83 src | tar -x -C "$art"
+mkdir "$art/classes" "$art/maps"
+find "$art/src" -name '*.java' > "$art/sources"
+javac --release 21 -d "$art/classes" @"$art/sources"
+(cd "$web" && java -Djava.awt.headless=true -cp "game.jar:$art/classes"   towerdefense.test.ClimbShots "$art/frames")
+cat > "$art/MapSheets.java" <<'GUIDES'
+import java.nio.file.*;
+import java.awt.*;
+import java.awt.image.*;
+import javax.imageio.ImageIO;
+import towerdefense.io.MapLoader;
+class MapSheets {
+    public static void main(String[] args) throws Exception {
+        for (var file : Files.newDirectoryStream(Path.of("data/maps/climb"), "*.txt")) {
+            var id = file.getFileName().toString().replace(".txt", "");
+            var map = MapLoader.loadClimb(file.toFile());
+            MapLoader.loadPaintings(Path.of("assets/backgrounds").toFile(), file.toFile(), map);
+            var image = new BufferedImage(800, 480, BufferedImage.TYPE_INT_RGB);
+            var g = image.createGraphics();
+            map.render(g); map.renderForeground(g);
+            var dir = Path.of(args[0]);
+            ImageIO.write(image, "png", dir.resolve(id + "-composite.png").toFile());
+            var grid = Files.readAllLines(file);
+            for (int y = 0; y < 12; y++) for (int x = 0; x < 20; x++) {
+                g.setColor(Color.WHITE); g.fillRect(40*x+12,40*y+10,16,19);
+                g.setColor(Color.BLACK); g.drawString(grid.get(y).substring(x,x+1),40*x+16,40*y+24);
+            }
+            g.dispose();
+            ImageIO.write(image, "png", dir.resolve(id + "-guide-on.png").toFile());
+        }
+    }
+}
+GUIDES
+(cd "$web" && java -Djava.awt.headless=true -cp game.jar "$art/MapSheets.java" "$art/maps")
+echo "Review inputs: $art/maps and $art/frames"
+```
+
+Pair the composite and guide-on files for `mill_stream`, `old_crossroads`, `frozen_lake`, `twin_passes`, `lava_switchback`, `caldera_fork` and `spire_gate`. The five guide codes are `.` buildable, `X` scenery, `#` road, `S` entrance and `B` base. The gallery exports double-size frames. Display the full frames at half their exported dimensions for H6. Retain the prepared inputs with the human session.
+
+**Result sheet.** Copy a row for each attempt or platform session. Leave the result empty while coverage is insufficient, and record the missing evidence in Notes. At M4 record the timing, audio and visual dispositions alongside the six §9 release checks. H1 is the required shipping-interface check. Keep the art dispositions with the M4 selection record, including any returned painting or fallback tile treatment.
+
+| Gate ID | Tester | Date | Bundle SHA-256 | Result (PASS/FAIL) | Evidence path | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| H1 | | | | | | |
+| H2 | | | | | | |
+| H3 | | | | | | |
+| H4 | | | | | | |
+| H5 | | | | | | |
+| H6 | | | | | | |
+
+### 2. Release selection and rerun allowance
+
+At M3 close, record the first fallback hash with six passes. If none qualifies, shipment remains blocked. For a different selected bundle, verify its four combat passes and ladder pass and rerun its shipping journey on that hash. [Measured pack I gate records](../balance/pack-r8/gates.tsv)
+
+The measured sequential simulation subtotal on eight workers is **683.265 s (about 11 min 23 s)**: 42.939 s main + 333.987 s supplemental + 224.210 s paired + 82.129 s main repeat in `fixtures.sh`. Add build time, remaining fixtures, analysis and contingency for host contention before the lead fixes the cutoff. Use the earlier of M3 close (4 December midday) and M4 content lock minus that full allowance and the confirmed human window. [Main](../balance/pack-r8/main.log) · [Supplemental](../balance/pack-r8/supplemental.log) · [Pairs](../balance/pack-r8/pairs.log) · [Main repeat](../balance/pack-r8/main-repeat.log) · [Fixture sequence](../balance/pack-r8/fixtures.sh)
+
+Ember Purse remains open for the transaction mismatch despite meeting the economic numerical criteria. The ten short observational rows plus Ember Purse account for the eleven insufficient-evidence options in the runner totals. [Economic use](#economic-use)
 
 Use the R8 option table to select failed forks for inspection while the rules window is open. For a one-sided result, inspect the first divergent wave, receiver coverage and affordable alternatives. For short rows, count legal opportunities by carrier or recipe. A numerical change needs a new candidate, new hashes, affected pairs, both screens, main cohorts and §9 checks before selection. At cutoff record each measured failure and short denominator on the selected hash. The proposed Ballista mastery retune and other §12 experiments belong to post-release work.
 
