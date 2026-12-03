@@ -82,12 +82,12 @@ python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$
 
 | Map | Act | Shape | Lane lengths | Buildable | Near | Double | What it asks of the player |
 |---|---|---|---|---|---|---|---|
-| Mill Stream | I | three-pass snake | 57 | 139 | 138 | 75 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
-| Old Crossroads | I | west and north entrances merge at (10,6) | 29 / 25 | 112 | 86 | 31 | Cover two approaches early; the shared 16 steps after the junction are the kill zone. Build at (11,6), one tile east of the junction. The 2 × 2 shrine occupies columns 11–12 and rows 4–5. Its nearest cell is (11,5). |
-| Frozen Lake | II | inward spiral | 72 | 65 | 65 | 50 | The longest road and the fewest tiles. The lake limits building space, but 50 of the 65 sites cover separate passes. Choose which rings to cover. |
-| Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 89 | 89 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
-| Lava Switchback | III | tight zigzag | 34 | 89 | 78 | 11 | Short. Lava leaves small islands inside the bends; long-range and area towers are worth more than numbers. |
-| Caldera Fork | III | fork at (4,5), rejoin at (13,5) | 28 / 30 | 85 | 73 | 22 | On the twelve ridge sites (columns 6–11, rows 5–6), six cover both exclusive branches at 3.5. Sites (7,6) and (10,6) need √13. Only (8,5), (9,5), (8,6) and (9,6) need 4.0. |
+| Mill Stream | I | three-pass snake | 57 | 131 | 130 | 68 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
+| Old Crossroads | I | west and north entrances merge at (10,6) | 29 / 25 | 106 | 80 | 29 | Cover two approaches early; the shared 16 steps after the junction are the kill zone. Build at (11,6), one tile east of the junction. The 2 × 2 shrine occupies columns 11–12 and rows 4–5. Its nearest cell is (11,5). |
+| Frozen Lake | II | inward spiral | 72 | 64 | 64 | 49 | The longest road and the fewest tiles. The lake limits building space, but 49 of the 64 sites cover separate passes. Choose which rings to cover. |
+| Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 87 | 87 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
+| Lava Switchback | III | tight zigzag | 34 | 77 | 66 | 11 | Short. Lava leaves small islands inside the bends; long-range and area towers are worth more than numbers. |
+| Caldera Fork | III | fork at (4,5), rejoin at (13,5) | 28 / 30 | 78 | 66 | 22 | On the twelve ridge sites (columns 6–11, rows 5–6), six cover both exclusive branches at 3.5. Sites (7,6) and (10,6) need √13. Only (8,5), (9,5), (8,6) and (9,6) need 4.0. |
 | Spire Gate | Summit | two lanes into a double-wide causeway (rows 5–6) | 23 / 24 | 102 | 77 | 44 | The shortest road. Build tiles line both sides of the causeway; there is no time to recover from a leak. |
 
 The ten Twin Passes bank and finish sites are (4,4), (5,4), (6,4), (12,7), (13,7), (14,7), (15,4), (16,3), (16,4) and (16,7). On Caldera Fork, (6,5) is √5 tiles from each exclusive branch.

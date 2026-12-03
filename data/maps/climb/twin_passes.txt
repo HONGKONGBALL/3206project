@@ -1,5 +1,5 @@
 XXXXXX..XXXXX.XXXXXX
-........XXXXX.....XX
+XX......XXXXX.....XX
 S#######.....#####XX
 XXX....#.....#...#XX
 XXX....#######...#XX

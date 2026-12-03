@@ -69,8 +69,8 @@ final class BattleInteractionChecks {
     private static void inventory() throws Exception {
         try (BattleUiFixture ui = new BattleUiFixture("old_crossroads", List.of(Relic.values()))) {
             assert ui.map().cursorTile().equals(new Point(0, 3));
-            Tower tower = ui.world().placeTower(TowerType.BALLISTA, 0, 2);
-            ui.tile(0, 2);
+            Tower tower = ui.world().placeTower(TowerType.BALLISTA, 2, 2);
+            ui.tile(2, 2);
             ui.side().refresh();
             ClimbTowerCard card = ui.towerCard();
             assert card.isVisible() && ui.map().getSelectedTower() == tower;
@@ -82,7 +82,7 @@ final class BattleInteractionChecks {
             assert ui.message().contains(Relic.GIANTS_RIME.getDescription()) : ui.message();
             ui.click(ui.button("Close inventory"));
             assert card.isVisible() && !inventory.isVisible();
-            assert ui.map().getSelectedTower() == tower && ui.map().cursorTile().equals(new Point(0, 2));
+            assert ui.map().getSelectedTower() == tower && ui.map().cursorTile().equals(new Point(2, 2));
         }
     }
 
