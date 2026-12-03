@@ -106,7 +106,7 @@ public final class JourneyScreens {
         require(game.screen() instanceof TitlePanel, "Expected title");
         cue.accept(GameConfig.BATTLE_TRACK);
         JourneyInputs.layout(game);
-        JourneyInputs.clickButton(game.screen(), "Tower Climb");
+        JourneyInputs.clickButton(game.screen(), "Start Game");
         require(game.screen() instanceof ChoicePanel, "Expected difficulty cards");
         cue.accept("camp");
         JourneyInputs.shortcut(game.screen(), Integer.toString(level.ordinal() + 1));

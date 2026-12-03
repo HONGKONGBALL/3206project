@@ -9,7 +9,7 @@
 > java -cp bin towerdefense.Main
 > ```
 >
-> Windows 用户请用下方 **Build and run** 中的 cmd 命令。标题画面按 Enter 或 C 进入 Tower Climb。选择难度和门后，点击草地建塔，按空格开波。Esc 暂停，F 切换速度。
+> Windows 用户请用下方 **Build and run** 中的 cmd 命令。标题画面点击 **Start Game** 或按 Enter 开始游戏。选择难度和门后，点击草地建塔，按空格开波。Esc 暂停，F 切换速度。
 
 Defend the base across ten floors in Tower Climb. Choose doors, build towers, and spend shards at camp between floors.
 
@@ -54,7 +54,7 @@ The **Music** button below the game starts or pauses the browser’s audio loop.
 
 ## How to play
 
-Click **Tower Climb** or press **Enter** or **C**. Choose a difficulty, then a door. To replay a seed, launch with `java -cp bin towerdefense.Main --climb-seed 37`.
+Click **Start Game** or press **Enter**. Choose a difficulty, then a door. To replay a seed, launch with `java -cp bin towerdefense.Main --climb-seed 37`.
 
 Click grass and choose an unlocked blueprint to build. Select an existing tower to upgrade, change targeting, sell, or inspect a fusion recipe. Arrow keys move the cursor and **Enter** selects. **Space** calls the first wave and can call later waves early for bonus gold. **Esc** closes a map menu or pauses the battle. **F** changes speed, **I** opens the run inventory, and **B** toggles desktop music.
 
