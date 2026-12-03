@@ -33,9 +33,9 @@ public final class Door {
         gold = omen == Omen.LEAN_COFFERS ? base * ClimbConfig.LEAN_PERCENT / ClimbConfig.FULL_PERCENT : base;
     }
 
-    /** Draws the omens first, then deals complete map assignments until each act map appears. */
+    /** Deals the ordinary three doors before drawing Cartographer's extra destination. */
     public static List<Door> deal(int floor, Modifier rules, Random random) {
-        int count = rules.doorCount(RunConfig.DOORS);
+        int count = RunConfig.DOORS;
         List<Omen> pool = new ArrayList<>(Arrays.asList(Omen.values()));
         List<Omen> omens = new ArrayList<>();
         pool.remove(Omen.CALM);
@@ -49,6 +49,11 @@ public final class Door {
         } while (!drawn.containsAll(maps));
         List<Door> doors = new ArrayList<>();
         for (int slot = 0; slot < count; slot++) doors.add(new Door(drawn.get(slot), omens.get(slot), floor, rules));
+        if (rules.doorCount(count) > count) {
+            Omen omen = pool.remove(random.nextInt(pool.size()));
+            String map = maps.get(random.nextInt(maps.size()));
+            doors.add(new Door(map, omen, floor, rules));
+        }
         return List.copyOf(doors);
     }
 

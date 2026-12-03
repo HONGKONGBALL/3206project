@@ -14,7 +14,9 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
@@ -42,7 +44,7 @@ public final class MapLoader {
      */
     public static GameMap load(File file) throws IOException, ConfigFormatException {
         MapLoader loader = new MapLoader(file);
-        loader.readTerrain();
+        loader.readTerrain(false);
         if (loader.routes.isEmpty()) {
             if (loader.entrances.size() > 1) throw loader.error(loader.entrances.get(1).y, "Duplicate spawn S.");
             return new GameMap(loader.tiles, loader.traceRoute());
@@ -53,7 +55,7 @@ public final class MapLoader {
     /** Loads a climb map and requires the explicit lane declarations for this mode. */
     public static GameMap loadClimb(File file) throws IOException, ConfigFormatException {
         MapLoader loader = new MapLoader(file);
-        loader.readTerrain();
+        loader.readTerrain(true);
         if (loader.routes.isEmpty()) throw loader.error(GameConfig.MAP_ROWS, "Missing route: declaration.");
         return new GameMap(loader.tiles, loader.routes);
     }
@@ -80,7 +82,7 @@ public final class MapLoader {
         return image;
     }
 
-    private void readTerrain() throws IOException, ConfigFormatException {
+    private void readTerrain(boolean climb) throws IOException, ConfigFormatException {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             for (int row = 0; row < tiles.length; row++) {
                 String line = reader.readLine();
@@ -95,9 +97,13 @@ public final class MapLoader {
             if (base == null) {
                 throw error(tiles.length - 1, "Missing base B.");
             }
+            Set<List<Point>> lanes = new HashSet<>();
             String line;
             while ((line = reader.readLine()) != null) {
-                routes.add(readRoute(line, tiles.length + routes.size()));
+                int row = tiles.length + routes.size();
+                List<Point> path = readRoute(line, row);
+                if (climb && !lanes.add(path)) throw error(row, "Duplicate lane.");
+                routes.add(new PathRoute(path));
             }
         }
         if (!routes.isEmpty()) {
@@ -127,7 +133,7 @@ public final class MapLoader {
         }
     }
 
-    private PathRoute readRoute(String line, int row) throws ConfigFormatException {
+    private List<Point> readRoute(String line, int row) throws ConfigFormatException {
         if (!line.startsWith("route:")) {
             throw error(row, "Expected a route: line.");
         }
@@ -161,7 +167,7 @@ public final class MapLoader {
                 throw error(row, "Interior route tile must be # at " + point.x + "," + point.y);
             }
         }
-        return new PathRoute(path);
+        return path;
     }
 
     private Point waypoint(String word, int row) throws ConfigFormatException {

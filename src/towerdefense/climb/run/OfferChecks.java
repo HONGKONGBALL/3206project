@@ -7,6 +7,7 @@
  */
 package towerdefense.climb.run;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -19,7 +20,7 @@ public final class OfferChecks {
     private OfferChecks() { }
 
     /** Runs 1,000 reproducible draws and the exhausted-pool and reroll fixtures. */
-    public static void run() {
+    public static void run() throws ReflectiveOperationException {
         doors();
         spoils();
         camp();
@@ -27,6 +28,16 @@ public final class OfferChecks {
     }
 
     private static void doors() {
+        RunInventory fixture = new RunInventory(Difficulty.KNIGHT);
+        for (int count = 3; count <= 4; count++) {
+            if (count == 4) fixture.acquire(Relic.CARTOGRAPHER);
+            List<Door> cards = Door.deal(2, fixture.rules(), RunConfig.Stream.DOORS.draw(0, 2, 0));
+            assert cards.size() == count;
+            assert cards.get(0).getMapName().equals("Old Crossroads") && cards.get(0).getOmen() == Omen.CALM;
+            assert cards.get(1).getMapName().equals("Mill Stream") && cards.get(1).getOmen() == Omen.HORDE;
+            assert cards.get(2).getMapName().equals("Mill Stream") && cards.get(2).getOmen() == Omen.CHAMPIONS;
+            if (count == 4) assert cards.get(3).getMapName().equals("Mill Stream") && cards.get(3).getOmen() == Omen.SWIFT;
+        }
         for (long seed = 0; seed < 1000; seed++) {
             RunInventory inventory = new RunInventory(Difficulty.KNIGHT);
             if (seed % 2 == 0) inventory.acquire(Relic.CARTOGRAPHER);
@@ -35,7 +46,7 @@ public final class OfferChecks {
                 assert cards.size() == (seed % 2 == 0 ? 4 : 3);
                 assert cards.get(0).getOmen() == Omen.CALM;
                 assert cards.stream().map(Door::getOmen).distinct().count() == cards.size();
-                assert cards.stream().map(Door::getMapName).distinct().count() == (floor == 10 ? 1 : 2);
+                assert cards.stream().limit(3).map(Door::getMapName).distinct().count() == (floor == 10 ? 1 : 2);
             }
         }
         System.out.println("C76 PASS");
@@ -104,7 +115,7 @@ public final class OfferChecks {
         System.out.println("C78 PASS");
     }
 
-    private static void exhausted() {
+    private static void exhausted() throws ReflectiveOperationException {
         RunInventory pack = new RunInventory(Difficulty.KNIGHT);
         for (Relic relic : Relic.values()) pack.acquire(relic);
         for (TowerType type : RunConfig.BLUEPRINTS) pack.unlock(type);
@@ -117,6 +128,33 @@ public final class OfferChecks {
         assert OfferDeck.spoils(pack.relics(), pack.unlocked(), true, new Random(1)).isEmpty();
         assert OfferDeck.blueprints(RunConfig.STARTERS, 2, new Random(1)).size() == 2;
         assert OfferDeck.blueprints(pack.unlocked(), 2, new Random(1)).isEmpty();
+        ClimbRun run = ClimbRun.simulation(Difficulty.KNIGHT, 0);
+        Field inventoryField = ClimbRun.class.getDeclaredField("inventory");
+        inventoryField.setAccessible(true);
+        RunInventory last = (RunInventory) inventoryField.get(run);
+        for (Relic relic : Relic.values()) if (relic != Relic.WHETSTONE) last.acquire(relic);
+        for (TowerType type : RunConfig.BLUEPRINTS) last.unlock(type);
+        last.credit(3);
+        int[] draws = {0};
+        Camp camp = new Camp(last, new Random(0) {
+            @Override
+            protected int next(int bits) { draws[0]++; return super.next(bits); }
+        });
+        Field campField = ClimbRun.class.getDeclaredField("camp");
+        campField.setAccessible(true);
+        campField.set(run, camp);
+        Field stageField = ClimbRun.class.getDeclaredField("stage");
+        stageField.setAccessible(true);
+        stageField.set(run, RunStage.CAMP);
+
+        CampOffer first = camp.getOffer(0).orElseThrow();
+        assert first.getRelic() == Relic.WHETSTONE && camp.getOffer(1).isEmpty() && camp.getOffer(2).isEmpty();
+        draws[0] = 0;
+        assert !camp.canReroll();
+        run.reroll();
+        assert run.getShards() == 3 && draws[0] == 0;
+        assert camp.getOffer(0).orElseThrow() == first && camp.getOffer(1).isEmpty() && camp.getOffer(2).isEmpty();
+        assert run.getCommands().getHistory().stream().noneMatch(cmd -> cmd.getAction() == CommandAction.REROLL);
         System.out.println("C79 PASS");
     }
 }

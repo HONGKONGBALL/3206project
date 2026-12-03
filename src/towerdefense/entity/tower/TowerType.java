@@ -107,6 +107,11 @@ public enum TowerType {
         return range;
     }
 
+    /** Returns the plinth drawn beneath this turret. */
+    public Sprite getBaseSprite() {
+        return isClimb() ? Sprite.CLIMB_TOWER_BASE : Sprite.TOWER_BASE;
+    }
+
     /** Returns the rotating turret image. */
     public Sprite getTurretSprite() {
         return turretSprite;

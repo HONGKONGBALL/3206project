@@ -11,7 +11,6 @@ import java.awt.Graphics2D;
 import java.util.function.LongSupplier;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
-import towerdefense.entity.Sprite;
 import towerdefense.entity.tower.TowerType;
 
 /** The tower choices for an empty tile. */
@@ -39,7 +38,7 @@ final class BuildMenu extends MapMenu<TowerType> {
 
     @Override
     void drawIcon(Graphics2D g, TowerType type) {
-        Sprite.TOWER_BASE.draw(g, 0, -3.0 / GameConfig.TILE_SIZE, 0, 0.52);
+        type.getBaseSprite().draw(g, 0, -3.0 / GameConfig.TILE_SIZE, 0, 0.52);
         type.getTurretSprite().draw(g, 0, -3.0 / GameConfig.TILE_SIZE, 0, 0.52);
     }
 

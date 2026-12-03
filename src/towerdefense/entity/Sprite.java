@@ -62,6 +62,7 @@ public enum Sprite {
     BLOCKED_0("blocked_0.png"), BLOCKED_1("blocked_1.png"), BLOCKED_2("blocked_2.png"),
     SPAWN("spawn.png"), BASE("base.png"),
     TOWER_BASE("tower_base.png"),
+    CLIMB_TOWER_BASE("climb/tower_base.png"),
     TURRET_ARROW("turret_arrow.png"), TURRET_CANNON("turret_cannon.png"), TURRET_ICE("turret_ice.png"),
     ENEMY_GRUNT("enemy_grunt.png"), ENEMY_RUNNER("enemy_runner.png"),
     ENEMY_TANK("enemy_tank.png"), ENEMY_BOSS("enemy_boss.png"),

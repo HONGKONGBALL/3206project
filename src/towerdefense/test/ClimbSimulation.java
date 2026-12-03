@@ -111,7 +111,7 @@ public final class ClimbSimulation {
         Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
         Graphics2D g = new BufferedImage(800, 480, BufferedImage.TYPE_INT_ARGB).createGraphics();
         for (int m = 0; m < names.length; m++) {
-            GameMap level = MapLoader.load(new File(MAPS, names[m] + ".txt"));
+            GameMap level = MapLoader.loadClimb(new File(MAPS, names[m] + ".txt"));
             assert level.getLanes().size() == lengths[m].length;
             World world = new World(level, List.of());
             for (int i = 0; i < lengths[m].length; i++) {
@@ -134,6 +134,8 @@ public final class ClimbSimulation {
     private void malformed() throws Exception {
         List<String> original = Files.readAllLines(new File(MAPS, "mill_stream.txt").toPath());
         String route = original.get(12);
+        reject(original, 13, route, "Duplicate lane");
+        reject(original, 13, route.replace("(17,1)", "(8,1) (17,1)"), "Duplicate lane");
         reject(original, 12, route.replace("(17,1)", "(17,2)"), "Diagonal");
         reject(original, 12, route.replace("(0,1)", "(1,1)"), "start on S");
         reject(original, 12, route.replace("(19,9)", "(18,9)"), "end on B");
@@ -154,13 +156,15 @@ public final class ClimbSimulation {
 
     private void reject(List<String> rows, int index, String replacement, String reason) throws Exception {
         List<String> copy = new ArrayList<>(rows);
-        copy.set(index, replacement);
+        if (index == rows.size()) copy.add(replacement);
+        else copy.set(index, replacement);
         Path file = Files.createTempFile("climb-map-", ".txt");
         try {
             Files.write(file, copy);
-            MapLoader.load(file.toFile());
+            MapLoader.loadClimb(file.toFile());
             throw new AssertionError(reason);
         } catch (ConfigFormatException ex) {
+            if (index == rows.size()) assert ex.getLine() == index + 1 : ex.getMessage();
             assert ex.getMessage().contains(reason) && ex.getFileName().equals(file.getFileName().toString())
                     : ex.getMessage();
         } finally {

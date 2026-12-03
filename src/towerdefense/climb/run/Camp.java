@@ -57,13 +57,21 @@ public final class Camp {
     /** Reports whether the current wallet covers Mend. */
     public boolean canMend() { return inventory.shards() >= getMendPrice(); }
 
-    /** Reports whether a redraw can yield a legal item and the wallet covers it. */
+    /** Reports whether a redraw can change the unsold offers and the wallet covers it. */
     public boolean canReroll() {
         if (inventory.shards() < RunConfig.REROLL_PRICE) return false;
         if (!sold[0] && !OfferDeck.missing(inventory.unlocked()).isEmpty()) return true;
-        boolean available = OfferDeck.eligible(inventory.relics(), inventory.unlocked()).stream()
-                .anyMatch(r -> r.getRarity() != Rarity.BOSS);
-        for (boolean purchased : sold) if (!purchased && available) return true;
+        List<Relic> pool = OfferDeck.eligible(inventory.relics(), inventory.unlocked());
+        pool.removeIf(relic -> relic.getRarity() == Rarity.BOSS);
+        for (int slot = 0; slot < offers.length; slot++) {
+            if (sold[slot]) continue;
+            if (pool.size() > 1) return true;
+            if (pool.isEmpty()) {
+                if (offers[slot] != null) return true;
+            } else if (offers[slot] == null || offers[slot].getRelic() != pool.remove(0)) {
+                return true;
+            }
+        }
         return false;
     }
 

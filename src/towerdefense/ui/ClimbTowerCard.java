@@ -64,7 +64,7 @@ final class ClimbTowerCard extends TowerCard {
             HudStyle.centered(g, "No tower selected", getWidth(), HudStyle.baseline(g, getHeight()));
             return;
         }
-        Sprite.TOWER_BASE.drawInto(g, PAD, PAD, PORTRAIT, PORTRAIT);
+        Sprite.CLIMB_TOWER_BASE.drawInto(g, PAD, PAD, PORTRAIT, PORTRAIT);
         turret.drawInto(g, PAD, PAD, PORTRAIT, PORTRAIT);
         g.drawString(level, NAME_X, LEVEL_Y);
         HudStyle.value(g);

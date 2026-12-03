@@ -167,7 +167,7 @@ public abstract class Tower extends GameObject {
     public void render(Graphics2D g) {
         double scale = buildScale();
         double recoil = GameConfig.RECOIL_DISTANCE * recoilLeft / GameConfig.RECOIL_TIME;
-        Sprite.TOWER_BASE.draw(g, getX(), getY(), 0, scale);
+        type.getBaseSprite().draw(g, getX(), getY(), 0, scale);
         Sprite turret = usesUpgradedSprite() ? type.getEliteTurretSprite() : type.getTurretSprite();
         turret.draw(g, getX() - recoil * Math.cos(aimAngle),
                 getY() - recoil * Math.sin(aimAngle), aimAngle, scale);
