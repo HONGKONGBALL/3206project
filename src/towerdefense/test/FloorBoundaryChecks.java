@@ -143,10 +143,9 @@ final class FloorBoundaryChecks {
         assert world.sellTower(banner) == 63;
         world.placeTower(BALLISTA, 0, 0);
         world.update(32);
-        assert world.getState() == GameState.VICTORY;
+        assert world.getState() == GameState.GAME_OVER;
         assert world.getStats().getEscaped() == 1 && !world.getStats().wasBossKilled();
-        assert world.getPlayer().getLives() == 15 && world.getStats().getEligibleGold() == 120;
-        assert world.getPlayer().getGold() == 123 + 45;
+        assert world.getPlayer().getLives() == 0;
         System.out.println("C63 PASS");
     }
 
@@ -197,7 +196,7 @@ final class FloorBoundaryChecks {
             }
             world.update(GameConfig.STEP);
             assert world.getState() == (kill ? GameState.VICTORY : GameState.GAME_OVER);
-            assert world.getPlayer().getLives() == 1;
+            assert world.getPlayer().getLives() == (kill ? 1 : 0);
             assert world.getStats().getEscaped() == (kill ? 0 : 1);
             assert world.getStats().getWavesCleared() == (kill ? 1 : 0);
             if (kill) assert world.getEnemies().isEmpty() && !ordinary.isAlive();

@@ -142,7 +142,7 @@ public final class ClimbSimulation {
     private void maps() throws Exception {
         String[] names = {"mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
                 "lava_switchback", "caldera_fork", "spire_gate"};
-        int[][] lengths = {{57}, {29, 25}, {72}, {26, 27}, {34}, {28, 30}, {23, 24}};
+        int[][] lengths = {{57}, {29, 25}, {74}, {26, 27}, {34}, {28, 30}, {23, 24}};
         Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
         Graphics2D g = new BufferedImage(800, 480, BufferedImage.TYPE_INT_ARGB).createGraphics();
         for (int m = 0; m < names.length; m++) {
@@ -173,7 +173,7 @@ public final class ClimbSimulation {
         reject(original, 13, route.replace("(17,1)", "(8,1) (17,1)"), "Duplicate lane");
         reject(original, 12, route.replace("(17,1)", "(17,2)"), "Diagonal");
         reject(original, 12, route.replace("(0,1)", "(1,1)"), "start on S");
-        reject(original, 12, route.replace("(19,9)", "(18,9)"), "end on B");
+        reject(original, 12, route.replace("(18,8)", "(18,9)"), "end on B");
         reject(original, 12, route + " rubbish", "Malformed");
         reject(original, 12, route.replace("(17,1)", "(20,1)"), "outside map");
         reject(original, 0, "#" + original.get(0).substring(1), "Uncovered road");
@@ -183,7 +183,7 @@ public final class ClimbSimulation {
         reject(original, 0, "?" + original.get(0).substring(1), "Unknown tile");
         reject(original, 0, "B" + original.get(0).substring(1), "Duplicate base");
         reject(original, 1, original.get(1).replace('S', '#'), "Missing entrance");
-        reject(original, 9, original.get(9).replace('B', '#'), "Missing base");
+        reject(original, 8, original.get(8).replace('B', 'X'), "Missing base");
         reject(original, 12, "route: (0,1)", "two waypoints");
         reject(original, 12, "lane:", "Expected a route:");
         System.out.println("C2 PASS");

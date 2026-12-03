@@ -13,13 +13,13 @@ import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.fx.Burst;
 import towerdefense.entity.fx.FloatingText;
 
-/** Resolves the Warden and ordinary escapes in their specified order. */
+/** Resolves boss and ordinary escapes in their specified order. */
 final class GateCrossings {
     private final World world;
     private final List<GameListener> listeners;
     private final List<Enemy> crossing = new ArrayList<>();
     private boolean collecting;
-    private boolean wardenEscaped;
+    private boolean bossEscaped;
 
     GateCrossings(World world, List<GameListener> listeners) {
         this.world = world;
@@ -38,7 +38,7 @@ final class GateCrossings {
     void finishMovement() {
         collecting = false;
         for (Enemy enemy : crossing) {
-            if (enemy.endsRunAtGate()) {
+            if (endsRun(enemy)) {
                 settle(enemy);
                 crossing.clear();
                 return;
@@ -55,8 +55,11 @@ final class GateCrossings {
         Player player = world.getPlayer();
         enemy.markDead();
         world.addEffect(Burst.baseHit(enemy.getX(), enemy.getY()));
-        if (world.isClimbBattle() && enemy.endsRunAtGate()) {
-            wardenEscaped = true;
+        if (endsRun(enemy)) {
+            int remaining = player.getLives();
+            player.loseLives(remaining);
+            bossEscaped = true;
+            world.addEffect(FloatingText.livesLost(enemy.getX(), enemy.getY(), remaining));
         } else {
             int cost = world.getModifier().escapeCost(enemy.getLivesCost());
             player.loseLives(cost);
@@ -68,8 +71,13 @@ final class GateCrossings {
         for (GameListener listener : listeners) listener.onEnemyEscaped(enemy);
     }
 
+    /** A boss at the gate ends the climb outright: all lives go and Second Wind cannot save the run. */
+    private boolean endsRun(Enemy enemy) {
+        return world.isClimbBattle() && (enemy.isBoss() || enemy.endsRunAtGate());
+    }
+
     boolean wardenEscaped() {
-        return wardenEscaped;
+        return bossEscaped;
     }
 
 }

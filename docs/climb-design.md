@@ -45,7 +45,7 @@ Start a fresh run with the chosen difficulty’s starting lives, zero shards, an
 
 Lives carry over and are restored only by Mend and relics. Towers and gold do not carry over. Relics, blueprints and shards do.
 
-**Winning and losing.** An ordinary wave clears when its scheduled spawn queue is exhausted, no enemy is alive and no birth (split or summon) is pending. Its clear bonus is awarded once. An ordinary floor clears when its last wave clears with at least one life. An earlier boss that escapes costs its listed lives. The floor may still clear, with the boss rewards reserved for a kill. Reaching zero lives ends the run after Second Wind, if available.
+**Winning and losing.** An ordinary wave clears when its scheduled spawn queue is exhausted, no enemy is alive and no birth (split or summon) is pending. Its clear bonus is awarded once. An ordinary floor clears when its last wave clears with at least one life. A boss that reaches the gate ends the run in defeat at once: all remaining lives are lost and Second Wind cannot save it. Reaching zero lives from ordinary escapes ends the run after Second Wind, if available.
 
 At wave clear, remove all in-flight projectiles and ground patches. Between waves on the same floor, keep the towers and their investments. Every surviving tower is ready when the next countdown starts. Deep Freeze keeps its separate pulse clock (§4.1). Boundary fixture: clear a nonfinal wave with a bolt in flight, an active Napalm patch and a Ballista on cooldown. Call the next wave immediately. Its first spawn takes damage only from new attacks and the Ballista can fire on the first combat tick if it has a target.
 
@@ -82,9 +82,9 @@ python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$
 
 | Map | Act | Shape | Lane lengths | Buildable | Near | Double | What it asks of the player |
 |---|---|---|---|---|---|---|---|
-| Mill Stream | I | three-pass snake | 57 | 131 | 130 | 68 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
+| Mill Stream | I | three-pass snake | 57 | 131 | 130 | 69 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
 | Old Crossroads | I | west and north entrances merge at (10,6) | 29 / 25 | 106 | 80 | 29 | Cover two approaches early; the shared 16 steps after the junction are the kill zone. Build at (11,6), one tile east of the junction. The 2 × 2 shrine occupies columns 11–12 and rows 4–5. Its nearest cell is (11,5). |
-| Frozen Lake | II | inward spiral | 72 | 64 | 64 | 49 | The longest road and the fewest tiles. The lake limits building space, but 49 of the 64 sites cover separate passes. Choose which rings to cover. |
+| Frozen Lake | II | inward spiral | 74 | 64 | 64 | 50 | The longest road and the fewest tiles. The lake limits building space, but 50 of the 64 sites cover separate passes. Choose which rings to cover. |
 | Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 87 | 87 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
 | Lava Switchback | III | tight zigzag | 34 | 77 | 66 | 11 | Short. Lava leaves small islands inside the bends; long-range and area towers are worth more than numbers. |
 | Caldera Fork | III | fork at (4,5), rejoin at (13,5) | 28 / 30 | 78 | 66 | 22 | On the twelve ridge sites (columns 6–11, rows 5–6), six cover both exclusive branches at 3.5. Sites (7,6) and (10,6) need √13. Only (8,5), (9,5), (8,6) and (9,6) need 4.0. |
@@ -92,14 +92,14 @@ python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$
 
 The ten Twin Passes bank and finish sites are (4,4), (5,4), (6,4), (12,7), (13,7), (14,7), (15,4), (16,3), (16,4) and (16,7). On Caldera Fork, (6,5) is √5 tiles from each exclusive branch.
 
-Routes (waypoints):
+Routes (waypoints). Every route's last step turns into the castle gate, so the base cell sits in the castle and the road never runs past the gate:
 
-- Mill Stream: (0,1) (17,1) (17,5) (2,5) (2,9) (19,9)
-- Old Crossroads: A (0,3) (6,3) (6,6) (10,6) (10,9) (16,9) (16,5) (19,5); B (13,0) (13,3) (10,3) (10,6) (10,9) (16,9) (16,5) (19,5)
-- Frozen Lake: (0,1) (18,1) (18,10) (2,10) (2,4) (14,4) (14,7) (6,7)
-- Twin Passes: top (0,2) (7,2) (7,4) (13,4) (13,2) (17,2) (17,5) (19,5); bottom (0,9) (5,9) (5,7) (11,7) (11,9) (17,9) (17,5) (19,5)
-- Lava Switchback: (0,6) (4,6) (4,3) (8,3) (8,8) (12,8) (12,4) (16,4) (16,7) (19,7)
-- Caldera Fork: north (0,5) (4,5) (4,2) (13,2) (13,5) (16,5) (16,8) (19,8); south (0,5) (4,5) (4,9) (13,9) (13,5) (16,5) (16,8) (19,8)
+- Mill Stream: (0,1) (17,1) (17,5) (2,5) (2,9) (18,9) (18,8)
+- Old Crossroads: A (0,3) (6,3) (6,6) (10,6) (10,9) (16,9) (16,5) (18,5) (18,4); B (13,0) (13,3) (10,3) (10,6) (10,9) (16,9) (16,5) (18,5) (18,4)
+- Frozen Lake: (0,1) (18,1) (18,10) (2,10) (2,4) (14,4) (14,7) (5,7) (5,6)
+- Twin Passes: top (0,2) (7,2) (7,4) (13,4) (13,2) (17,2) (17,5) (18,5) (18,4); bottom (0,9) (5,9) (5,7) (11,7) (11,9) (17,9) (17,5) (18,5) (18,4)
+- Lava Switchback: (0,6) (4,6) (4,3) (8,3) (8,8) (12,8) (12,4) (16,4) (16,7) (18,7) (18,6)
+- Caldera Fork: north (0,5) (4,5) (4,2) (13,2) (13,5) (16,5) (16,8) (18,8) (18,7); south (0,5) (4,5) (4,9) (13,9) (13,5) (16,5) (16,8) (18,8) (18,7)
 - Spire Gate: A (0,1) (6,1) (6,5) (19,5); B (0,10) (6,10) (6,6) (16,6) (16,5) (19,5)
 
 ### 2.3 Art

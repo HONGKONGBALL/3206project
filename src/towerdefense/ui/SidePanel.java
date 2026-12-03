@@ -270,6 +270,10 @@ public final class SidePanel extends JPanel implements GameListener {
     /** Posts an escape message. */
     @Override
     public void onEnemyEscaped(Enemy enemy) {
+        if (enemy.isBoss()) {
+            postMessage("The boss reached the gate: the run is lost.");
+            return;
+        }
         int cost = enemy.getLivesCost();
         postMessage("An enemy reached the base: -" + cost + (cost == 1 ? " life." : " lives."));
     }
