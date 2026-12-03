@@ -12,7 +12,7 @@ This summary answers section 8 of [HANDOFF.md](../HANDOFF.md).
 | 6 | Known issues and unfinished work | [handback.md](handback.md#known-issues-and-unfinished-work) |
 | 7 | Three-minute demo script | [demo-script.md](demo-script.md) |
 
-Report screenshots of the final build are in [screenshots/](screenshots/): title, door choice, battle, tower menu with fusion partners, camp and the win screen. `java -Djava.awt.headless=true -cp bin towerdefense.test.ClimbShots <dir>` renders the full set of 31.
+Report screenshots of the final build are in [screenshots/](screenshots/): title, door choice, battle, tower menu with fusion partners, camp and the win screen. `java -Djava.awt.headless=true -cp bin towerdefense.test.ClimbShots <dir>` renders the full set of 32, including the open Developers card.
 
 ## Build and test
 
