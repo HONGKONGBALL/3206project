@@ -75,7 +75,7 @@ public final class FixedMapChecks implements GameListener {
                 countdown = world.getCurrentWave();
                 policy.countdown(world, run.getFloor(), this::command);
                 int escapes = world.getStats().getEscaped();
-                if (countdown > 0 && lastEscapes == escapes) command(CommandAction.CALL);
+                if (countdown == 0 || lastEscapes == escapes) command(CommandAction.CALL);
                 lastEscapes = escapes;
             }
             world.update(GameConfig.STEP);

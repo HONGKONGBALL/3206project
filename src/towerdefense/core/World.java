@@ -128,7 +128,7 @@ public final class World {
     /** Enables automatic wave starts after the build countdown. */
     public void enableAutoStart() { session.enableAutoStart(); }
 
-    /** Returns the countdown in simulation seconds, or zero when automatic starts are off. */
+    /** Returns simulation seconds until auto-start, positive infinity while awaiting the first call, or zero with auto-start off. */
     public double getSecondsToNextWave() { return session.getSecondsToNextWave(); }
 
     /** Returns the current gold premium quoted for a manual wave call. */
@@ -172,7 +172,7 @@ public final class World {
                 stats.getKills(), stats.getEscaped(), stats.getWavesCleared(), saved);
     }
 
-    /** Restores a build phase and gives the player a fresh preparation countdown. */
+    /** Restores a build phase and resets the wait for the next wave. */
     public void restore(SaveData data) throws InvalidActionException {
         requireBuildPhase();
         List<Tower> rebuilt = new ArrayList<>();

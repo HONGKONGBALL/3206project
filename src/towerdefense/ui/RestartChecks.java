@@ -70,14 +70,14 @@ final class RestartChecks {
         assert world.getPlayer().getGold() == GameConfig.STARTING_GOLD;
         assert world.getPlayer().getLives() == GameConfig.STARTING_LIVES && world.getPlayer().getScore() == 0;
         assert world.getEnemies().isEmpty() && world.getProjectiles().isEmpty() && world.getTowers().isEmpty();
-        assert world.getSecondsToNextWave() == GameConfig.FIRST_WAVE_DELAY;
+        assert world.getSecondsToNextWave() == Double.POSITIVE_INFINITY;
         assert loop.getSpeedMultiplier() == 2 && music.isMuted() && message.getText().equals("Restarted from wave 1.");
         assert world.getStats().getKills() == 0;
         loop.stepWorld();
-        double countdown = world.getSecondsToNextWave();
-        assert countdown < GameConfig.FIRST_WAVE_DELAY;
+        assert world.getSecondsToNextWave() == Double.POSITIVE_INFINITY;
+        world.getPlayer().earn(1);
         keyboard.redispatchEvent(map, new KeyEvent(map, KeyEvent.KEY_PRESSED, 0, 0, VK_R, 'r'));
-        assert world.getSecondsToNextWave() == countdown;
+        assert world.getPlayer().getGold() == GameConfig.STARTING_GOLD + 1;
         keyboard.redispatchEvent(map, new KeyEvent(map, KeyEvent.KEY_RELEASED, 0, 0, VK_R, 'r'));
         pauseMenu(world, map);
         campaignResult(world, map);

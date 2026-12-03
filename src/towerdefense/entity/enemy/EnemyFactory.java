@@ -42,7 +42,7 @@ public final class EnemyFactory {
 
     /** Creates one scheduled spawn on its assigned lane. */
     public Enemy create(SpawnGroup group, int index, int groupIndex) {
-        PathRoute lane = lanes.get(group.lane(index, groupIndex, lanes.size()));
+        PathRoute lane = lanes.get(group.lane(index, groupIndex, lanes));
         Enemy enemy = group.getType().spawn(lane, group.getFloor(), group.getWave() + levelOffset,
                 modifier.enemyHp(1), modifier.enemySpeed(1));
         if (group.isChampion(index)) {

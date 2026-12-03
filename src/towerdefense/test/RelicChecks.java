@@ -115,7 +115,7 @@ final class RelicChecks {
         world = board(EARLY_BIRD.newModifier());
         wallet = world.getPlayer().getGold();
         world.startNextWave();
-        assert world.getPlayer().getGold() == wallet + 60;
+        assert world.getPlayer().getGold() == wallet;
         assert APPRENTICE.newModifier().masteryCost(85) == 42;
         near(EMBER_PURSE.newModifier().shardFactor(1), 1.3);
         assert CARTOGRAPHER.newModifier().doorCount(3) == 4;

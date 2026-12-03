@@ -177,6 +177,10 @@ public final class ClimbSimulation {
     private void lanes() {
         List<SpawnGroup> groups = List.of(group(Form.GOBLIN, 3), group(Form.SHAMAN, 2), group(Form.ELDER_TREANT, 1));
         World world = new World(map, groups);
+        for (int wave = 1; wave <= 2; wave++) {
+            world.startNextWave();
+            world.update(GameConfig.STEP);
+        }
         world.startNextWave();
         world.update(GameConfig.STEP);
         int[] expected = {0, 0, 1, 0, 1, 0};
@@ -190,7 +194,7 @@ public final class ClimbSimulation {
     }
 
     private SpawnGroup group(Form form, int count) {
-        return new SpawnGroup(1, form, count, 0, 0, 1, false);
+        return new SpawnGroup(3, form, count, 0, 0, 1, false);
     }
 
     private void workedWaves() {

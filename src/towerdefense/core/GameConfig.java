@@ -61,7 +61,6 @@ public final class GameConfig {
     public static final int STARTING_LIVES = 20;
 
     public static final int FIRST_WAVE = 1;
-    public static final double FIRST_WAVE_DELAY = 20.0;
     public static final double NEXT_WAVE_DELAY = 10.0;
     public static final double HP_GROWTH_PER_WAVE = 0.20;
     public static final int GRUNT_BASE_HP = 60;

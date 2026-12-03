@@ -38,7 +38,6 @@ public final class ClimbConfig {
     private static final BigDecimal TICKS_PER_SECOND = BigDecimal.valueOf(Math.round(1 / GameConfig.STEP));
     public static final int FUSION_FEE = 60;
     public static final int WAVE_BASE = 25;
-    public static final int FIRST_CALL = 30;
     public static final int LATER_CALL = 15;
     public static final int BASE_GOLD = 405;
     public static final int FLOOR_GOLD = 65;

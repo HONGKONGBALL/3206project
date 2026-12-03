@@ -18,6 +18,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashSet;
 import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -38,6 +39,7 @@ import towerdefense.core.Modifier;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
+import towerdefense.entity.enemy.EnemyFactory;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.io.ClimbHighScoreStore;
 import towerdefense.io.MapLoader;
@@ -63,6 +65,7 @@ public final class ClimbUiChecks {
                 towerdefense.audio.ClimbMusicChecks.run();
                 ClimbResultChecks.run();
                 previewTraversal();
+                previewLanes();
                 edgeBuilds();
                 choices();
                 recordName();
@@ -145,6 +148,35 @@ public final class ClimbUiChecks {
             keyboard.redispatchEvent(panel, event);
             keyboard.redispatchEvent(panel, new KeyEvent(panel, KeyEvent.KEY_RELEASED, 0, 0, code, KeyEvent.CHAR_UNDEFINED));
         }
+    }
+
+    private static void previewLanes() throws Exception {
+        GameMap map = MapLoader.load(new File("data/maps/climb/twin_passes.txt"));
+        var lanes = map.getLanes();
+        var factory = new EnemyFactory(lanes, Modifier.NONE, 0);
+        for (int wave = 1; wave <= 3; wave++) {
+            for (Form type : List.of(Form.GOBLIN, Form.ELDER_TREANT)) {
+                SpawnGroup group = new SpawnGroup(wave, type, 4, .5, 0, 1, false);
+                for (int g = 0; g < 2; g++) {
+                    var marks = new LinkedHashSet<String>();
+                    for (int i = 0; i < group.getCount(); i++) {
+                        int lane = lanes.indexOf(factory.create(group, i, g).getRoute());
+                        int expected = wave <= 2 ? wave - 1 : (i + g) % 2;
+                        assert lane == (type.isBoss() ? 0 : expected);
+                        marks.add(Integer.toString(lane + 1));
+                    }
+                    assert WavePreview.laneLabel(group, g, lanes).equals("Lane " + String.join("/", marks));
+                }
+            }
+        }
+
+        var forkLanes = MapLoader.loadClimb(new File("data/maps/climb/caldera_fork.txt")).getLanes();
+        var forkFactory = new EnemyFactory(forkLanes, Modifier.NONE, 0);
+        SpawnGroup opening = new SpawnGroup(1, Form.GOBLIN, 4, .5, 0, 1, false);
+        for (int i = 0; i < opening.getCount(); i++) {
+            assert forkFactory.create(opening, i, 0).getRoute() == forkLanes.get(i % 2);
+        }
+        assert WavePreview.laneLabel(opening, 0, forkLanes).equals("Lane 1/2");
     }
 
     private static void previewTraversal() throws Exception {
@@ -262,6 +294,7 @@ public final class ClimbUiChecks {
         Path file = root.resolve("data/climb-scores.txt");
         ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 1);
         World world = run.enterDoor(0);
+        world.startNextWave();
         while (world.getState() != GameState.GAME_OVER) world.update(1);
         try {
             RunResultPanel result = new RunResultPanel(run, root.resolve("data/climb-scores.txt").toFile(), () -> {});

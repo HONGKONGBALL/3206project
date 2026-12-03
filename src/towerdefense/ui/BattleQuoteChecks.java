@@ -42,7 +42,7 @@ final class BattleQuoteChecks {
             for (int wave = 1; wave <= 2; wave++) {
                 ui.world().update((wave == 1 ? 10 : 5) + late * GameConfig.STEP);
                 int before = ui.world().getPlayer().getGold();
-                int bonus = late == 1 ? 0 : (wave == 1 ? 30 : 15) * (bird ? 2 : 1);
+                int bonus = wave == 1 || late == 1 ? 0 : 15 * (bird ? 2 : 1);
                 if (buyFirst) buyBallista(ui, wave - 1);
                 ui.side().refresh();
                 assert ui.button("Call").getText().contains("+" + bonus + " gold");

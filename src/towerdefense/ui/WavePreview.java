@@ -10,10 +10,12 @@ package towerdefense.ui;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.util.List;
+import java.util.StringJoiner;
 import javax.swing.JComponent;
 import towerdefense.core.GameState;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
+import towerdefense.map.PathRoute;
 
 final class WavePreview extends JComponent {
     private static final long serialVersionUID = 1L;
@@ -73,7 +75,7 @@ final class WavePreview extends JComponent {
         int cells = groups.size();
         g.setFont(HudStyle.labelFont());
         g.setColor(HudStyle.light());
-        int lanes = world.getMap().getLanes().size();
+        List<PathRoute> lanes = world.getMap().getLanes();
         boolean marksVisible = world.getMap().hasDeclaredLanes();
         int size = marksVisible ? LANE_SPRITE_SIZE : SPRITE_SIZE;
         for (int i = 0; i < cells; i++) {
@@ -100,19 +102,25 @@ final class WavePreview extends JComponent {
         }
     }
 
-    private void drawLaneLabel(Graphics2D g, SpawnGroup group, int index, int width, int lanes) {
-        StringBuilder marks = new StringBuilder();
-        for (int j = 0; j < Math.min(group.getCount(), group.getType().isBoss() ? 1 : lanes); j++) {
-            if (j > 0) {
-                marks.append("/");
-            }
-            marks.append(group.lane(j, index, lanes) + 1);
-        }
-        String text = "Lane " + marks;
+    private void drawLaneLabel(Graphics2D g, SpawnGroup group, int index, int width, List<PathRoute> lanes) {
+        String text = laneLabel(group, index, lanes);
         Graphics2D laneLabel = (Graphics2D) g.create();
         laneLabel.translate(index * width + 1, getHeight() - 2);
         laneLabel.scale(Math.min(1, (width - 2.0) / g.getFontMetrics().stringWidth(text)), 1);
         laneLabel.drawString(text, 0, 0);
         laneLabel.dispose();
+    }
+
+    static String laneLabel(SpawnGroup group, int index, List<PathRoute> lanes) {
+        boolean[] seen = new boolean[lanes.size()];
+        StringJoiner marks = new StringJoiner("/", "Lane ", "");
+        for (int j = 0; j < Math.min(group.getCount(), lanes.size()); j++) {
+            int lane = group.lane(j, index, lanes);
+            if (!seen[lane]) {
+                marks.add(Integer.toString(lane + 1));
+                seen[lane] = true;
+            }
+        }
+        return marks.toString();
     }
 }

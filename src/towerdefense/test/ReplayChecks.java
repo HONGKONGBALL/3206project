@@ -129,7 +129,7 @@ final class ReplayChecks {
             if (loopPath) loop.stepWorld();
             else world.update(GameConfig.STEP);
             ClimbTower gun = (ClimbTower) world.getTowerAt(col, 2);
-            assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 30 - 60;
+            assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60;
             assert loop.getSpeedMultiplier() == 2 && commands.getTick() == tick + 1;
             if (tick == 0) assert gun.getCooldownTicks() == (col == 8 && countdown ? 0 : 65);
             if (tick < firstShot) assert world.getProjectiles().isEmpty();

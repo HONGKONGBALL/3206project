@@ -251,8 +251,7 @@ final class CommerceChecks {
                 world.startNextWave();
                 world.startNextWave();
                 if (!purchaseFirst) world.placeTower(BALLISTA,4,0);
-                int first = late == 0 ? modifier.earlyCallBonus(30) : 0;
-                assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60 + first;
+                assert world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60;
                 out.printf("1\t%b\t%b\t%d\t%d\t%d%s%n",modifier==bird,purchaseFirst,late,
                         world.getPlayer().getGold() + 60 - towerdefense.climb.ClimbConfig.BASE_GOLD,world.getPlayer().getGold(),SummitEvidence.ID);
                 world.update(GameConfig.STEP);
@@ -273,7 +272,8 @@ final class CommerceChecks {
     private void clearIncome() throws Exception {
         World world = twoWaves(Modifier.NONE);
         Tower old = world.placeTower(BALLISTA, 4, 0);
-        world.update(20);
+        world.startNextWave();
+        world.update(GameConfig.STEP);
         assert world.getState() == GameState.BUILD && world.getCurrentWave() == 1;
         assert world.getLastWaveBonus() == 30 && world.getPlayer().getGold() == towerdefense.climb.ClimbConfig.BASE_GOLD - 60 + 30;
         Tower current = world.placeTower(TESLA_COIL, 5, 0);
