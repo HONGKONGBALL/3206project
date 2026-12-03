@@ -30,12 +30,6 @@ final class BattleHudLayout {
     private static final int PREVIEW_HEIGHT = 52;
     private static final int FIRST_STATS = 8;
     private static final int SECOND_STATS = 38;
-    private static final int STATE = 70;
-    private static final int PREVIEW = 108;
-    private static final int START = 166;
-    private static final int PLAY = 196;
-    private static final int FILES = 226;
-    private static final int CONTEXT = 260;
     private static final int CONTEXT_END = 386;
     private static final int CLIMB_PREVIEW = 60;
     private static final int CLIMB_STATE = 116;
@@ -47,26 +41,18 @@ final class BattleHudLayout {
     private static final int MESSAGE_HEIGHT = 80;
     private static final int PADDING = 6;
     private final JPanel panel;
-    private final boolean climb;
 
-    BattleHudLayout(JPanel panel, boolean climb) {
+    BattleHudLayout(JPanel panel) {
         this.panel = panel;
-        this.climb = climb;
         panel.setLayout(null);
     }
 
-    void stats(JComponent gold, JComponent lives, JComponent shards, JComponent progress,
-            JComponent wave, JComponent score) {
-        int width = climb ? THIRD : HALF;
+    void stats(JComponent gold, JComponent lives, JComponent shards, JComponent progress) {
+        int width = THIRD;
         put(gold, MARGIN, FIRST_STATS, width, ROW);
         put(lives, MARGIN + width + GAP, FIRST_STATS, width, ROW);
-        if (climb) {
-            put(shards, MARGIN + 2 * (width + GAP), FIRST_STATS, WIDTH - 2 * (width + GAP), ROW);
-            put(progress, MARGIN, SECOND_STATS, WIDTH, CLIMB_PREVIEW - SECOND_STATS);
-        } else {
-            put(wave, MARGIN, SECOND_STATS, HALF, ROW);
-            put(score, MARGIN + HALF + GAP, SECOND_STATS, HALF, ROW);
-        }
+        put(shards, MARGIN + 2 * (width + GAP), FIRST_STATS, WIDTH - 2 * (width + GAP), ROW);
+        put(progress, MARGIN, SECOND_STATS, WIDTH, CLIMB_PREVIEW - SECOND_STATS);
     }
 
     void progress(JLabel label, String text) {
@@ -80,27 +66,22 @@ final class BattleHudLayout {
     }
 
     void wave(JComponent state, JComponent preview, JComponent start, JComponent pause, JComponent speed) {
-        put(state, MARGIN, climb ? CLIMB_STATE : STATE, WIDTH, STATE_HEIGHT);
-        put(preview, MARGIN, climb ? CLIMB_PREVIEW : PREVIEW, WIDTH, PREVIEW_HEIGHT);
-        put(start, MARGIN, climb ? CLIMB_START : START, WIDTH, ROW);
-        int y = climb ? CLIMB_PLAY : PLAY;
+        put(state, MARGIN, CLIMB_STATE, WIDTH, STATE_HEIGHT);
+        put(preview, MARGIN, CLIMB_PREVIEW, WIDTH, PREVIEW_HEIGHT);
+        put(start, MARGIN, CLIMB_START, WIDTH, ROW);
+        int y = CLIMB_PLAY;
         put(pause, MARGIN, y, HALF, ROW);
         put(speed, MARGIN + HALF + GAP, y, HALF, ROW);
     }
 
-    void tools(JComponent inventory, JComponent save, JComponent load, JComponent music) {
+    void tools(JComponent inventory, JComponent music) {
         int musicX = MARGIN + 2 * (FILE + GAP);
-        if (climb) {
-            put(inventory, MARGIN, CLIMB_FILES, musicX - MARGIN - GAP, ROW);
-        } else {
-            put(save, MARGIN, FILES, FILE, ROW);
-            put(load, MARGIN + FILE + GAP, FILES, FILE, ROW);
-        }
-        put(music, musicX, climb ? CLIMB_FILES : FILES, ROW, ROW);
+        put(inventory, MARGIN, CLIMB_FILES, musicX - MARGIN - GAP, ROW);
+        put(music, musicX, CLIMB_FILES, ROW, ROW);
     }
 
     void context(JComponent component) {
-        int y = climb ? CLIMB_CONTEXT : CONTEXT;
+        int y = CLIMB_CONTEXT;
         put(component, MARGIN, y, WIDTH, CONTEXT_END - y);
     }
 

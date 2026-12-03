@@ -11,7 +11,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import towerdefense.climb.ClimbConfig;
-import towerdefense.climb.enemy.ClimbEnemy;
 import towerdefense.climb.tower.ClimbAuras;
 import towerdefense.climb.tower.ClimbTower;
 import towerdefense.climb.tower.FireField;
@@ -37,7 +36,6 @@ final class WorldCombat {
     private boolean wardenKilled;
     private boolean resolvingDeaths;
     private boolean updating;
-    private boolean climbCombat;
     private int nextSpawnId;
     private int hitVariant;
     private final GameObjectManager<Tower> towers;
@@ -45,17 +43,11 @@ final class WorldCombat {
     private final GameObjectManager<Projectile> projectiles = new GameObjectManager<>();
     private final GameObjectManager<VisualEffect> effects = new GameObjectManager<>();
 
-    WorldCombat(World world, GameObjectManager<Tower> towers, List<GameListener> listeners,
-                boolean climbCombat) {
+    WorldCombat(World world, GameObjectManager<Tower> towers, List<GameListener> listeners) {
         this.world = world;
         this.towers = towers;
         this.listeners = listeners;
-        this.climbCombat = climbCombat;
         gates = new GateCrossings(world, listeners);
-    }
-
-    boolean usesClimbOrder() {
-        return climbCombat;
     }
 
     boolean isClear() {
@@ -64,10 +56,6 @@ final class WorldCombat {
 
     FireField getFireField() {
         return fire;
-    }
-
-    void clearProjectiles() {
-        projectiles.clear();
     }
 
     boolean wardenKilled() {
@@ -89,20 +77,6 @@ final class WorldCombat {
         effects.commit();
     }
 
-    void clear() {
-        gates.reset();
-        wardenKilled = false;
-        enemies.clear();
-        births.clear();
-        deaths.clear();
-        fire.clear();
-        nextSpawnId = 0;
-        hitVariant = 0;
-        towers.clear();
-        projectiles.clear();
-        effects.clear();
-    }
-
     /** Returns a read-only view of the enemies in insertion order. */
     List<Enemy> getEnemies() {
         return enemies.getObjects();
@@ -110,7 +84,6 @@ final class WorldCombat {
 
     /** Adds an enemy between frames or during the spawn step. */
     void addEnemy(Enemy enemy) {
-        climbCombat |= enemy instanceof ClimbEnemy;
         enemy.admit(nextSpawnId++, this::enemyKilled);
         enemies.add(enemy);
         enemies.commit();
@@ -209,7 +182,7 @@ final class WorldCombat {
         }
         int gold = world.getModifier().killReward(enemy.getReward());
         Tower killer = enemy.getKiller();
-        if (climbCombat && killer != null && killer.isAlive()) {
+        if (killer != null && killer.isAlive()) {
             ClimbTower banner = ClimbAuras.titheOwner(world, killer);
             if (banner != null) {
                 banner.creditTitheKill();
@@ -244,11 +217,6 @@ final class WorldCombat {
         return hitVariant;
     }
 
-    /** Queues the shell impact effects and announces the blast to listeners. */
-    void blast(double x, double y) {
-        blast(x, y, world.getModifier().blastRadius(GameConfig.BLAST_RADIUS));
-    }
-
     void blast(double x, double y, double radius) {
         addEffect(SpriteEffect.explosion(x, y));
         addEffect(Burst.blast(x, y, radius));
@@ -269,16 +237,7 @@ final class WorldCombat {
             addEnemy(child);
         }
         births.clear();
-        if (climbCombat) {
-            climbStep(dt);
-        } else {
-            for (Tower tower : getTowers()) {
-                tower.advanceFreeze();
-            }
-            enemies.updateAll(dt, world);
-            towers.updateAll(dt, world);
-            projectiles.updateAll(dt, world);
-        }
+        climbStep(dt);
         effects.updateAll(dt, world);
         enemies.commit();
         towers.commit();

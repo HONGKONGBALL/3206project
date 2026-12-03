@@ -39,11 +39,6 @@ public final class SpriteEffect extends VisualEffect {
                 GameConfig.EXPLOSION_END_SCALE, GameConfig.EXPLOSION_TIME, null, false);
     }
 
-    /** Expands the two-tile frost ring to the tower's attack radius. */
-    public static SpriteEffect frost(double x, double y, double range) {
-        return new SpriteEffect(x, y, Sprite.FROST_RING, 0, 0, range, GameConfig.FROST_BURST_TIME, null, false);
-    }
-
     /** Leaves a white silhouette at the enemy's last position and facing. */
     public static SpriteEffect death(double x, double y, Sprite sprite, double heading, boolean mirrored) {
         return new SpriteEffect(x, y, sprite, heading, 1, GameConfig.DEATH_IMAGE_END_SCALE,

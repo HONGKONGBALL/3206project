@@ -72,9 +72,4 @@ final class GateCrossings {
         return wardenEscaped;
     }
 
-    void reset() {
-        wardenEscaped = false;
-        collecting = false;
-        crossing.clear();
-    }
 }

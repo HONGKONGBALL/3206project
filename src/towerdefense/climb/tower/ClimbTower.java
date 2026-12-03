@@ -43,7 +43,7 @@ public final class ClimbTower extends Tower {
 
     /** Constructs a fresh tower on its destination tile. */
     public ClimbTower(int col, int row, TowerType type, Modifier modifier) {
-        super(col, row, type, type.stats().interval(), modifier);
+        super(col, row, type, modifier);
     }
 
     /** Returns the permanent specialization, or null at the base levels. */
@@ -101,12 +101,6 @@ public final class ClimbTower extends Tower {
     @Override
     public boolean isMaxLevel() { return isHybrid() || super.isMaxLevel(); }
 
-    /** Requires climb fusions to construct their recipe result on the selected tile. */
-    @Override
-    public void fuseWith(Tower partner) {
-        throw new IllegalStateException("Choose a climb fusion recipe.");
-    }
-
     /** Advances one level on a base tower. */
     @Override
     public void upgrade() {
@@ -114,8 +108,7 @@ public final class ClimbTower extends Tower {
         super.upgrade();
     }
 
-    @Override
-    protected double rangeAt(int level) { return getType().stats().range(level) + rangeBonus; }
+    private double rangeAt(int level) { return getType().stats().range(level) + rangeBonus; }
 
     @Override
     protected int upgradeCostAt(int level) { return getType().stats().upgrade(level); }
@@ -124,12 +117,6 @@ public final class ClimbTower extends Tower {
     @Override
     public double getRange() {
         return effectiveRange(getLevel());
-    }
-
-    /** Returns the next level's effective radius. */
-    @Override
-    public double getNextRange() {
-        return effectiveRange(getLevel() + 1);
     }
 
     private double effectiveRange(int level) {
@@ -247,15 +234,10 @@ public final class ClimbTower extends Tower {
         if (!aimsAtTargets() || focus == null) return;
         aimAt(focus);
         if (due) {
-            attack(List.of(focus), world);
+            ClimbWeapons.fire(this, focus, world);
             recoil();
             cooldown = periodTicks() - 1;
         }
-    }
-
-    @Override
-    protected void attack(List<Enemy> enemies, World world) {
-        ClimbWeapons.fire(this, enemies.get(0), world);
     }
 
     /** Describes the weapon, effective range and cadence. */

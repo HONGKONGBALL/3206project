@@ -44,11 +44,6 @@ public final class Particles extends VisualEffect {
         return new Particles(x, y, variant, GameConfig.DEBRIS_PARTICLES, Color.ORANGE, Color.DARK_GRAY);
     }
 
-    /** Creates pale blue crystals from an Ice pulse. */
-    public static Particles frost(double x, double y, int variant) {
-        return new Particles(x, y, variant, GameConfig.FROST_PARTICLES, ICE, ICE);
-    }
-
     /** Draws squares that slow down as they travel outwards. */
     @Override
     public void render(Graphics2D graphics) {

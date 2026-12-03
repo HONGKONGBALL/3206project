@@ -31,21 +31,6 @@ final class WaveSession {
         this.listeners = listeners;
     }
 
-    void restart() {
-        lastWaveBonus = 0;
-        waves.reset();
-        accumulated = 0;
-        secondsToNextWave = 0;
-        beforePause = GameState.BUILD;
-        state = GameState.BUILD;
-    }
-
-    void restore(int wave) {
-        waves.restore(wave);
-        accumulated = 0;
-        secondsToNextWave = wave == 0 ? 0 : GameConfig.NEXT_WAVE_DELAY;
-    }
-
     /** Enables automatic wave starts after the build countdown. */
     void enableAutoStart() {
         autoStart = true;
@@ -70,12 +55,7 @@ final class WaveSession {
     /** Starts the next wave during the build phase. */
     void startNextWave() {
         if (state == GameState.BUILD) {
-            if (world.isClimbBattle()) {
-                world.getPlayer().earn(callBonus());
-            } else {
-                // Campaign saves resume with an empty projectile list.
-                combat.clearProjectiles();
-            }
+            world.getPlayer().earn(callBonus());
             waves.startNextWave();
             secondsToNextWave = 0;
             state = GameState.WAVE;
@@ -97,10 +77,6 @@ final class WaveSession {
     /** Advances the active simulation by dt seconds and resolves the end of the frame. */
     void update(double dt) {
         if (state == GameState.VICTORY || state == GameState.GAME_OVER) return;
-        if (!combat.usesClimbOrder()) {
-            if (state != GameState.PAUSED) updateStep(dt);
-            return;
-        }
         accumulated += dt;
         while (accumulated + GameConfig.TIME_EPSILON >= GameConfig.STEP) {
             accumulated -= GameConfig.STEP;
@@ -148,7 +124,7 @@ final class WaveSession {
             if (finalWave) world.getStats().snapshotWallet(world.getPlayer());
             combat.waveCleared();
         }
-        int base = world.isClimbBattle() ? ClimbConfig.WAVE_BASE : GameConfig.WAVE_GOLD_BASE;
+        int base = ClimbConfig.WAVE_BASE;
         int bonus = base + GameConfig.WAVE_GOLD_PER_WAVE * wave;
         lastWaveBonus = world.getModifier().waveBonus(bonus, world.getPlayer().getGold());
         world.getPlayer().earn(lastWaveBonus);
@@ -157,9 +133,6 @@ final class WaveSession {
             listener.onWaveCleared(wave);
         }
         if (finalWave) {
-            if (!world.isClimbBattle()) {
-                world.getPlayer().addScore(world.getPlayer().getLives() * GameConfig.VICTORY_SCORE_PER_LIFE);
-            }
             endGame(true);
         } else {
             state = GameState.BUILD;

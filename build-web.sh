@@ -10,7 +10,9 @@ javac --release 21 -sourcepath src -d "$classes" src/towerdefense/Main.java
 jar --create --file web/game.jar --date=2000-01-01T00:00:00Z --main-class towerdefense.Main -C "$classes" towerdefense
 
 rm -rf web/data web/assets
-cp -R data assets web/
+mkdir -p web/data/maps
+cp -R data/maps/climb web/data/maps/
+cp -R assets web/
 
 # Sum the byte-size column from find's long listing.
 size_bytes() {

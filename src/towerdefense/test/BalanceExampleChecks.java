@@ -40,7 +40,7 @@ final class BalanceExampleChecks {
         opening();
         beaconDamage();
         summitGold();
-        GameMap gate = MapLoader.load(new File("data/maps/climb/spire_gate.txt"));
+        GameMap gate = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
         bossStats();
         BalanceRankChecks.run(gate);
         ranking();

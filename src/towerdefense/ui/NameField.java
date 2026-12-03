@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-03
- * Description: Supplies the editable player name in campaign and climb results.
+ * Description: Supplies the editable player name in climb results.
  */
 package towerdefense.ui;
 

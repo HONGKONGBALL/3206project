@@ -25,12 +25,10 @@ final class WavePreview extends JComponent {
     private static final int HEADER_X = 5;
     private static final int HEADER_BASELINE = 13;
     private final World world;
-    private final boolean climb;
     private int selection = -1;
 
-    WavePreview(World world, boolean climb) {
+    WavePreview(World world) {
         this.world = world;
-        this.climb = climb;
     }
 
     void highlight(int index) {
@@ -39,7 +37,7 @@ final class WavePreview extends JComponent {
     }
 
     private boolean countdown() {
-        return world.getState() == GameState.BUILD || (climb && world.getState() == GameState.PAUSED
+        return world.getState() == GameState.BUILD || (world.getState() == GameState.PAUSED
                 && (world.getSecondsToNextWave() > 0 || world.getCurrentWave() == 0));
     }
 

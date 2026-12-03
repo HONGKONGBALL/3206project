@@ -22,7 +22,6 @@ public final class WaveManager {
     private final int[] spawned;
     private final int totalWaves;
     private int currentWave;
-    private double time;
     private int tick;
     private final int[] dueTicks;
 
@@ -53,7 +52,6 @@ public final class WaveManager {
     /** Starts the next wave at time zero. */
     public void startNextWave() {
         currentWave++;
-        time = 0;
         tick = 0;
         scheduledImps.clear();
         Arrays.fill(spawned, 0);
@@ -61,46 +59,33 @@ public final class WaveManager {
 
     /** Releases every enemy due at the start of this simulation step. */
     public void update(double dt, World world) {
-        boolean climb = world.usesClimbOrder();
-        if (climb) {
-            if (tick == 0) {
-                for (int i = 0; i < groups.size(); i++) {
-                    dueTicks[i] = groups.get(i).dueTick(0);
-                }
-            }
-            spawnDue(world, true, true);
+        if (tick == 0) {
+            for (int i = 0; i < groups.size(); i++) dueTicks[i] = groups.get(i).dueTick(0);
         }
-        spawnDue(world, climb, false);
+        spawnDue(world, true);
+        spawnDue(world, false);
         tick++;
-        time += dt;
     }
 
-    private void spawnDue(World world, boolean climb, boolean bosses) {
+    private void spawnDue(World world, boolean bosses) {
         int groupIndex = 0;
         for (int i = 0; i < groups.size(); i++) {
             SpawnGroup group = groups.get(i);
             if (group.getWave() != currentWave) {
                 continue;
             }
-            if (!climb || group.getType().isBoss() == bosses) {
-                while (spawned[i] < group.getCount() && due(i, group, climb)) {
+            if (group.getType().isBoss() == bosses) {
+                while (spawned[i] < group.getCount() && tick >= dueTicks[i]) {
                     Enemy enemy = factory.create(group, spawned[i]++, groupIndex);
                     if (group.getType() == Form.IMP) scheduledImps.add(enemy);
                     world.addEnemy(enemy);
-                    if (climb && spawned[i] < group.getCount()) {
+                    if (spawned[i] < group.getCount()) {
                         dueTicks[i] = group.dueTick(spawned[i]);
                     }
                 }
             }
             groupIndex++;
         }
-    }
-
-    private boolean due(int index, SpawnGroup group, boolean climb) {
-        if (climb) {
-            return tick >= dueTicks[index];
-        }
-        return time + GameConfig.TIME_EPSILON >= group.getStartDelay() + spawned[index] * group.getInterval();
     }
 
     /** Returns whether every group of the current wave has finished spawning. */
@@ -142,16 +127,4 @@ public final class WaveManager {
         return totalWaves;
     }
 
-    /** Returns the schedule to its state before the first wave. */
-    public void reset() {
-        restore(0);
-    }
-
-    void restore(int wave) {
-        currentWave = wave;
-        time = 0;
-        tick = 0;
-        scheduledImps.clear();
-        Arrays.fill(spawned, 0);
-    }
 }

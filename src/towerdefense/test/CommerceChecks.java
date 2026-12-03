@@ -33,7 +33,7 @@ final class CommerceChecks {
     private final GameMap map;
 
     private CommerceChecks() throws Exception {
-        map = MapLoader.load(new File("data/maps/climb/old_crossroads.txt"));
+        map = MapLoader.loadClimb(new File("data/maps/climb/old_crossroads.txt"));
     }
 
     static void run() throws Exception {
@@ -69,7 +69,7 @@ final class CommerceChecks {
         World floor = World.climb(map, List.of(), Modifier.NONE, 4, 16, true, offered);
         int leanGold = (towerdefense.climb.ClimbConfig.BASE_GOLD + 3 * towerdefense.climb.ClimbConfig.FLOOR_GOLD) * 7 / 10;
         assert floor.getPlayer().getGold() == leanGold && floor.getBuildTypes().equals(offered);
-        for (TowerType locked : List.of(TESLA_COIL, RAILGUN, ARROW)) {
+        for (TowerType locked : List.of(TESLA_COIL, RAILGUN)) {
             try {
                 floor.placeTower(locked, 4, 0);
                 throw new AssertionError("Locked blueprint " + locked);
@@ -77,7 +77,6 @@ final class CommerceChecks {
                 assert floor.getPlayer().getGold() == leanGold && floor.getTowers().isEmpty();
             }
         }
-        assert new World(map, List.of()).getBuildTypes().equals(List.of(ARROW, CANNON, ICE));
         System.out.println("C40 PASS");
     }
 

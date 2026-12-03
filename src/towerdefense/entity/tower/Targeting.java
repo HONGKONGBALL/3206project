@@ -52,12 +52,4 @@ public enum Targeting implements TargetingStrategy {
         return FIRST;
     }
 
-    /** Returns the next targeting mode in menu order. */
-    public Targeting next() {
-        return switch (this) {
-            case FIRST -> NEAREST;
-            case NEAREST -> STRONGEST;
-            default -> FIRST;
-        };
-    }
 }

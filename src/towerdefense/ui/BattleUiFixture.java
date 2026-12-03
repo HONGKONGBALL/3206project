@@ -22,7 +22,6 @@ import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Difficulty;
 import towerdefense.climb.run.Relic;
 import towerdefense.core.GameConfig;
-import towerdefense.core.GameLoop;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
 import towerdefense.entity.tower.TowerType;
@@ -52,7 +51,7 @@ final class BattleUiFixture implements AutoCloseable {
         map = new GamePanel(world, side, run);
         battle.add(map, BorderLayout.CENTER);
         battle.add(side, BorderLayout.EAST);
-        side.connectControls(map, new GameLoop(world, map::repaint, run.getCommands()), won -> { });
+        side.connectControls(map, won -> { });
         side.connectPreview(battle);
         ClimbUiChecks.paint(battle, 1000, 480);
     }
@@ -63,7 +62,7 @@ final class BattleUiFixture implements AutoCloseable {
     GamePanel map() { return map; }
     JPanel battle() { return battle; }
     String message() { return ((JTextArea) child(c -> c instanceof JTextArea)).getText(); }
-    TowerCard towerCard() { return (TowerCard) child(c -> c instanceof TowerCard); }
+    ClimbTowerCard towerCard() { return (ClimbTowerCard) child(c -> c instanceof ClimbTowerCard); }
     RunInventoryCard inventory() { return (RunInventoryCard) child(c -> c instanceof RunInventoryCard); }
     WavePreview preview() { return (WavePreview) child(c -> c instanceof WavePreview); }
 

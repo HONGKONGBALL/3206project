@@ -16,7 +16,7 @@ import towerdefense.entity.Sprite;
 import towerdefense.climb.tower.ClimbTower;
 import towerdefense.entity.tower.Tower;
 
-final class ClimbTowerCard extends TowerCard {
+final class ClimbTowerCard extends javax.swing.JComponent {
     private static final long serialVersionUID = 1L;
     private static final int PAD = 6;
     private static final int PORTRAIT = 32;
@@ -32,14 +32,13 @@ final class ClimbTowerCard extends TowerCard {
     private String targeting;
     private String sell;
 
-    @Override
     void showTower(Tower tower, int refund) {
         if (tower == null) {
             turret = null;
         } else {
-            turret = tower.isElite() ? tower.getType().getEliteTurretSprite() : tower.getType().getTurretSprite();
+            turret = tower.getType().getTurretSprite();
             name = tower.getType().getDisplayName();
-            level = tower.isElite() ? "Elite" : "Level " + tower.getLevel();
+            level = "Level " + tower.getLevel();
             stats = tower.getStatsLine();
             ClimbTower climb = (ClimbTower) tower;
             name = climb.getDisplayName();

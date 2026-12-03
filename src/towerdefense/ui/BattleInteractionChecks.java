@@ -72,7 +72,7 @@ final class BattleInteractionChecks {
             Tower tower = ui.world().placeTower(TowerType.BALLISTA, 0, 2);
             ui.tile(0, 2);
             ui.side().refresh();
-            TowerCard card = ui.towerCard();
+            ClimbTowerCard card = ui.towerCard();
             assert card.isVisible() && ui.map().getSelectedTower() == tower;
             ui.click(ui.button("Run inventory"));
             RunInventoryCard inventory = ui.inventory();

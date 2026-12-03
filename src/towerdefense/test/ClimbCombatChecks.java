@@ -20,7 +20,6 @@ import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.projectile.Arrow;
-import towerdefense.entity.tower.ArrowTower;
 import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.map.GameMap;
@@ -90,7 +89,7 @@ final class ClimbCombatChecks {
     private void poison() {
         World world = new World(map, List.of());
         Enemy shield = add(world, Form.SHIELDBEARER);
-        Tower source = new ArrowTower(0, 0, world.getModifier());
+        Tower source = TowerType.BALLISTA.create(0, 0, world.getModifier());
         world.damageEnemy(shield, 25);
         shield.getStatus().poison(10, 2, false, null);
         world.update(1);
@@ -257,7 +256,7 @@ final class ClimbCombatChecks {
         world.startNextWave();
         world.update(8 - GameConfig.STEP);
         Enemy boss = world.getEnemies().get(0);
-        Tower source = new ArrowTower(0, 0, world.getModifier());
+        Tower source = TowerType.BALLISTA.create(0, 0, world.getModifier());
         world.addProjectile(new Arrow(boss.getX(), boss.getY(), boss, 10000, source));
         world.update(GameConfig.STEP);
         world.update(GameConfig.STEP);
@@ -285,7 +284,7 @@ final class ClimbCombatChecks {
         Enemy enemy = add(world, Form.GOBLIN);
         world.damageEnemy(enemy, 46);
         assert enemy.isAlive() && enemy.getHp() == 9;
-        Tower source = new ArrowTower(0, 0, world.getModifier());
+        Tower source = TowerType.BALLISTA.create(0, 0, world.getModifier());
         world.damageEnemy(enemy, 1, DamageKind.HIT, source);
         assert !enemy.isAlive() && enemy.getKiller() == source;
         System.out.println("C16 PASS");
@@ -295,8 +294,8 @@ final class ClimbCombatChecks {
         World world = new World(map, List.of());
         Enemy giant = add(world, Form.FROST_GIANT);
         world.update(7);
-        Tower close = world.placeTower(TowerType.ARROW, 4, 2);
-        Tower far = world.placeTower(TowerType.ARROW, 12, 2);
+        Tower close = world.placeTower(TowerType.BALLISTA, 4, 2);
+        Tower far = world.placeTower(TowerType.BALLISTA, 12, 2);
         world.update(GameConfig.STEP);
         assert close.isFrozen() && !close.canProjectAura() && !far.isFrozen();
         giant.freeze(2);

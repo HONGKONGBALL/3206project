@@ -77,20 +77,6 @@ public final class GameStats implements GameListener {
         return wavesCleared;
     }
 
-    /** Clears the counters for a fresh game. */
-    public void reset() {
-        restore(0, 0, 0);
-    }
-
-    void restore(int kills, int escaped, int wavesCleared) {
-        championKills = 0;
-        bossKilled = false;
-        eligibleGold = 0;
-        this.kills = kills;
-        this.escaped = escaped;
-        this.wavesCleared = wavesCleared;
-    }
-
     /** Receives a shell impact at the given map position. */
     @Override
     public void onBlast(double x, double y) {

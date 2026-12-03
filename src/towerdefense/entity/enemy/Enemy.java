@@ -10,7 +10,6 @@ package towerdefense.entity.enemy;
 import java.awt.Graphics2D;
 import java.util.function.Consumer;
 import towerdefense.climb.ClimbConfig;
-import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.effect.StatusEffect;
 import towerdefense.entity.Sprite;
@@ -30,13 +29,6 @@ public abstract class Enemy extends WalkingEnemy {
     private double speed;
     private final int reward;
     private final int livesCost;
-
-    /** Creates an enemy at the spawn centre and scales its initial HP for the wave. */
-    protected Enemy(PathRoute route, int wave, int baseHp, double speed,
-                    int reward, int livesCost, Sprite sprite) {
-        this(route, Math.round(baseHp * (1 + GameConfig.HP_GROWTH_PER_WAVE * (wave - GameConfig.FIRST_WAVE))),
-                speed, reward, livesCost, sprite);
-    }
 
     /** Creates an enemy with its resolved spawn health. */
     protected Enemy(PathRoute route, double hp, double speed, int reward, int livesCost, Sprite sprite) {
@@ -73,7 +65,6 @@ public abstract class Enemy extends WalkingEnemy {
 
     /** Refills eligible shields, moves the survivor and advances its local clock. */
     public void finishStep(double dt, World world) {
-        status.tickCampaignSlow(dt);
         health.refill(ageTicks(), status.isCorroded());
         double currentSpeed = getCurrentSpeed();
         double walkingTime = advance(dt, currentSpeed);
@@ -268,7 +259,7 @@ public abstract class Enemy extends WalkingEnemy {
     /** Applies the stronger slow and restarts its timer. */
     public void applyEffect(StatusEffect incoming) {
         if (isTargetable() && !isImmune(Control.SLOW)) {
-            status.slow(incoming, usesCampaignSlow());
+            status.slow(incoming);
         }
     }
 
@@ -294,10 +285,6 @@ public abstract class Enemy extends WalkingEnemy {
     /** Returns walking speed after movement effects. */
     public double getCurrentSpeed() {
         return getSpeed() * status.speedFactor();
-    }
-
-    protected boolean usesCampaignSlow() {
-        return true;
     }
 
     protected void clearMovementEffects() {

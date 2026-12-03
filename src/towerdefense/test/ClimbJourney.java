@@ -36,7 +36,6 @@ public final class ClimbJourney {
             Path files = temp.resolve("files");
             copy(Path.of("assets"), app.resolve("assets"));
             copy(Path.of("data/maps"), app.resolve("data/maps"));
-            copy(Path.of("data/waves"), app.resolve("data/waves"));
             // The independent reference player reads its own map grids from the working directory.
             copy(Path.of("data/maps/climb"), files.resolve("data/maps/climb"));
             Map<Path, FileTime> packaged = snapshot(app);

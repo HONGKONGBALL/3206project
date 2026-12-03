@@ -37,7 +37,7 @@ final class ClimbShotStages implements ClimbScreens {
     ClimbShotStages(ClimbShotGallery gallery) { this.gallery = gallery; }
 
     void capture() throws Exception {
-        gallery.save("title", new TitlePanel(() -> {}, controller::showDifficulty));
+        gallery.save("title", new TitlePanel(controller::showDifficulty));
         controller.showDifficulty();
         gallery.save("difficulty", choice);
         ClimbRun loss = null;

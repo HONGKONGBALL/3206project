@@ -79,11 +79,6 @@ public abstract class ClimbEnemy extends Enemy {
     }
 
     @Override
-    protected boolean usesCampaignSlow() {
-        return false;
-    }
-
-    @Override
     protected double championHp() {
         return stats.hp(form, ClimbConfig.CHAMPION_HP);
     }

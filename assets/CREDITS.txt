@@ -1,10 +1,7 @@
 Art and music credits
 
 1. Pixel art generated with an AI image model
-   Files: tower_base.png, turret_arrow.png, turret_cannon.png, turret_ice.png,
-          turret_arrow_elite.png, turret_cannon_elite.png, turret_ice_elite.png,
-          enemy_grunt.png, enemy_runner.png, enemy_tank.png, enemy_boss.png,
-          arrow.png, shell.png, explosion.png, frost_ring.png
+   Files: arrow.png, explosion.png
    How they were made: the sprites were generated as one sheet on a flat magenta
    background. A script then removed the background colour, cut the sheet into
    single sprites, scaled them with nearest-neighbour sampling and centred each one
@@ -23,12 +20,7 @@ Art and music credits
    The title painting and wood panel are the screen backgrounds. The HUD, relic
    and door icons were cut from sheets and colour-keyed by script.
 
-4. AI-generated level painting
-   Files: backgrounds/level1.png, backgrounds/level1_front.png
-   The background shows the road and scenery. The foreground covers parts of
-   the towers and enemies at the cave and castle.
-
-5. Music generated with Google Gemini's music generation
+4. Music generated with Google Gemini's music generation
    File: music/battle.wav
    The 8-bit style track was trimmed into a loop and stored as 16-bit mono PCM.
 
@@ -37,4 +29,4 @@ Conventions used by the game for every sprite:
 - The centre of the picture is the point the game positions and rotates.
 - Pictures that have a direction face east.
 - A background in backgrounds/ covers the whole map and is named after its map file
-  (data/maps/level1.txt uses backgrounds/level1.png).
+  (data/maps/climb/mill_stream.txt uses backgrounds/mill_stream.png).

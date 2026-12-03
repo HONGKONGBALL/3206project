@@ -27,11 +27,10 @@ public abstract class Projectile extends GameObject {
     /** Tracks the target and resolves impact when this step reaches the aim point. */
     @Override
     public void update(double dt, World world) {
-        if (!target.isAlive() && !fliesOnWithoutTarget()) {
+        if (!target.isAlive()) {
             markDead();
             return;
         }
-        // A removed enemy retains its final position, which is the shell's destination.
         double aimX = target.getX();
         double aimY = target.getY();
         double dx = aimX - getX();
@@ -50,11 +49,6 @@ public abstract class Projectile extends GameObject {
 
     /** Applies the projectile's effect at its impact position. */
     protected abstract void onImpact(World world);
-
-    /** Returns whether this projectile continues to its aim point after losing its target. */
-    protected boolean fliesOnWithoutTarget() {
-        return false;
-    }
 
     /** Returns the enemy selected at launch. */
     protected Enemy getTarget() {

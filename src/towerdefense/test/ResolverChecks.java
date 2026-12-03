@@ -29,7 +29,7 @@ final class ResolverChecks {
     private final GameMap map;
 
     ResolverChecks() throws Exception {
-        map = MapLoader.load(new File("data/maps/climb/mill_stream.txt"));
+        map = MapLoader.loadClimb(new File("data/maps/climb/mill_stream.txt"));
     }
 
     void run() throws Exception {

@@ -29,7 +29,6 @@ import towerdefense.climb.run.Relic;
 import towerdefense.climb.run.RunConfig;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameListener;
-import towerdefense.core.GameLoop;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
@@ -45,16 +44,12 @@ public final class SidePanel extends JPanel implements GameListener {
     private final PixelButton musicButton = new PixelButton(Sprite.ICON_MUSIC);
     private final StatChip gold = new StatChip(Sprite.ICON_GOLD);
     private final StatChip lives = new StatChip(Sprite.ICON_LIVES);
-    private final StatChip wave = new StatChip(Sprite.ICON_WAVE);
-    private final StatChip score = new StatChip(Sprite.ICON_SCORE);
     private final StateBlock state;
     private final WavePreview preview;
-    private final TowerCard selected;
+    private final ClimbTowerCard selected;
     private final PixelButton start = new PixelButton("Start now (Space)");
     private final PixelButton pause = new PixelButton("Pause (Esc)");
     private final PixelButton speed = new PixelButton("Speed: 1x (F)");
-    private final PixelButton save = new PixelButton("Save (K)");
-    private final PixelButton load = new PixelButton("Load (L)");
     private final ClimbRun run;
     private final BattleHudLayout layout;
     private final PixelButton inventoryButton = new PixelButton("Run inventory (I)");
@@ -67,34 +62,27 @@ public final class SidePanel extends JPanel implements GameListener {
     private final Timer refreshTimer;
     private Consumer<Boolean> gameEnded;
     private GamePanel mapPanel;
-    private GameLoop loop;
     private PreviewFocus previewFocus;
     private final BattleOrders orders;
     private final String buildHint;
     private final JTextArea message = new JTextArea();
 
-    /** Creates the status labels, tower details and controls. */
-    public SidePanel(World world, MusicPlayer music) {
-        this(world, music, null);
-    }
-
     SidePanel(World world, MusicPlayer music, ClimbRun run) {
         message.enableInputMethods(false);
         this.run = run;
-        selected = run == null ? new TowerCard() : new ClimbTowerCard();
-        orders = run == null ? null : new BattleOrders(world, run, this::showMessage);
+        selected = new ClimbTowerCard();
+        orders = new BattleOrders(world, run, this::showMessage);
         refreshTimer = new Timer(GameConfig.HUD_REFRESH_MS, event -> refresh());
         this.world = world;
         this.music = music;
         musicButton.setStruck(music.isMuted());
-        layout = new BattleHudLayout(this, run != null);
-        buildHint = run == null ? "Click grass to build. Space calls a wave. R restarts."
-                : "Click grass to build. Space calls a wave.";
+        layout = new BattleHudLayout(this);
+        buildHint = "Click grass to build. Space calls a wave.";
         battleMessage = buildHint;
         message.setText(buildHint);
         setPreferredSize(new Dimension(GameConfig.SIDE_PANEL_WIDTH, GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
         state = new StateBlock(world);
-        preview = new WavePreview(world, run != null);
+        preview = new WavePreview(world);
         placeControls();
         synchronized (world) { world.addListener(this); }
     }
@@ -102,12 +90,12 @@ public final class SidePanel extends JPanel implements GameListener {
     private void placeControls() {
         progress.setFont(HudStyle.labelFont());
         progress.setForeground(HudStyle.light());
-        layout.stats(gold, lives, shards, progress, wave, score);
+        layout.stats(gold, lives, shards, progress);
         layout.wave(state, preview, start, pause, speed);
-        layout.tools(inventoryButton, save, load, musicButton);
+        layout.tools(inventoryButton, musicButton);
         layout.context(selected);
         inventory.setVisible(false);
-        if (run != null) layout.context(inventory);
+        layout.context(inventory);
         musicButton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent event) { inspect("Music (B)"); }
@@ -175,14 +163,11 @@ public final class SidePanel extends JPanel implements GameListener {
         updateMessage();
     }
 
-    void connectControls(GamePanel panel, GameLoop gameLoop, Consumer<Boolean> ended) {
+    void connectControls(GamePanel panel, Consumer<Boolean> ended) {
         mapPanel = panel;
-        gameEnded = run == null ? victory -> panel.recordScore() : ended;
-        loop = gameLoop;
-        save.addActionListener(event -> panel.saveGame());
-        load.addActionListener(event -> panel.loadGame());
+        gameEnded = ended;
         start.addActionListener(event -> {
-            if (run != null && inventory.isVisible()) closeInventory(true);
+            if (inventory.isVisible()) closeInventory(true);
             panel.startWave();
         });
         pause.addActionListener(event -> panel.togglePause());
@@ -207,7 +192,7 @@ public final class SidePanel extends JPanel implements GameListener {
 
     void toggleMusic() {
         synchronized (world) {
-            if (run == null || world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) applyMusic();
+            if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) applyMusic();
             else orders.submit(CommandAction.MUSIC, this::applyMusic);
         }
     }
@@ -220,8 +205,7 @@ public final class SidePanel extends JPanel implements GameListener {
     }
 
     void toggleSpeed() {
-        if (run == null) loop.setSpeedMultiplier(loop.getSpeedMultiplier() == 1 ? 2 : 1);
-        else synchronized (world) {
+        synchronized (world) {
             if (world.getState() == GameState.PAUSED) message.setText("Resume the battle to change speed.");
             else orders.send(CommandAction.SPEED, "Speed changed.");
         }
@@ -238,10 +222,8 @@ public final class SidePanel extends JPanel implements GameListener {
         String text = inspection != null ? inspection : inventory.isVisible() ? inventory.description() : battleMessage;
         synchronized (world) {
             if (text.equals(buildHint)) {
-                if (world.getState() == GameState.PAUSED) text = run == null ? "Esc resumes. R restarts."
-                        : "Arrows inspect. I opens inventory. Esc resumes.";
-                else if (world.getState() == GameState.WAVE) text = run == null ? "Select a tower to inspect. Esc pauses. R restarts."
-                        : "Select a tower to inspect. Esc pauses.";
+                if (world.getState() == GameState.PAUSED) text = "Arrows inspect. I opens inventory. Esc resumes.";
+                else if (world.getState() == GameState.WAVE) text = "Select a tower to inspect. Esc pauses.";
             }
         }
         if (!text.equals(message.getText())) message.setText(text);
@@ -255,28 +237,22 @@ public final class SidePanel extends JPanel implements GameListener {
             if (phase != lastPhase) { lastPhase = phase; updateMessage(); }
             gold.setValue(Integer.toString(world.getPlayer().getGold()));
             lives.setValue(Integer.toString(world.getPlayer().getLives()));
-            wave.setValue(world.getCurrentWave() + " / " + world.getTotalWaves());
-            if (run != null) {
-                ClimbMusic.battle(music, run, world);
-                inventory.updateSpent(world.getTowerActions().hasBuiltThisFloor());
-                shards.setValue(Integer.toString(run.getShards()));
-                String[] acts = {"Act I", "Act II", "Act III", "Summit"};
-                layout.progress(progress, acts[run.getAct().ordinal()] + " · Floor " + run.getFloor()
-                        + "/" + RunConfig.floors() + " · Wave " + preview.waveNumber() + "/" + world.getTotalWaves());
-            }
-            score.setValue(Integer.toString(world.getPlayer().getScore()));
+            ClimbMusic.battle(music, run, world);
+            inventory.updateSpent(world.getTowerActions().hasBuiltThisFloor());
+            shards.setValue(Integer.toString(run.getShards()));
+            String[] acts = {"Act I", "Act II", "Act III", "Summit"};
+            layout.progress(progress, acts[run.getAct().ordinal()] + " · Floor " + run.getFloor()
+                    + "/" + RunConfig.floors() + " · Wave " + preview.waveNumber() + "/" + world.getTotalWaves());
             state.repaint();
             if (previewFocus != null) previewFocus.waveChanged();
             preview.repaint();
-            int multiplier = run == null ? loop.getSpeedMultiplier() : run.getCommands().getSpeedMultiplier();
+            int multiplier = run.getCommands().getSpeedMultiplier();
             speed.setText("Speed: " + multiplier + "x (F)");
-            if (run != null && phase == GameState.BUILD) start.setText("Call · +" + world.getCallBonus() + " gold (Space)");
-            Tower tower = phase == GameState.BUILD || phase == GameState.WAVE || (run != null && phase == GameState.PAUSED)
+            if (phase == GameState.BUILD) start.setText("Call · +" + world.getCallBonus() + " gold (Space)");
+            Tower tower = phase == GameState.BUILD || phase == GameState.WAVE || phase == GameState.PAUSED
                     ? mapPanel.getSelectedTower() : null;
             selected.showTower(tower, tower == null ? 0 : world.getTowerActions().getInspectionRefund(tower));
-            speed.setEnabled(run == null || phase != GameState.PAUSED);
-            save.setEnabled(run == null && phase == GameState.BUILD);
-            load.setEnabled(run == null && phase == GameState.BUILD);
+            speed.setEnabled(phase != GameState.PAUSED);
             start.setEnabled(phase == GameState.BUILD);
             pause.setEnabled(phase != GameState.VICTORY && phase != GameState.GAME_OVER);
             pause.setText(phase == GameState.PAUSED ? "Resume (Esc)" : "Pause (Esc)");

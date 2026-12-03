@@ -22,16 +22,50 @@ import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
 
 /** A compact action list with prices and the reason currently blocking each purchase. */
-final class ClimbTowerMenu extends TowerMenu {
+final class ClimbTowerMenu extends MapMenu<ClimbTowerMenu.Action> {
     private static final int WIDTH = ClimbMapLayout.towerWidth();
     private static final int HEIGHT = ClimbMapLayout.actionHeight();
+    enum Action {
+        UPGRADE("U"), TARGETING("T"), SELL("S"), FUSE("M"), MASTERY_A("Q"), MASTERY_B("E");
+
+        private final String key;
+
+        static Action fromKey(int keyCode) {
+            for (Action action : values()) {
+                if (action.key.charAt(0) == keyCode) {
+                    return action;
+                }
+            }
+            return null;
+        }
+
+        Action(String key) {
+            this.key = key;
+        }
+    }
+
+    private Tower selected;
     private final World world;
     private final TowerActions shop;
 
     ClimbTowerMenu(World world) {
-        super(world);
         this.world = world;
         this.shop = world.getTowerActions();
+    }
+
+    void select(Tower tower) {
+        selected = tower;
+        open(new Point(tower.getCol(), tower.getRow()));
+    }
+
+    @Override
+    void close() {
+        super.close();
+        selected = null;
+    }
+
+    Tower getSelected() {
+        return selected;
     }
 
     List<Action> actions() {
@@ -78,7 +112,6 @@ final class ClimbTowerMenu extends TowerMenu {
         return "";
     }
 
-    @Override
     void handle(Action action, FusionPicker fusion, BattleOrders orders, Consumer<String> message) throws GameException {
         String problem = reason(action);
         if (!problem.isEmpty()) {
@@ -117,16 +150,16 @@ final class ClimbTowerMenu extends TowerMenu {
     private String text(Action action) {
         if (action == Action.MASTERY_A || action == Action.MASTERY_B) {
             Mastery choice = mastery(action);
-            return keyLabel(action) + "   " + choice + " · " + shop.getMasteryCost(choice) + " gold";
+            return action.key + "   " + choice + " · " + shop.getMasteryCost(choice) + " gold";
         }
         if (action == Action.UPGRADE) return "U   Upgrade" + (getSelected().isMaxLevel() ? "" : " · " + getSelected().getUpgradeCost() + " gold");
         if (action == Action.FUSE) return "M   Fuse · " + shop.getFusionCost() + " gold";
         if (action == Action.SELL) return "S   Sell · +" + shop.getRefund(getSelected()) + " gold";
-        return "T   Targeting · " + caption(action);
+        return "T   Targeting · " + (getSelected().hasTargetModes() ? getSelected().getTargeting().getDisplayLabel()
+                : getSelected().aimsAtTargets() ? "AUTO" : "ALL");
     }
 
-    @Override
-    void draw(Graphics2D g, int gold, Point pointer) {
+    void draw(Graphics2D g, Point pointer) {
         if (getSelected() == null) return;
         drawRange(g, getSelected().getRange(), false);
         double minimum = getSelected().getType().stats().minimum();

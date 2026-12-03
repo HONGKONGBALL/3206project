@@ -3,7 +3,7 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Stores one group of enemies from the wave file.
+ * Description: Stores one group of enemies in a floor wave.
  */
 package towerdefense.core;
 
@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.entity.enemy.EnemyKind;
-import towerdefense.entity.enemy.EnemyType;
 import towerdefense.map.PathRoute;
 
 /** The immutable schedule for one group in one wave. */
@@ -23,11 +22,6 @@ public final class SpawnGroup {
     private final int count;
     private final double interval;
     private final double startDelay;
-
-    /** Records a group and its timing in seconds. */
-    public SpawnGroup(int wave, EnemyType type, int count, double interval, double startDelay) {
-        this(wave, type, count, interval, startDelay, 1, false);
-    }
 
     /** Records a floor group and whether its first enemy is a Champion. */
     public SpawnGroup(int wave, EnemyKind type, int count, double interval, double startDelay,

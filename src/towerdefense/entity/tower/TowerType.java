@@ -9,18 +9,11 @@ package towerdefense.entity.tower;
 
 import towerdefense.climb.tower.ClimbTower;
 import towerdefense.climb.tower.ClimbTowerConfig;
-import towerdefense.core.GameConfig;
 import towerdefense.core.Modifier;
 import towerdefense.entity.Sprite;
 
 /** The build choices available to the player. */
 public enum TowerType {
-    ARROW("Arrow", GameConfig.ARROW_COST, GameConfig.arrowRange(1), Sprite.TURRET_ARROW,
-            Sprite.TURRET_ARROW_ELITE, ArrowTower::new),
-    CANNON("Cannon", GameConfig.CANNON_COST, GameConfig.cannonRange(1), Sprite.TURRET_CANNON,
-            Sprite.TURRET_CANNON_ELITE, CannonTower::new),
-    ICE("Ice", GameConfig.ICE_COST, GameConfig.iceRange(1), Sprite.TURRET_ICE,
-            Sprite.TURRET_ICE_ELITE, IceTower::new),
     BALLISTA("Ballista", ClimbTowerConfig.BALLISTA, Sprite.BALLISTA, Sprite.BALLISTA_MASTERED),
     TESLA_COIL("Tesla Coil", ClimbTowerConfig.TESLA_COIL, Sprite.TESLA_COIL, Sprite.TESLA_COIL_MASTERED),
     CHILL_BEACON("Chill Beacon", ClimbTowerConfig.CHILL_BEACON, Sprite.CHILL_BEACON, Sprite.CHILL_BEACON_MASTERED),
@@ -38,7 +31,6 @@ public enum TowerType {
     private final double range;
     private final Sprite turretSprite;
     private final Sprite eliteTurretSprite;
-    private final TowerFactory constructor;
 
     private final ClimbTowerConfig stats;
 
@@ -53,12 +45,6 @@ public enum TowerType {
         this.range = stats.range(1);
         this.turretSprite = sprite;
         this.eliteTurretSprite = upgradedSprite;
-        this.constructor = (col, row, modifier) -> new ClimbTower(col, row, this, modifier);
-    }
-
-    /** Returns the three campaign builds in menu order. */
-    public static TowerType[] campaignTypes() {
-        return new TowerType[] { ARROW, CANNON, ICE };
     }
 
     /** Returns this climb tower's level table. */
@@ -66,30 +52,14 @@ public enum TowerType {
         return stats;
     }
 
-    /** Identifies the climb roster and its fusion products. */
-    public boolean isClimb() {
-        return stats != null;
-    }
-
     /** Identifies a fixed-stat recipe result. */
     public boolean isHybrid() {
-        return isClimb() && stats.cost() == 0;
+        return stats.cost() == 0;
     }
 
     /** Identifies a purchasable climb roster entry. */
     public boolean isClimbBase() {
-        return isClimb() && !isHybrid();
-    }
-
-    TowerType(String displayName, int cost, double range, Sprite turretSprite, Sprite eliteTurretSprite,
-              TowerFactory constructor) {
-        this.displayName = displayName;
-        this.stats = null;
-        this.cost = cost;
-        this.range = range;
-        this.turretSprite = turretSprite;
-        this.eliteTurretSprite = eliteTurretSprite;
-        this.constructor = constructor;
+        return !isHybrid();
     }
 
     /** Returns the name shown to the player. */
@@ -109,7 +79,7 @@ public enum TowerType {
 
     /** Returns the plinth drawn beneath this turret. */
     public Sprite getBaseSprite() {
-        return isClimb() ? Sprite.CLIMB_TOWER_BASE : Sprite.TOWER_BASE;
+        return Sprite.CLIMB_TOWER_BASE;
     }
 
     /** Returns the rotating turret image. */
@@ -129,6 +99,6 @@ public enum TowerType {
 
     /** Constructs this kind of tower using the supplied rules. */
     public Tower create(int col, int row, Modifier modifier) {
-        return constructor.create(col, row, modifier);
+        return new ClimbTower(col, row, this, modifier);
     }
 }

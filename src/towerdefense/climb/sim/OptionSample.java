@@ -87,7 +87,7 @@ final class OptionSample {
     static Map<String, OptionSample> roster() {
         Map<String, OptionSample> result = new LinkedHashMap<>();
         for (TowerType type : TowerType.values()) {
-            if (type.isClimb()) result.put(type.name(), new OptionSample(type.name()));
+            result.put(type.name(), new OptionSample(type.name()));
         }
         for (TowerType type : TowerType.values()) {
             if (type.isClimbBase() && type != TowerType.WAR_BANNER) {

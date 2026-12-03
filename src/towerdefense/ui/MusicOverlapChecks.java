@@ -3,26 +3,22 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-03
- * Description: Checks desktop playback through campaign and climb battle transitions.
+ * Description: Checks desktop playback through climb battle transitions.
  */
 package towerdefense.ui;
 
 import java.awt.BorderLayout;
 import java.awt.event.KeyEvent;
 import java.io.File;
-import java.util.Arrays;
 import java.util.List;
-import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import towerdefense.audio.RecordingMusic;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.run.ClimbRun;
 import towerdefense.climb.run.Difficulty;
-import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
-import towerdefense.entity.enemy.EnemyType;
 import towerdefense.io.MapLoader;
 import towerdefense.map.GameMap;
 
@@ -36,8 +32,6 @@ final class MusicOverlapChecks {
         MusicOverlapChecks checks = new MusicOverlapChecks();
         checks.climb(false);
         checks.climb(true);
-        checks.campaign(false);
-        checks.campaign(true);
     }
 
     private void climb(boolean summit) throws Exception {
@@ -48,7 +42,7 @@ final class MusicOverlapChecks {
         World world = run.getWorld();
         String cue = summit ? "boss" : "frostpass";
         SwingUtilities.invokeAndWait(() -> {
-            game = new GameContent(map, List.of(), new File("."), audio.player(), 37L, false);
+            game = new GameContent(new File("."), audio.player(), 37L, false);
             game.showTitle();
             audio.expect("battle");
             JourneyInputs.shortcut(game.screen(), "C");
@@ -97,30 +91,4 @@ final class MusicOverlapChecks {
         return (GamePanel) layout.getLayoutComponent(BorderLayout.CENTER);
     }
 
-    private void campaign(boolean win) throws Exception {
-        GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
-        SpawnGroup group = new SpawnGroup(1, EnemyType.RUNNER, win ? 1 : GameConfig.STARTING_LIVES, 0.1, 0);
-        SwingUtilities.invokeAndWait(() -> {
-            game = new GameContent(map, List.of(group), new File("."), audio.player(), null, false);
-            game.showTitle();
-            audio.expect("battle");
-            JourneyInputs.shortcut(game.screen(), "released ENTER");
-            audio.expect("battle");
-            mapPanel().startWave();
-        });
-        for (int i = 0; i < 60 / GameConfig.STEP; i++) game.stepBattle();
-        SwingUtilities.invokeAndWait(() -> {
-            assert campaignMessage().equals(win ? "All waves cleared." : "The base has fallen.") : campaignMessage();
-            audio.expect("battle");
-            game.close();
-            audio.expect();
-        });
-    }
-
-    private String campaignMessage() {
-        BorderLayout layout = (BorderLayout) game.screen().getLayout();
-        SidePanel side = (SidePanel) layout.getLayoutComponent(BorderLayout.EAST);
-        return Arrays.stream(side.getComponents()).filter(JTextArea.class::isInstance)
-                .map(JTextArea.class::cast).findFirst().orElseThrow().getText();
-    }
 }

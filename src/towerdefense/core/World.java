@@ -9,8 +9,6 @@ package towerdefense.core;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.tower.ClimbTower;
 import towerdefense.climb.tower.FireField;
 import towerdefense.climb.tower.Mastery;
@@ -25,8 +23,6 @@ import towerdefense.entity.tower.TowerType;
 import towerdefense.exception.InsufficientGoldException;
 import towerdefense.exception.InvalidActionException;
 import towerdefense.exception.InvalidPlacementException;
-import towerdefense.io.SaveData;
-import towerdefense.io.SavedTower;
 import towerdefense.map.GameMap;
 
 /** The simulation shared by the game thread and the display. */
@@ -36,9 +32,7 @@ public final class World {
     private final boolean climbBattle;
     private boolean offscreen;
     private final Modifier modifier;
-    private final int startingGold;
-    private final int startingLives;
-    private Player player;
+    private final Player player;
     private final WaveManager waves;
     private final GameStats stats = new GameStats();
     private final List<GameListener> listeners = new ArrayList<>();
@@ -56,7 +50,7 @@ public final class World {
     public World(GameMap map, List<SpawnGroup> groups, Modifier modifier, int startingGold,
                  int startingLives, int enemyLevelOffset) {
         this(map, groups, modifier, startingGold, startingLives, enemyLevelOffset,
-                List.of(TowerType.campaignTypes()), false);
+                List.of(TowerType.BALLISTA), false);
     }
 
     /** Creates a climb floor with its supplied blueprints, resources and active countdown. */
@@ -70,12 +64,9 @@ public final class World {
                   int startingLives, int enemyLevelOffset, List<TowerType> buildTypes, boolean climbBattle) {
         this.buildTypes = List.copyOf(buildTypes);
         this.climbBattle = climbBattle;
-        boolean climbCombat = climbBattle || map.hasDeclaredLanes() || groups.stream().anyMatch(g -> g.getType() instanceof Form);
-        combat = new WorldCombat(this, towers, listeners, climbCombat);
+        combat = new WorldCombat(this, towers, listeners);
         this.map = map;
         this.modifier = modifier;
-        this.startingGold = startingGold;
-        this.startingLives = startingLives;
         player = new Player(startingGold, startingLives, 0);
         waves = new WaveManager(groups, new EnemyFactory(map.getLanes(), modifier, enemyLevelOffset));
         session = new WaveSession(this, combat, waves, listeners);
@@ -97,8 +88,6 @@ public final class World {
     boolean isClimbBattle() { return climbBattle; }
 
     void finishSummit() { session.finishSummit(); }
-
-    boolean usesClimbOrder() { return combat.usesClimbOrder(); }
 
     /** Registers a listener after all previously registered listeners. */
     public void addListener(GameListener listener) { listeners.add(listener); }
@@ -140,69 +129,14 @@ public final class World {
     /** Pauses active play or resumes the phase that was paused. */
     public void togglePause() { session.togglePause(); }
 
-    /** Starts the campaign again on the same level with its original resources. */
-    public void restart() {
-        if (isClimbBattle()) {
-            return;
-        }
-        player = new Player(startingGold, startingLives, 0);
-        combat.clear();
-        building.reset();
-        stats.reset();
-        session.restart();
-    }
-
-    private void requireBuildPhase() throws InvalidActionException {
-        if (climbBattle) {
-            throw new InvalidActionException("Game saves are available in the campaign.");
-        }
-        if (getState() != GameState.BUILD) {
-            throw new InvalidActionException("Saving and loading require the build phase.");
-        }
-    }
-
-    /** Captures the build phase in tower placement order. */
-    public SaveData createSaveData() throws InvalidActionException {
-        requireBuildPhase();
-        List<SavedTower> saved = new ArrayList<>();
-        for (Tower tower : getTowers()) {
-            saved.add(tower.snapshot());
-        }
-        return new SaveData(getCurrentWave(), player.getGold(), player.getLives(), player.getScore(),
-                stats.getKills(), stats.getEscaped(), stats.getWavesCleared(), saved);
-    }
-
-    /** Restores a build phase and resets the wait for the next wave. */
-    public void restore(SaveData data) throws InvalidActionException {
-        requireBuildPhase();
-        List<Tower> rebuilt = new ArrayList<>();
-        for (SavedTower saved : data.getTowers()) {
-            rebuilt.add(Tower.fromSave(saved, modifier));
-        }
-        combat.clear();
-        for (Tower tower : rebuilt) {
-            towers.add(tower);
-        }
-        towers.commit();
-        player = new Player(data.getGold(), data.getLives(), data.getScore());
-        stats.restore(data.getKills(), data.getEscaped(), data.getWavesCleared());
-        session.restore(data.getWave());
-    }
-
     /** Returns the rules active in this world. */
     public Modifier getModifier() { return modifier; }
 
     /** Returns the price of placing a tower. */
     public int getBuildCost(TowerType type) { return building.buildCost(type); }
 
-    /** Returns the intrinsic range of a newly built tower. */
-    public double getBuildRange(TowerType type) {
-        return type.isClimb() ? type.create(0, 0, modifier).getRange() : modifier.towerRange(type, type.getRange());
-    }
-
     /** Returns the placement preview range, including neighbouring banner bonuses. */
     public double getBuildRange(TowerType type, int col, int row) {
-        if (!type.isClimb()) { return getBuildRange(type); }
         ClimbTower preview = (ClimbTower) type.create(col, row, modifier);
         preview.resetClock(this, false);
         return preview.getRange();
@@ -276,14 +210,6 @@ public final class World {
         return building.fuseTowers(selected, partner);
     }
 
-    /** Finds the first matching level-three neighbour in fusion priority order. */
-    public Optional<Tower> findFusionPartner(Tower tower) { return building.findFusionPartner(tower); }
-
-    /** Merges the selected tower and its first eligible neighbour into one Elite tower. */
-    public void fuseTower(Tower tower) throws InvalidActionException {
-        building.fuseTower(tower);
-    }
-
     /** Removes the selected tower and returns the gold credited to the player. */
     public int sellTower(Tower tower) throws InvalidActionException {
         return building.sellTower(tower);
@@ -306,9 +232,6 @@ public final class World {
 
     /** Returns the current hit number for visual patterns. */
     public int getHitVariant() { return combat.getHitVariant(); }
-
-    /** Queues the shell impact effects and announces the blast to listeners. */
-    public void blast(double x, double y) { combat.blast(x, y); }
 
     /** Shows an impact with the specified blast radius in tiles. */
     public void blast(double x, double y, double radius) { combat.blast(x, y, radius); }

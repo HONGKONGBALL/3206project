@@ -10,14 +10,11 @@ package towerdefense.ui;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
-import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JFrame;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.climb.run.ClimbRun;
-import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
-import towerdefense.map.GameMap;
 
 /** Hosts the shipping game screens in a desktop window. */
 public final class GameFrame extends JFrame implements ClimbScreens {
@@ -25,14 +22,14 @@ public final class GameFrame extends JFrame implements ClimbScreens {
     private final GameContent content;
 
     /** Creates a game window that generates a fresh seed for each climb. */
-    public GameFrame(GameMap map, List<SpawnGroup> groups, File root, MusicPlayer music) {
-        this(map, groups, root, music, null);
+    public GameFrame(File root, MusicPlayer music) {
+        this(root, music, null);
     }
 
     /** Creates a game window, optionally fixing its interactive climb seed. */
-    public GameFrame(GameMap map, List<SpawnGroup> groups, File root, MusicPlayer music, Long climbSeed) {
+    public GameFrame(File root, MusicPlayer music, Long climbSeed) {
         super("Tower Defense");
-        content = new GameContent(map, groups, root, music, climbSeed, true);
+        content = new GameContent(root, music, climbSeed, true);
         setContentPane(content);
         GameInput.disableMethods(this);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);

@@ -32,12 +32,8 @@ import towerdefense.climb.sim.JourneyPolicy;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.World;
-import towerdefense.core.SpawnGroup;
 import towerdefense.entity.Sprite;
 import towerdefense.io.ClimbScore;
-import towerdefense.io.MapLoader;
-import towerdefense.io.WaveLoader;
-import towerdefense.map.GameMap;
 
 /** Exercises the same controller, game cards, command queue and simulation step used by the window. */
 public final class JourneyScreens {
@@ -78,13 +74,11 @@ public final class JourneyScreens {
     }
 
     private void start() throws Exception {
-        GameMap map = MapLoader.load(new File(root, GameConfig.LEVEL_FILE));
-        List<SpawnGroup> groups = WaveLoader.load(new File(root, GameConfig.WAVE_FILE));
         SwingUtilities.invokeAndWait(() -> {
             if (game != null) game.close();
             music = MusicPlayer.forLaunch(root);
             lastState = null;
-            game = new GameContent(map, groups, root, music, reference.getSeed(), false);
+            game = new GameContent(root, music, reference.getSeed(), false);
             selectDifficulty(game, this::music, reference.getDifficulty(), reference.getSeed());
         });
     }
@@ -92,12 +86,10 @@ public final class JourneyScreens {
     /** Starts the production Swing seed path and returns its run at the first door choice. */
     public static ClimbRun seededLaunch(ClimbLaunch launch, Difficulty difficulty) throws Exception {
         long seed = launch.seed().orElseThrow();
-        GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
-        List<SpawnGroup> groups = WaveLoader.load(new File(GameConfig.WAVE_FILE));
         ClimbRun[] result = new ClimbRun[1];
         SwingUtilities.invokeAndWait(() -> {
             MusicPlayer music = MusicPlayer.silent(new File(GameConfig.MUSIC_DIR));
-            GameContent content = new GameContent(map, groups, new File("."), music, seed, false);
+            GameContent content = new GameContent(new File("."), music, seed, false);
             try {
                 selectDifficulty(content, cue -> checkMusic(music, cue), difficulty, seed);
                 result[0] = content.currentRun();

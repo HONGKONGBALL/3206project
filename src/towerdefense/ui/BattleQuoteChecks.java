@@ -82,11 +82,11 @@ final class BattleQuoteChecks {
             assert initial - world.getPlayer().getGold() == paid;
             ClimbTowerMenu menu = new ClimbTowerMenu(world);
             menu.select(beacon);
-            assert menu.description(TowerMenu.Action.SELL).contains(paid + " gold");
+            assert menu.description(ClimbTowerMenu.Action.SELL).contains(paid + " gold");
             ui.keys(KeyEvent.VK_SPACE);
             ui.drain();
             int before = world.getPlayer().getGold();
-            assert menu.description(TowerMenu.Action.SELL).contains(refund + " gold");
+            assert menu.description(ClimbTowerMenu.Action.SELL).contains(refund + " gold");
             ui.tile(0, 2);
             ui.keys(KeyEvent.VK_S);
             ui.drain();

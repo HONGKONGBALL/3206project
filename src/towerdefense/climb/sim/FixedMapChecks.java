@@ -33,7 +33,7 @@ public final class FixedMapChecks implements GameListener {
     private int shieldbearerKills;
 
     private static ClimbRun fixedRun(String mapName, int floor, long seed) throws Exception {
-        GameMap map = MapLoader.load(new File("data/maps/climb/" + mapName + ".txt"));
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/" + mapName + ".txt"));
         int[] patterns = floor == 1 ? new int[]{1,3,1,2} : new int[]{1,2,1,2,4};
         List<SpawnGroup> waves = WaveGenerator.generate(floor, patterns.length,
                 floor == 1 ? Act.GREENWOOD : Act.FROSTPASS, 1, false, wave -> new Random(seed) {

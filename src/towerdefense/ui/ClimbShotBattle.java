@@ -22,7 +22,6 @@ import towerdefense.climb.run.Relic;
 import towerdefense.core.GameConfig;
 import towerdefense.test.ClimbShotReadability;
 import towerdefense.test.ClimbShotWorld;
-import towerdefense.core.GameLoop;
 import towerdefense.core.World;
 import towerdefense.entity.tower.Tower;
 
@@ -82,7 +81,7 @@ final class ClimbShotBattle {
         battle = new JPanel(new BorderLayout());
         battle.add(panel, BorderLayout.CENTER);
         battle.add(side, BorderLayout.EAST);
-        side.connectControls(panel, new GameLoop(world, panel::repaint), won -> {});
+        side.connectControls(panel, won -> {});
         side.connectPreview(battle);
     }
 

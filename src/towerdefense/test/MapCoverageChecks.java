@@ -30,7 +30,7 @@ final class MapCoverageChecks {
                 "lava_switchback", "caldera_fork", "spire_gate"};
         int[][] totals = {{139,138,75},{112,86,31},{65,65,50},{89,89,16},{89,78,11},{85,73,22},{102,77,44}};
         for (int i = 0; i < files.length; i++) {
-            GameMap map = MapLoader.load(new File("data/maps/climb", files[i] + ".txt"));
+            GameMap map = MapLoader.loadClimb(new File("data/maps/climb", files[i] + ".txt"));
             int[] actual = count(map);
             assert Arrays.equals(actual, totals[i]) : files[i] + " " + Arrays.toString(actual);
         }
@@ -39,7 +39,6 @@ final class MapCoverageChecks {
     }
 
     private static void modeBoundary() throws Exception {
-        assert MapLoader.load(new File("data/maps/level1.txt")).getLanes().size() == 1;
         Path source = Path.of("data/maps/climb/mill_stream.txt");
         List<String> valid = Files.readAllLines(source);
         Path file = Files.createTempFile("climb-route-", ".txt");

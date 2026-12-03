@@ -20,7 +20,6 @@ import towerdefense.core.World;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.tower.Targeting;
-import towerdefense.entity.tower.Tower;
 import towerdefense.entity.tower.TowerType;
 import towerdefense.io.MapLoader;
 import towerdefense.map.GameMap;
@@ -33,7 +32,7 @@ final class TowerChecks {
     private TowerChecks() { }
 
     static void run() throws Exception {
-        GameMap map = MapLoader.load(new File("data/maps/climb/spire_gate.txt"));
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
         TowerPaintChecks.run();
         levels();
         recipes();
@@ -147,9 +146,6 @@ final class TowerChecks {
         bearer.markDead();
         tower.update(GameConfig.STEP, world);
         assert tower.getFocus() == null && tower.getCooldownTicks() == 0;
-        Tower campaign = ARROW.create(0, 0);
-        for (int i = 0; i < 3; i++) campaign.cycleTargeting();
-        assert campaign.getTargeting() == Targeting.FIRST;
         System.out.println("C32 PASS");
     }
 

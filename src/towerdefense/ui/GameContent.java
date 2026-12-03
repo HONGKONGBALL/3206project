@@ -9,7 +9,6 @@ package towerdefense.ui;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.util.List;
 import java.util.function.Consumer;
 import java.io.File;
 import javax.swing.JComponent;
@@ -19,17 +18,13 @@ import javax.swing.Timer;
 import towerdefense.audio.MusicPlayer;
 import towerdefense.core.GameConfig;
 import towerdefense.core.GameLoop;
-import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
-import towerdefense.map.GameMap;
 import towerdefense.climb.run.ClimbRun;
 
 /** The game screens shared by the desktop window and the fixed-step journey driver. */
 final class GameContent extends JPanel implements ClimbScreens {
     private static final long serialVersionUID = 1L;
     private final MusicPlayer music;
-    private final GameMap map;
-    private final List<SpawnGroup> groups;
     private final CardLayout cards = new CardLayout();
     private final TitlePanel title;
     private final ClimbController climb;
@@ -39,14 +34,12 @@ final class GameContent extends JPanel implements ClimbScreens {
     private GameLoop loop;
     private Thread gameThread;
 
-    GameContent(GameMap map, List<SpawnGroup> groups, File root, MusicPlayer music, Long seed, boolean realtime) {
-        this.map = map;
-        this.groups = groups;
+    GameContent(File root, MusicPlayer music, Long seed, boolean realtime) {
         this.music = music;
         this.realtime = realtime;
         setLayout(cards);
         climb = new ClimbController(this, root, null, seed);
-        title = new TitlePanel(this::play, climb::showDifficulty);
+        title = new TitlePanel(climb::showDifficulty);
         add(title, "title");
         GameInput.disableMethods(this);
         registerKeyboardAction(event -> toggleMusic(), KeyStroke.getKeyStroke("B"), JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -58,11 +51,6 @@ final class GameContent extends JPanel implements ClimbScreens {
     void stepBattle() {
         if (realtime || loop == null) throw new IllegalStateException("Manual battle clock is unavailable.");
         loop.stepWorld();
-    }
-
-    private void play() {
-        music.play(GameConfig.BATTLE_TRACK);
-        showBattle(new World(map, groups), null, null);
     }
 
     /** Starts the simulation for the selected climb door. */
@@ -89,13 +77,13 @@ final class GameContent extends JPanel implements ClimbScreens {
             world.enableAutoStart();
             side = new SidePanel(world, music, run);
             panel = new GamePanel(world, side, run);
-            loop = run == null ? new GameLoop(world, panel::repaint) : new GameLoop(world, panel::repaint, run.getCommands());
-            side.connectControls(panel, loop, ended);
+            loop = new GameLoop(world, panel::repaint, run.getCommands());
+            side.connectControls(panel, ended);
         }
         JPanel game = new JPanel(new BorderLayout());
         game.add(panel, BorderLayout.CENTER);
         game.add(side, BorderLayout.EAST);
-        if (run != null) side.connectPreview(game);
+        side.connectPreview(game);
         showCard(game, "game");
         if (panel.isShowing()) panel.requestFocusInWindow();
         if (realtime) {

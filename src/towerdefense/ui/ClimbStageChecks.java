@@ -28,11 +28,10 @@ final class ClimbStageChecks implements ClimbScreens {
 
     static void run() {
         ClimbStageChecks host = new ClimbStageChecks();
-        int[] campaign = {0};
         ClimbController controller = new ClimbController(host, new File("."));
-        TitlePanel title = new TitlePanel(() -> campaign[0]++, controller::showDifficulty);
+        TitlePanel title = new TitlePanel(controller::showDifficulty);
         ClimbUiChecks.key(title, "released ENTER");
-        assert campaign[0] == 1 && host.choices == null;
+        assert host.choices != null;
         ClimbUiChecks.key(title, "C");
         host.key("2");
         for (int floor = 1; floor <= 4; floor++) {

@@ -31,13 +31,11 @@ final class BattlePainter {
     private final World world;
     private final LongSupplier clock;
     private final BuildMenu menu;
-    private final TowerMenu towerMenu;
-    private final ScoreBoard scores;
-    private final boolean climb;
+    private final ClimbTowerMenu towerMenu;
     private Point rejectedTile;
     private long rejectedAt;
 
-    BattlePainter(World world, BuildMenu menu, TowerMenu towerMenu, ScoreBoard scores, boolean climb, LongSupplier clock) {
+    BattlePainter(World world, BuildMenu menu, ClimbTowerMenu towerMenu, LongSupplier clock) {
         this.clock = clock;
         ambience = new Ambience(clock);
         routeHint = new RouteHint(clock);
@@ -45,8 +43,6 @@ final class BattlePainter {
         this.world = world;
         this.menu = menu;
         this.towerMenu = towerMenu;
-        this.scores = scores;
-        this.climb = climb;
         synchronized (world) {
             world.addListener(feedback);
         }
@@ -55,14 +51,6 @@ final class BattlePainter {
     void reject(Point tile) {
         rejectedTile = tile;
         rejectedAt = clock.getAsLong();
-    }
-
-    void clearRejection() {
-        rejectedTile = null;
-    }
-
-    void towerBuilt() {
-        feedback.shake(GameConfig.BUILD_SHAKE_PX);
     }
 
     void draw(Graphics2D g, JPanel panel, Point pointer) {
@@ -76,11 +64,7 @@ final class BattlePainter {
                 routeHint.draw(g, world.getMap());
             }
             renderAll(g, world.getTowers());
-            if (climb) {
-                for (Enemy enemy : world.getEnemies()) ClimbActorMarks.draw(g, enemy);
-            } else {
-                renderAll(g, world.getEnemies());
-            }
+            for (Enemy enemy : world.getEnemies()) ClimbActorMarks.draw(g, enemy);
             world.getMap().renderForeground(g);
             renderAll(g, world.getProjectiles());
             renderAll(g, world.getEffects());
@@ -126,7 +110,7 @@ final class BattlePainter {
         }
         int gold = world.getPlayer().getGold();
         menu.draw(g, gold, pointer);
-        towerMenu.draw(g, gold, pointer);
+        towerMenu.draw(g, pointer);
     }
 
     private void drawStateOverlay(Graphics2D g, JPanel panel) {
@@ -140,19 +124,9 @@ final class BattlePainter {
         g.setFont(panel.getFont().deriveFont(Font.BOLD, 32f));
         int middle = panel.getHeight() / 2;
         if (state == GameState.PAUSED) {
-            PauseMenu.draw(g, panel, climb);
+            PauseMenu.draw(g, panel);
             return;
         }
-        if (climb) {
-            HudStyle.centered(g, state == GameState.VICTORY ? "FLOOR CLEARED" : "DEFEATED", panel.getWidth(), middle);
-            return;
-        }
-        HudStyle.centered(g, state == GameState.VICTORY ? "VICTORY" : "GAME OVER", panel.getWidth(), 50);
-        g.setFont(panel.getFont().deriveFont(18f));
-        HudStyle.centered(g, "Score: " + world.getPlayer().getScore(), panel.getWidth(), 80);
-        HudStyle.centered(g, "Waves cleared: " + world.getStats().getWavesCleared()
-                + "    Kills: " + world.getStats().getKills(), panel.getWidth(), 105);
-        scores.draw(g, panel.getWidth() / 2);
-        HudStyle.centered(g, "Press R to restart", panel.getWidth(), panel.getHeight() - 28);
+        HudStyle.centered(g, state == GameState.VICTORY ? "FLOOR CLEARED" : "DEFEATED", panel.getWidth(), middle);
     }
 }

@@ -10,28 +10,21 @@ package towerdefense.core;
 /** Shared constants for the level and the simulation. */
 public final class GameConfig {
     public static final String CLIMB_SCORE_FILE = "data/climb-scores.txt";
-    public static final String SCORE_FILE = "data/scores.txt";
-    public static final String SAVE_FILE = "data/savegame.dat";
     public static final int HIGH_SCORE_LIMIT = 10;
-    public static final String LEVEL_FILE = "data/maps/level1.txt";
-    public static final String WAVE_FILE = "data/waves/level1.txt";
     public static final int SIDE_PANEL_WIDTH = 200;
     public static final int HUD_REFRESH_MS = 100;
     public static final float TITLE_FONT_SIZE = 64f;
     public static final double TITLE_BASELINE_FRACTION = 0.27;
-    public static final double TITLE_PLAY_TOP_FRACTION = 0.60;
+    public static final double TITLE_BUTTON_TOP_FRACTION = 0.60;
     public static final double TITLE_HINT_BASELINE_FRACTION = 0.95;
     public static final int TITLE_SHADOW_PX = 3;
     public static final int TITLE_BUTTON_WIDTH = 160;
     public static final int TITLE_BUTTON_HEIGHT = 36;
-    public static final int TITLE_BUTTON_GAP = 10;
     public static final int CLIMB_END_DELAY_MS = 1500;
     public static final int CLIMB_VEIL_ALPHA = 155;
     public static final float CLIMB_HEADER_SIZE = 32f;
     public static final float CLIMB_CARD_TITLE_SIZE = 20f;
-    public static final int CLIMB_HEADER_Y = 85;
     public static final int CLIMB_CARD_WIDTH = 250;
-    public static final int CLIMB_CARD_HEIGHT = 230;
     public static final int CLIMB_CARD_GAP = 20;
     public static final int CLIMB_CARD_INSET = 20;
     public static final int CLIMB_CARD_ICON = 64;
@@ -47,7 +40,6 @@ public final class GameConfig {
     public static final String MUSIC_DIR = SPRITE_DIR + "/music";
     public static final String BATTLE_TRACK = "battle";
     public static final float MUSIC_GAIN_DB = -8.0f;
-    public static final String BACKGROUND_DIR = SPRITE_DIR + "/backgrounds";
     public static final int SPRITE_PIXELS_PER_TILE = 128;
     public static final int MAP_COLS = 20;
     public static final int MAP_ROWS = 12;
@@ -60,57 +52,16 @@ public final class GameConfig {
     public static final int STARTING_GOLD = 150;
     public static final int STARTING_LIVES = 20;
 
-    public static final int FIRST_WAVE = 1;
     public static final double NEXT_WAVE_DELAY = 10.0;
-    public static final double HP_GROWTH_PER_WAVE = 0.20;
-    public static final int GRUNT_BASE_HP = 60;
-    public static final double GRUNT_SPEED = 1.5;
-    public static final int GRUNT_REWARD = 5;
-    public static final int GRUNT_LIVES_COST = 1;
-    public static final int RUNNER_BASE_HP = 35;
-    public static final double RUNNER_SPEED = 3.0;
-    public static final int RUNNER_REWARD = 6;
-    public static final int RUNNER_LIVES_COST = 1;
-    public static final int TANK_BASE_HP = 300;
-    public static final double TANK_SPEED = 0.9;
-    public static final int TANK_REWARD = 15;
-    public static final int TANK_LIVES_COST = 2;
-    public static final int TANK_ARMOR = 6;
     public static final int MIN_ARMORED_DAMAGE = 1;
-    public static final int BOSS_BASE_HP = 1500;
-    public static final double BOSS_SPEED = 0.7;
-    public static final int BOSS_REWARD = 100;
-    public static final int BOSS_LIVES_COST = 5;
 
-    public static final int ARROW_COST = 50;
-    public static final int CANNON_COST = 100;
-    public static final int ICE_COST = 75;
-    public static final double CANNON_INTERVAL = 1.5;
-    public static final double ICE_INTERVAL = 1.5;
     public static final double KNOCKBACK_SPEED = 4.0;
-    public static final double TANK_KNOCKBACK_FACTOR = 0.5;
-    private static final double[] CANNON_KNOCKBACK = {0.10, 0.15, 0.20, 0.30};
-    public static final double BLAST_RADIUS = 1.25;
-    public static final double SLOW_DURATION = 1.5;
-    public static final int ELITE_LEVEL = 4;
     public static final int MAX_TOWER_LEVEL = 3;
     public static final int SELL_REFUND_PERCENT = 60;
-    private static final int[] ARROW_DAMAGE = {10, 15, 20, 45};
-    private static final double[] ARROW_RANGE = {3.0, 3.25, 3.5, 4.0};
-    private static final int[] ARROW_UPGRADE_COST = {40, 60};
-    private static final int[] CANNON_DAMAGE = {40, 60, 80, 170};
-    private static final double[] CANNON_RANGE = {2.5, 2.75, 3.0, 3.5};
-    private static final int[] CANNON_UPGRADE_COST = {80, 120};
-    private static final double[] ICE_SLOW_FACTOR = {0.7, 0.6, 0.5, 0.35};
-    private static final double[] ICE_RANGE = {2.0, 2.25, 2.5, 3.0};
-    private static final int[] ICE_UPGRADE_COST = {60, 90};
-    public static final double ARROW_INTERVAL = 0.4;
     public static final double PROJECTILE_SPEED = 10.0;
     public static final int SCORE_PER_REWARD_GOLD = 10;
-    public static final int WAVE_GOLD_BASE = 20;
     public static final int WAVE_GOLD_PER_WAVE = 5;
     public static final int SCORE_PER_WAVE = 100;
-    public static final int VICTORY_SCORE_PER_LIFE = 50;
 
     // Visual feedback (no effect on game rules). Times are in seconds unless marked otherwise.
     public static final double HIT_FLASH_TIME = 0.12;
@@ -126,14 +77,10 @@ public final class GameConfig {
     public static final int HIT_PARTICLES = 4;
     public static final int DEATH_PARTICLES = 8;
     public static final int DEBRIS_PARTICLES = 10;
-    public static final int FROST_PARTICLES = 6;
     public static final double PARTICLE_PHASE_STEP = 0.58;
     public static final double PARTICLE_TIME = 0.32;
     public static final double PARTICLE_REACH = 0.58;
     public static final int PARTICLE_SIZE_PX = 3;
-    public static final double MUZZLE_OFFSET = 0.48;
-    public static final double MUZZLE_RADIUS = 0.17;
-    public static final double MUZZLE_TIME = 0.10;
     public static final double EXPLOSION_TIME = 0.35;
     public static final double EXPLOSION_START_SCALE = 0.45;
     public static final double EXPLOSION_END_SCALE = 1.5;
@@ -141,7 +88,6 @@ public final class GameConfig {
     public static final double DEATH_IMAGE_END_SCALE = 1.4;
     public static final double BLAST_SHAKE_PX = 3;
     public static final double BLAST_BURST_TIME = 0.30;
-    public static final double FROST_BURST_TIME = 0.35;
     public static final double HIT_BURST_TIME = 0.15;
     public static final double HIT_START_RADIUS = 0.06;
     public static final double HIT_END_RADIUS = 0.32;
@@ -176,24 +122,8 @@ public final class GameConfig {
     public static final double ESCAPE_SHAKE_PX = 4;
     public static final double SHAKE_PER_LIFE_PX = 2;
     public static final double DEFEAT_SHAKE_PX = 12;
-    public static final double BUILD_SHAKE_PX = 2;
 
     private GameConfig() {
-    }
-
-    /** Returns the arrow damage for the given level. */
-    public static int arrowDamage(int level) {
-        return ARROW_DAMAGE[level - 1];
-    }
-
-    /** Returns the arrow range for the given level. */
-    public static double arrowRange(int level) {
-        return ARROW_RANGE[level - 1];
-    }
-
-    /** Returns the arrow upgrade cost for the given upgradeable level. */
-    public static int arrowUpgradeCost(int level) {
-        return ARROW_UPGRADE_COST[level - 1];
     }
 
     /** Returns the sideways text offset for a hit in the repeating pattern. */
@@ -201,38 +131,4 @@ public final class GameConfig {
         return DAMAGE_TEXT_OFFSETS[Math.floorMod(variant, DAMAGE_TEXT_OFFSETS.length)];
     }
 
-    /** Returns the distance a shell pushes an enemy along the route. */
-    public static double cannonKnockback(int level) {
-        return CANNON_KNOCKBACK[level - 1];
-    }
-
-    /** Returns the cannon damage for the given level. */
-    public static int cannonDamage(int level) {
-        return CANNON_DAMAGE[level - 1];
-    }
-
-    /** Returns the cannon range for the given level. */
-    public static double cannonRange(int level) {
-        return CANNON_RANGE[level - 1];
-    }
-
-    /** Returns the cannon upgrade cost for the given upgradeable level. */
-    public static int cannonUpgradeCost(int level) {
-        return CANNON_UPGRADE_COST[level - 1];
-    }
-
-    /** Returns the ice slow factor for the given level. */
-    public static double iceSlowFactor(int level) {
-        return ICE_SLOW_FACTOR[level - 1];
-    }
-
-    /** Returns the ice range for the given level. */
-    public static double iceRange(int level) {
-        return ICE_RANGE[level - 1];
-    }
-
-    /** Returns the ice upgrade cost for the given upgradeable level. */
-    public static int iceUpgradeCost(int level) {
-        return ICE_UPGRADE_COST[level - 1];
-    }
 }

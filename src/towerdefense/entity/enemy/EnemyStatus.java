@@ -19,7 +19,6 @@ import towerdefense.entity.tower.Tower;
 public final class EnemyStatus {
     private final List<TimedFactor> slows = new ArrayList<>();
     private final List<TimedFactor> vulnerabilities = new ArrayList<>();
-    private StatusEffect campaignSlow;
     private final Enemy owner;
     private int age;
     private double exposureThisTick;
@@ -123,23 +122,8 @@ public final class EnemyStatus {
         slows.add(new TimedFactor(factor, expiry));
     }
 
-    void slow(StatusEffect effect, boolean campaign) {
-        if (!campaign) {
-            slows.add(new TimedFactor(effect.getSpeedFactor(), expiry(effect.getRemainingDuration())));
-        } else if (campaignSlow != null && campaignSlow.getSpeedFactor() < effect.getSpeedFactor()) {
-            campaignSlow.refreshDuration(effect.getRemainingDuration());
-        } else {
-            campaignSlow = effect;
-        }
-    }
-
-    void tickCampaignSlow(double dt) {
-        if (campaignSlow != null) {
-            campaignSlow.tick(dt);
-            if (campaignSlow.isExpired()) {
-                campaignSlow = null;
-            }
-        }
+    void slow(StatusEffect effect) {
+        slows.add(new TimedFactor(effect.getSpeedFactor(), expiry(effect.getRemainingDuration())));
     }
 
     void stop(double seconds) {
@@ -148,7 +132,6 @@ public final class EnemyStatus {
 
     void clearMovement() {
         stoppedUntil = age;
-        campaignSlow = null;
         slows.clear();
     }
 
@@ -156,7 +139,7 @@ public final class EnemyStatus {
         if (age < stoppedUntil) {
             return 0;
         }
-        double factor = campaignSlow == null ? 1 : campaignSlow.getSpeedFactor();
+        double factor = 1;
         for (TimedFactor slow : slows) {
             factor = Math.min(factor, slow.factor);
         }

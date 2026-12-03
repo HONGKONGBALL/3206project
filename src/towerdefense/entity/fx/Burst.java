@@ -38,11 +38,6 @@ public final class Burst extends VisualEffect {
         return new Burst(x, y, BLAST, 0, radius, GameConfig.BLAST_BURST_TIME);
     }
 
-    /** Creates a short flash at the tip of an Arrow tower's barrel. */
-    public static Burst muzzle(double x, double y) {
-        return new Burst(x, y, SPARK, 0, GameConfig.MUZZLE_RADIUS, GameConfig.MUZZLE_TIME);
-    }
-
     /** Creates a hit spark. */
     public static Burst hit(double x, double y) {
         return new Burst(x, y, SPARK, GameConfig.HIT_START_RADIUS,

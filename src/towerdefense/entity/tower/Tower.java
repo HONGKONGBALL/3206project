@@ -7,12 +7,8 @@
  */
 package towerdefense.entity.tower;
 
-import towerdefense.io.SavedTower;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Polygon;
-import java.util.ArrayList;
-import java.util.List;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.core.GameConfig;
 import towerdefense.core.Modifier;
@@ -28,53 +24,22 @@ public abstract class Tower extends GameObject {
     private int level = 1;
     private int invested;
     private final TowerType type;
-    private final double interval;
     private final Modifier modifier;
     private Targeting targeting = Targeting.FIRST;
     private int frozenTicks;
     private int creationId;
-    private double cooldown;
     private double aimAngle;
     private double buildAge;
     private double recoilLeft;
 
-    /** Places a tower with its initial range, firing interval and turret sprite. */
-    protected Tower(int col, int row, TowerType type, double interval, Modifier modifier) {
+    /** Places a tower with its blueprint and rule modifiers. */
+    protected Tower(int col, int row, TowerType type, Modifier modifier) {
         super(col + 0.5, row + 0.5);
         this.col = col;
         this.row = row;
         this.type = type;
         this.modifier = modifier;
         invested = modifier.buildCost(type, type.getCost());
-        this.interval = interval;
-    }
-
-    /** Advances the cooldown and attacks if a living enemy is within range. */
-    @Override
-    public void update(double dt, World world) {
-        if (isFrozen()) {
-            return;
-        }
-        cooldown = Math.max(0, cooldown - dt);
-        advanceAppearance(dt);
-        List<Enemy> inRange = new ArrayList<>();
-        for (Enemy enemy : world.getEnemies()) {
-            if (enemy.isTargetable() && Math.hypot(enemy.getX() - getX(), enemy.getY() - getY()) <= getRange()) {
-                inRange.add(enemy);
-            }
-        }
-        if (inRange.isEmpty()) {
-            return;
-        }
-        if (cooldown <= GameConfig.TIME_EPSILON) {
-            attack(inRange, world);
-            cooldown = getInterval();
-            if (aimsAtTargets()) {
-                recoilLeft = GameConfig.RECOIL_TIME;
-            }
-        } else if (aimsAtTargets()) {
-            targeting.select(inRange, this).ifPresent(this::aimAt);
-        }
     }
 
     /** Advances the build and firing animations. */
@@ -133,9 +98,6 @@ public abstract class Tower extends GameObject {
         return isAlive() && !isFrozen();
     }
 
-    /** Performs the tower's attack on the enemies currently in range. */
-    protected abstract void attack(List<Enemy> inRange, World world);
-
     /** Turns the turret towards the selected enemy. */
     protected double aimAt(Enemy enemy) {
         aimAngle = Math.atan2(enemy.getY() - getY(), enemy.getX() - getX());
@@ -143,12 +105,10 @@ public abstract class Tower extends GameObject {
     }
 
     /** Returns whether the turret tracks targets and recoils when firing. */
-    public boolean aimsAtTargets() {
-        return true;
-    }
+    public abstract boolean aimsAtTargets();
 
     /** Returns whether the player can change this tower's targeting strategy. */
-    public boolean hasTargetModes() { return aimsAtTargets(); }
+    public abstract boolean hasTargetModes();
 
     /** Returns the selected targeting mode. */
     public Targeting getTargeting() {
@@ -156,11 +116,7 @@ public abstract class Tower extends GameObject {
     }
 
     /** Advances the targeting mode of a directional turret. */
-    public void cycleTargeting() {
-        if (aimsAtTargets()) {
-            targeting = targeting.next();
-        }
-    }
+    public abstract void cycleTargeting();
 
     /** Draws the platform and tracking turret with their build and recoil offsets. */
     @Override
@@ -177,14 +133,10 @@ public abstract class Tower extends GameObject {
     }
 
     /** Selects the upgraded sprite variant. */
-    protected boolean usesUpgradedSprite() { return isElite(); }
+    protected abstract boolean usesUpgradedSprite();
 
     /** Draws the rank indicator beneath the tower. */
     protected void drawRank(Graphics2D g, int center, int top) {
-        if (isElite()) {
-            drawStar(g, center, top + 1);
-            return;
-        }
         for (int i = 0; i < level; i++) {
             int left = center - (level - 1) * 3 + i * 6 - 2;
             g.setColor(Color.DARK_GRAY);
@@ -192,20 +144,6 @@ public abstract class Tower extends GameObject {
             g.setColor(Color.WHITE);
             g.fillOval(left, top, 4, 4);
         }
-    }
-
-    private void drawStar(Graphics2D g, int x, int y) {
-        Polygon star = new Polygon();
-        for (int i = 0; i < 10; i++) {
-            double angle = i * Math.PI / 5 - Math.PI / 2;
-            int radius = i % 2 == 0 ? 6 : 3;
-            star.addPoint(x + (int) Math.round(radius * Math.cos(angle)),
-                    y + (int) Math.round(radius * Math.sin(angle)));
-        }
-        g.setColor(new Color(255, 204, 60));
-        g.fillPolygon(star);
-        g.setColor(Color.DARK_GRAY);
-        g.drawPolygon(star);
     }
 
     private double buildScale() {
@@ -234,21 +172,10 @@ public abstract class Tower extends GameObject {
     }
 
     /** Returns the attack range in tiles. */
-    public double getRange() {
-        return modifier.towerRange(type, rangeAt(level));
-    }
-
-    protected abstract double rangeAt(int level);
-
-    /** Returns the preview range for an available upgrade. */
-    public double getNextRange() {
-        return modifier.towerRange(type, rangeAt(level + 1));
-    }
+    public abstract double getRange();
 
     /** Returns the seconds between attacks. */
-    public double getInterval() {
-        return modifier.towerInterval(type, interval);
-    }
+    public abstract double getInterval();
 
     /** Describes this tower's current attack strength for the HUD. */
     public abstract String getStatsLine();
@@ -265,17 +192,6 @@ public abstract class Tower extends GameObject {
         return level >= GameConfig.MAX_TOWER_LEVEL;
     }
 
-    /** Returns whether this tower has gained its Elite level through fusion. */
-    public boolean isElite() {
-        return level == GameConfig.ELITE_LEVEL;
-    }
-
-    /** Combines both towers' investments after World approves fusion. */
-    public void fuseWith(Tower partner) {
-        invested += partner.invested;
-        level = GameConfig.ELITE_LEVEL;
-    }
-
     /** Returns the refund based on purchase and upgrade payments. */
     public int getSellValue() {
         return invested * modifier.sellPercent(GameConfig.SELL_REFUND_PERCENT) / 100;
@@ -289,22 +205,6 @@ public abstract class Tower extends GameObject {
     /** Returns the type of this tower. */
     public TowerType getType() {
         return type;
-    }
-
-    /** Captures the tower and the remaining time before its next attack. */
-    public SavedTower snapshot() {
-        return new SavedTower(type.name(), col, row, level, targeting.name(), invested, cooldown);
-    }
-
-    /** Rebuilds a tower without charging the player for past purchases. */
-    public static Tower fromSave(SavedTower saved, Modifier modifier) {
-        Tower tower = TowerType.valueOf(saved.getType()).create(saved.getCol(), saved.getRow(), modifier);
-        tower.level = saved.getLevel();
-        tower.targeting = Targeting.valueOf(saved.getTargeting());
-        tower.invested = saved.getInvested();
-        tower.cooldown = saved.getCooldown();
-        tower.buildAge = GameConfig.BUILD_POP_TIME;
-        return tower;
     }
 
     /** Records an upgrade after World approves it and collects payment. */

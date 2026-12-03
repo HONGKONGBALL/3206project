@@ -76,7 +76,7 @@ final class Version24RelicChecks {
     }
 
     private static void finalSpawn() throws Exception {
-        GameMap gate = MapLoader.load(new File("data/maps/climb/spire_gate.txt"));
+        GameMap gate = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
         List<SpawnGroup> groups = WaveGenerator.generate(10, 6, Act.SUMMIT, 1, false, new Random(0));
         World world = World.climb(gate, groups, Relic.OVERTIME.newModifier(), 10, 20, false, List.of(BALLISTA));
         for (int wave = 1; wave < 6; wave++) {

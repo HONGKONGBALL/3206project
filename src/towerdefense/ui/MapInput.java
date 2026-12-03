@@ -7,9 +7,6 @@
  */
 package towerdefense.ui;
 
-import java.awt.Component;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -18,41 +15,15 @@ import java.awt.event.MouseEvent;
 /** Mouse position, selection and keyboard dispatch for one map surface. */
 final class MapInput extends MouseAdapter {
     private final GamePanel panel;
-    private boolean holdingR;
 
-    MapInput(GamePanel panel, SidePanel side) {
+    MapInput(GamePanel panel) {
         this.panel = panel;
         panel.addMouseListener(this);
         panel.addMouseMotionListener(this);
-        KeyAdapter keys = new KeyAdapter() {
+        panel.addKeyListener(new KeyAdapter() {
             @Override
-            public void keyPressed(KeyEvent event) {
-                int key = event.getKeyCode();
-                if (key == KeyEvent.VK_R) {
-                    if (!holdingR) panel.handleKey(key);
-                    holdingR = true;
-                } else if (event.getComponent() == panel) panel.handleKey(key);
-            }
-
-            @Override
-            public void keyReleased(KeyEvent event) {
-                if (event.getKeyCode() == KeyEvent.VK_R) holdingR = false;
-            }
-        };
-        FocusAdapter focus = new FocusAdapter() {
-            @Override
-            public void focusLost(FocusEvent event) {
-                holdingR = false;
-            }
-        };
-        panel.addFocusListener(focus);
-        panel.addKeyListener(keys);
-        side.addKeyListener(keys);
-        side.addFocusListener(focus);
-        for (Component control : side.getComponents()) {
-            control.addKeyListener(keys);
-            control.addFocusListener(focus);
-        }
+            public void keyPressed(KeyEvent event) { panel.handleKey(event.getKeyCode()); }
+        });
     }
 
     /** Focuses the map and selects the tile beneath the pointer. */

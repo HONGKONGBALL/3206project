@@ -67,11 +67,6 @@ final class ClimbEconomy {
         return countdown >= 0 && receipt.countdown == countdown ? receipt.proceeds : refund;
     }
 
-    void reset() {
-        firstBuild = true;
-        receipts.clear();
-    }
-
     private static final class Receipt {
         private int paid;
         private int countdown;

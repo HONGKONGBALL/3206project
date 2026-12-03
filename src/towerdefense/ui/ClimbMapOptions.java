@@ -40,7 +40,7 @@ final class ClimbMapOptions {
             inspect(cursor.tile(), cursor);
             return true;
         }
-        if (TowerMenu.Action.fromKey(key) != null || key >= KeyEvent.VK_1 && key <= KeyEvent.VK_6) {
+        if (ClimbTowerMenu.Action.fromKey(key) != null || key >= KeyEvent.VK_1 && key <= KeyEvent.VK_6) {
             message.accept("Resume the battle first.");
             return true;
         }
@@ -79,7 +79,7 @@ final class ClimbMapOptions {
             TowerType type = build.displayed(pointer);
             if (type != null) message.accept(buildText(type));
         } else if (tower.getSelected() != null) {
-            TowerMenu.Action action = tower.displayed(pointer);
+            ClimbTowerMenu.Action action = tower.displayed(pointer);
             if (action != null) message.accept(tower.description(action));
         }
     }

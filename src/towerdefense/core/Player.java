@@ -11,14 +11,10 @@ import towerdefense.exception.InsufficientGoldException;
 
 /** Owns the player's resources for one game. */
 public final class Player {
-    private int gold = GameConfig.STARTING_GOLD;
-    private int lives = GameConfig.STARTING_LIVES;
+    private int gold;
+    private int lives;
     private int score;
     private int saleProceeds;
-
-    /** Creates a player with the starting resources and a score of zero. */
-    public Player() {
-    }
 
     Player(int gold, int lives, int score) {
         this.gold = gold;

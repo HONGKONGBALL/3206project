@@ -17,7 +17,6 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
@@ -29,9 +28,7 @@ import towerdefense.climb.run.Difficulty;
 import towerdefense.climb.run.RunStage;
 import towerdefense.core.GameConfig;
 import towerdefense.core.World;
-import towerdefense.io.MapLoader;
 import towerdefense.test.ClimbShotWorld;
-import towerdefense.map.GameMap;
 
 /** Dispatches pointer events on the real EDT, including exits delivered after a card disappears. */
 final class ClimbPointerChecks {
@@ -96,13 +93,14 @@ final class ClimbPointerChecks {
         transition(game::showTitle);
         dispatch(() -> { assert game.screen() instanceof TitlePanel; });
         choice("released ENTER");
+        choice("2");
+        choice("1");
         dispatch(() -> { assert pointerTarget(game.screen()).getAccessibleContext().getAccessibleName().equals("Music"); });
     }
 
     private void openTitle(File resources) throws Exception {
-        GameMap map = MapLoader.load(new File(GameConfig.LEVEL_FILE));
         dispatch(() -> {
-            game = new GameContent(map, List.of(), resources, MusicPlayer.silent(new File(GameConfig.MUSIC_DIR)), 0L, false);
+            game = new GameContent(resources, MusicPlayer.silent(new File(GameConfig.MUSIC_DIR)), 0L, false);
             root = new PaintRoot(game);
             game.showTitle();
         });

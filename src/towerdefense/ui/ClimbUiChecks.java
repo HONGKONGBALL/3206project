@@ -151,7 +151,7 @@ public final class ClimbUiChecks {
     }
 
     private static void previewLanes() throws Exception {
-        GameMap map = MapLoader.load(new File("data/maps/climb/twin_passes.txt"));
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/twin_passes.txt"));
         var lanes = map.getLanes();
         var factory = new EnemyFactory(lanes, Modifier.NONE, 0);
         for (int wave = 1; wave <= 3; wave++) {
@@ -180,7 +180,7 @@ public final class ClimbUiChecks {
     }
 
     private static void previewTraversal() throws Exception {
-        GameMap map = MapLoader.load(new File("data/maps/climb/mill_stream.txt"));
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/mill_stream.txt"));
         List<SpawnGroup> groups = List.of(group(Form.GOBLIN), group(Form.DIRE_WOLF), group(Form.SHAMAN));
         World world = World.climb(map, groups, Modifier.NONE, 1, 20, false, SIX);
         ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
@@ -189,7 +189,7 @@ public final class ClimbUiChecks {
         GamePanel mapPanel = new GamePanel(world, side, run);
         battle.add(mapPanel, BorderLayout.CENTER);
         battle.add(side, BorderLayout.EAST);
-        side.connectControls(mapPanel, new GameLoop(world, mapPanel::repaint), won -> {});
+        side.connectControls(mapPanel, won -> {});
         side.connectPreview(battle);
         paint(battle, 1000, 480);
         JTextArea message = null;

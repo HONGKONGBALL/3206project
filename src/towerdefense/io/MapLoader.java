@@ -26,7 +26,6 @@ import towerdefense.map.TileType;
 
 /** Validates terrain and route connectivity while retaining source line numbers. */
 public final class MapLoader {
-    private static final int[][] DIRECTIONS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
     private final File file;
     private final TileType[][] tiles = new TileType[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
     private final List<Point> entrances = new ArrayList<>();
@@ -37,25 +36,10 @@ public final class MapLoader {
         this.file = file;
     }
 
-    /**
-     * Loads the grid and its explicit lanes, or traces the road when the grid stands alone.
-     * @throws ConfigFormatException if the terrain or route is invalid
-     * @throws IOException if the file cannot be opened or read
-     */
-    public static GameMap load(File file) throws IOException, ConfigFormatException {
-        MapLoader loader = new MapLoader(file);
-        loader.readTerrain(false);
-        if (loader.routes.isEmpty()) {
-            if (loader.entrances.size() > 1) throw loader.error(loader.entrances.get(1).y, "Duplicate spawn S.");
-            return new GameMap(loader.tiles, loader.traceRoute());
-        }
-        return new GameMap(loader.tiles, loader.routes);
-    }
-
     /** Loads a climb map and requires the explicit lane declarations for this mode. */
     public static GameMap loadClimb(File file) throws IOException, ConfigFormatException {
         MapLoader loader = new MapLoader(file);
-        loader.readTerrain(true);
+        loader.readTerrain();
         if (loader.routes.isEmpty()) throw loader.error(GameConfig.MAP_ROWS, "Missing route: declaration.");
         return new GameMap(loader.tiles, loader.routes);
     }
@@ -82,7 +66,7 @@ public final class MapLoader {
         return image;
     }
 
-    private void readTerrain(boolean climb) throws IOException, ConfigFormatException {
+    private void readTerrain() throws IOException, ConfigFormatException {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             for (int row = 0; row < tiles.length; row++) {
                 String line = reader.readLine();
@@ -102,7 +86,7 @@ public final class MapLoader {
             while ((line = reader.readLine()) != null) {
                 int row = tiles.length + routes.size();
                 List<Point> path = readRoute(line, row);
-                if (climb && !lanes.add(path)) throw error(row, "Duplicate lane.");
+                if (!lanes.add(path)) throw error(row, "Duplicate lane.");
                 routes.add(new PathRoute(path));
             }
         }
@@ -203,49 +187,6 @@ public final class MapLoader {
                 }
             }
         }
-    }
-
-    private PathRoute traceRoute() throws ConfigFormatException {
-        List<Point> route = new ArrayList<>();
-        boolean[][] visited = new boolean[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
-        Point current = entrances.get(0);
-        while (true) {
-            route.add(current);
-            visited[current.y][current.x] = true;
-            if (current.equals(base)) {
-                break;
-            }
-            current = nextTile(current, visited);
-        }
-        for (int row = 0; row < tiles.length; row++) {
-            for (int col = 0; col < tiles[row].length; col++) {
-                if (tiles[row][col] == TileType.PATH && !visited[row][col]) {
-                    throw error(row, "Path tile outside the spawn-to-base route.");
-                }
-            }
-        }
-        return new PathRoute(route);
-    }
-
-    private Point nextTile(Point current, boolean[][] visited) throws ConfigFormatException {
-        Point next = null;
-        for (int[] direction : DIRECTIONS) {
-            int col = current.x + direction[0];
-            int row = current.y + direction[1];
-            if (row < 0 || row >= tiles.length || col < 0 || col >= tiles[row].length) {
-                continue;
-            }
-            if (tiles[row][col].isWalkable() && !visited[row][col]) {
-                if (next != null) {
-                    throw error(current.y, "The path branches here.");
-                }
-                next = new Point(col, row);
-            }
-        }
-        if (next == null) {
-            throw error(current.y, "The path stops before the base.");
-        }
-        return next;
     }
 
     private ConfigFormatException error(int row, String reason) {

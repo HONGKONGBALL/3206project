@@ -21,12 +21,14 @@ import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.WaveGenerator;
 import towerdefense.core.GameConfig;
+import towerdefense.core.ModifierSet;
+import towerdefense.core.Modifier;
 import towerdefense.core.GameState;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.enemy.Enemy;
-import towerdefense.entity.tower.ArrowTower;
+import towerdefense.entity.tower.TowerType;
 import towerdefense.entity.tower.Targeting;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.MapLoader;
@@ -40,7 +42,7 @@ public final class ClimbSimulation {
     private final PathRoute lane;
 
     private ClimbSimulation() throws Exception {
-        map = MapLoader.load(new File(MAPS, "old_crossroads.txt"));
+        map = MapLoader.loadClimb(new File(MAPS, "old_crossroads.txt"));
         lane = map.getRoute();
     }
 
@@ -102,8 +104,39 @@ public final class ClimbSimulation {
         System.out.println("C110 PASS");
         BoundaryEvidence.summitScoreChecks(new java.io.PrintWriter(java.io.Writer.nullWriter()));
         System.out.println("C111 PASS");
+        sharedModifiers();
+        testMissingMusic();
         assert MusicPlayer.realLoopsStarted() == 0 : "checks played real audio";
         System.out.println("ALL CLIMB TESTS PASSED");
+    }
+
+    private static void sharedModifiers() {
+        Modifier rules = new Modifier() {
+            /** Doubles the supplied damage. */
+            @Override
+            public int towerDamage(TowerType type, int damage) { return damage * 2; }
+
+            /** Discounts a build by ten gold. */
+            @Override
+            public int buildCost(TowerType type, int cost) { return cost - 10; }
+        };
+        TowerType type = TowerType.BALLISTA;
+        ModifierSet pair = new ModifierSet(List.of(rules, rules));
+        assert pair.towerDamage(type, 10) == 40 && pair.buildCost(type, 50) == 30;
+        assert Modifier.NONE.towerDamage(type, 10) == 10;
+        assert Modifier.NONE.enemySpeed(1.5) == 1.5;
+        assert Modifier.NONE.waveBonus(20, 100) == 20;
+    }
+
+    private static void testMissingMusic() {
+        MusicPlayer music = new MusicPlayer(new File(GameConfig.MUSIC_DIR));
+        music.play("missing");
+        assert music.getProblem() != null && music.getProblem().contains("missing.wav");
+        assert music.getProblem() != null && music.getProblem().startsWith("Music unavailable");
+        assert !music.isMuted();
+        music.setMuted(true);
+        assert music.isMuted();
+        music.close();
     }
 
     private void maps() throws Exception {
@@ -188,7 +221,7 @@ public final class ClimbSimulation {
             assert world.getEnemies().get(i).getRoute() == map.getLanes().get(expected[i]);
         }
         Enemy nearestGate = Targeting.FIRST.select(world.getEnemies(),
-                new ArrowTower(0, 0, world.getModifier())).orElseThrow();
+                TowerType.BALLISTA.create(0, 0, world.getModifier())).orElseThrow();
         assert nearestGate.getRoute() == map.getLanes().get(1);
         System.out.println("C3 PASS");
     }

@@ -22,12 +22,11 @@ enum PauseMenu {
     }
 
     /** Draws the title and controls for the current battle mode. */
-    static void draw(Graphics2D g, JPanel map, boolean climb) {
+    static void draw(Graphics2D g, JPanel map) {
         int middle = map.getHeight() / 2;
         HudStyle.centered(g, "PAUSED", map.getWidth(), middle - 10);
         HudStyle.value(g);
         RESUME.drawButton(g, map, "Resume (Esc)");
-        if (!climb) RESTART.drawButton(g, map, "Restart (R)");
     }
 
     private void drawButton(Graphics2D g, JPanel map, String text) {

@@ -14,7 +14,7 @@ import towerdefense.core.World;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
 import towerdefense.entity.projectile.Arrow;
-import towerdefense.entity.tower.ArrowTower;
+import towerdefense.entity.tower.TowerType;
 import towerdefense.entity.tower.Targeting;
 import towerdefense.entity.tower.Tower;
 import towerdefense.map.GameMap;
@@ -63,8 +63,8 @@ final class ClimbTimingChecks {
     private void poisonTransfer() {
         World world = new World(map, List.of());
         Enemy bearer = spawn(world, Form.SHIELDBEARER);
-        Tower first = new ArrowTower(0, 0, world.getModifier());
-        Tower second = new ArrowTower(1, 0, world.getModifier());
+        Tower first = TowerType.BALLISTA.create(0, 0, world.getModifier());
+        Tower second = TowerType.BALLISTA.create(1, 0, world.getModifier());
         bearer.getStatus().poison(8, 4, false, first);
         world.update(1);
         bearer.getStatus().poison(12, 4, true, second);
@@ -88,7 +88,7 @@ final class ClimbTimingChecks {
         World world = new World(map, List.of());
         Enemy shaman = spawn(world, Form.SHAMAN);
         Enemy bearer = spawn(world, Form.SHIELDBEARER);
-        Tower tower = new ArrowTower(0, 0, world.getModifier());
+        Tower tower = TowerType.BALLISTA.create(0, 0, world.getModifier());
         world.damageEnemy(bearer, 230, DamageKind.POISON, tower);
         assert Targeting.STRONGEST.select(world.getEnemies(), tower).orElseThrow() == bearer;
         world.damageEnemy(bearer, 60);
