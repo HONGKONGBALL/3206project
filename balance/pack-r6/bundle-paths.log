@@ -1,0 +1,2 @@
+      23: ldc           #234                // String data/climb-scores.txt
+      34: ldc           #50                 // String music-state.txt

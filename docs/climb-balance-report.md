@@ -1,31 +1,66 @@
 # Tower Climb balance report
 
-## Release decision · 3 December 2026
+## Release decision · revision 7 · 3 December 2026
 
-**Five of six mandatory checks passed. Shipment is blocked pending the real-browser progression check.** The D4 browser bundle uses the D2 trial-6 numbers and qualifies for the combat checkpoint and passes the difficulty ladder. Of 52 individual options, 34 passed, 8 failed and 10 have insufficient evidence. The separate human Knight timing test has insufficient evidence, with zero attempts.
+**Five of six mandatory checks passed. Shipment is blocked pending the real-browser progression check.** The tested game revision is `719ad271ff04b57295f4fe5cbda7cd3d563e03e3` on `climb-v2`. Its rebuilt bundle passes the four combat checks and the difficulty ladder. **Zero fallback hashes have six documented passes.** The tags `climb-fallback-1` through `climb-fallback-9`, including `climb-fallback-3`, identify candidates. Of the 52 individual options measured on the D2 trial-6 numbers in D4, 34 passed, 8 failed and 10 have insufficient evidence. The separate human Knight timing test has insufficient evidence, with zero attempts.
 
 | §9 mandatory check | Status | Bundle SHA-256 prefix | Evidence on this bundle |
 | --- | --- | --- | --- |
-| Swing game loop and headless input replay | passed | `3a8b3c56067a` | Seed 0, Mill Stream through spoils. Both clocks reproduced all 928 events and all 15 accepted inputs. The four 2× boundary comparisons also matched. [Full-floor record](../balance/pack-d3/release/mill-replay.tsv) · [Boundary ledger checksums](../balance/pack-d4/fixture-rerun.tsv) |
-| Warden terminal outcomes | passed | `3a8b3c56067a` | Same-tick kill and lethal crossing gave victory. A living Warden crossing gave defeat. [Terminal events](../balance/pack-d3/fixtures/terminal.tsv) |
-| Exactly-once settlement | passed | `3a8b3c56067a` | The Treant floor and Warlord summit retained their settled wallets and scores after 30 more seconds. [Settlement events](../balance/pack-d3/fixtures/settlement.tsv) |
-| Affordable six-wave summit | passed | `3a8b3c56067a` | Knight/Calm, no relics, legal purchases, route-0 Warden killed, 535 gold and one final settlement. The input replay matched. [Cash ledger](../balance/pack-d3/fixtures/summit-summary.tsv) |
-| Shipping-interface progression | **insufficient evidence** | `3a8b3c56067a` | **0 documented real-browser attempts.** The off-screen Swing journey reached all ten floors and restored the score on restart. [Attempt status](../balance/pack-d4/attempt-status.tsv) · [Supporting Swing output](../balance/pack-d4/assertions/ClimbJourney.log) |
-| Difficulty ladder | passed | `3a8b3c56067a` | All 1,200 rows reproduced. Naive Knight won 2/200 with median floor 4. Competent wins were 175/129/55. [Rerun output](../balance/pack-d4/main.log) · [Seed rows](../balance/pack-d3/main.tsv.gz) |
+| Swing game loop and headless input replay | passed | `462bbe7fd3a6` | Seed 0, Mill Stream through spoils. Both clocks reproduced all 928 events and all 15 accepted inputs. The four 2× boundary comparisons also matched. [Full-floor record](../balance/pack-r6/mill-replay.tsv) · [Boundary ledger checksums](../balance/pack-r6/fixture-rerun.tsv) |
+| Warden terminal outcomes | passed | `462bbe7fd3a6` | Same-tick kill and lethal crossing gave victory. A living Warden crossing gave defeat. [Terminal events](../balance/pack-d3/fixtures/terminal.tsv) |
+| Exactly-once settlement | passed | `462bbe7fd3a6` | The Treant floor and Warlord summit retained their settled wallets and scores after 30 more seconds. [Settlement events](../balance/pack-d3/fixtures/settlement.tsv) |
+| Affordable six-wave summit | passed | `462bbe7fd3a6` | Knight/Calm, no relics, legal purchases, route-0 Warden killed, 535 gold and one final settlement. The input replay matched. [Cash ledger](../balance/pack-d3/fixtures/summit-summary.tsv) |
+| Shipping-interface progression | **insufficient evidence** | `462bbe7fd3a6` | **0 documented real-browser attempts.** The off-screen Swing journey reached all ten floors and restored the score on restart. [Attempt status](../balance/pack-r6/attempt-status.tsv) · [Supporting Swing output](../balance/pack-r6/assertions/ClimbJourney.log) |
+| Difficulty ladder | passed | `462bbe7fd3a6` | All 1,200 rows reproduced. Naive Knight won 2/200 with median floor 4. Competent wins were 175/129/55. [Rerun output](../balance/pack-r6/main.log) · [Seed rows](../balance/pack-d3/main.tsv.gz) |
 
-The full served-bundle SHA-256 is `3a8b3c56067a58703dd3c2a517b6331a5d4b55cdb2c48c4ca2d7712193fff182`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `4f2062b38d6fda4f629a2eb0fe482675639c84215248c69e0b4b424bd833ab10`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 221 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-d4/gates.tsv) · [Retained bundle](../balance/pack-d4/served-bundle.zip) · [Per-file checksums](../balance/pack-d4/web-files.sha256) · [Difficulty bytecode](../balance/pack-d3/release/difficulty-bytecode.txt)
+The full served-bundle SHA-256 is `462bbe7fd3a6316a6da3ffc4d88c275961ec3229ee8008f407bd0ffe8d558098`. It covers a retained ZIP containing every file under `web/`, including the entry page, JAR, maps and assets. Each gate record carries this hash beside candidate stat-manifest SHA-256 `94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123`. The JAR is `80e5d101531aa893a5c3ed4b04da53bf2ae48bf42547d4026d48359123a77ca2`. Its embedded Squire/Knight/Warlord HP factors are **0.88/1.00/1.25**. All 226 production classes matched the clean compilation byte for byte. Served data and assets matched the test inputs by path and content. The cohort and combat reruns loaded production classes from that JAR first. [Six gate records](../balance/pack-r6/gates.tsv) · [Retained bundle](../balance/pack-r6/served-bundle.zip) · [Per-file checksums](../balance/pack-r6/web-files.sha256) · [Difficulty bytecode](../balance/pack-d3/release/difficulty-bytecode.txt)
+
+### Directory for browser qualification
+
+The two R6 clean builds each ran `build-web.sh` in a separate export of the pinned game commit. Their canonical 127-file ZIPs matched each other and the retained ZIP above. The pre-existing workspace `web/` has the same 127 paths but hashes to `90f8651cafad3494d09904ce16977a341a9e4d2269f28bba008c2b19a76ce8e8` using the same ZIP format. All 47 differences are PNGs whose current source assets match the retained ZIP. Running `sh build-web.sh` on a scratch copy of the workspace produced a byte-identical copy of the retained ZIP. [Workspace comparison and rebuild](../balance/pack-r7/workspace-check.log)
+
+From the repository root, run the following for each browser qualification session. Serve the extracted `$handoff/web` at the printed URL. Save `handoff.log` with the attempt, including failed journeys. It identifies the exact serving directory, bundle and manifest, and records the result for every file.
+
+```sh
+set -eu
+evidence="$PWD/balance/pack-r6"
+handoff=$(mktemp -d)
+(
+  cd "$evidence"
+  shasum -a 256 -c bundle.sha256
+  shasum -a 256 served-bundle.zip web-files.sha256
+  cd "$handoff"
+  unzip -q "$evidence/served-bundle.zip"
+  test "$(find web -type f | wc -l | tr -d ' ')" = 127
+  shasum -a 256 -c "$evidence/web-files.sha256"
+  echo "Verified serving directory: $(pwd -P)/web"
+) > "$handoff/handoff.log"
+cat "$handoff/handoff.log"
+echo "Open http://127.0.0.1:8000/ and retain $handoff/handoff.log"
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$handoff/web"
+```
+
+The handoff rehearsal verified all 127 files. The first real-browser attempt is pending. Its record must link the log from its own serving session and identify the browser/version, origin and effective seed. [Rehearsal log](../balance/pack-r7/handoff-rehearsal.log) · [Attempt register](../balance/pack-r6/attempt-status.tsv)
+
+### Score persistence and music checks
+
+| Requirement | Verified off-screen | Human check |
+| --- | --- | --- |
+| Browser score survives restart | Served bytecode uses relative `data/climb-scores.txt`. In the child JVM the working directory was a fixture directory named `files`, separate from the packaged resources. The Squire seed-0 journey saved a named score and read it back after restarting the controller. [Bytecode](../balance/pack-r6/bundle-paths.log) · [Child JVM setup](../src/towerdefense/test/ClimbJourney.java) · [Transcript](../balance/pack-r6/assertions/ClimbJourney.log) | **Open.** The expected CheerpJ location is `/files/data/climb-scores.txt`. In the qualification attempt, record the observed virtual file path and named score after saving, restart the served game in the same browser profile at the same origin, and record the name and score read back. |
+| Desktop audio (§7) | The rebuilt inventory contains Greenwood (`greenwood.wav`), Frostpass (`frostpass.wav`), Cinderlands (`cinder.wav`), Boss (`boss.wav`) and Camp (`camp.wav`), plus the campaign loop `battle.wav`. [WAV inventory](../balance/pack-r6/measurements.txt) | **Open.** On desktop listen to three consecutive loop joins per climb track (15 joins). Record clicks or gaps at each join. Require zero. Confirm Camp continues from its current position through spoils → camp → doors. From a summit battle, hear Boss switch to Camp on victory and again on defeat. |
+| Browser fallback audio (§7) | Java publishes cue and mute state to relative `music-state.txt`. The page polls `/files/music-state.txt` every 500 ms. Swing exercised six cue IDs. With a mock file reader and recording audio element, the shipped page switched Boss to Camp, kept the source on a repeated Camp cue and selected the campaign loop on media error. [Page check](../balance/pack-r6/page-check.log) | **Open.** Enable the served page’s Music control. Listen to three consecutive joins on each of the same five climb tracks (15 joins) and record each result. Require zero audible clicks or gaps. Confirm uninterrupted Camp playback through spoils → camp → doors, then hear Boss switch to Camp on each summit outcome, victory and defeat. Link observations to the relevant attempts. |
 
 ## Evidence index
 
 | Question | Retained evidence |
 | --- | --- |
-| Which build and simulator ran? | [Bundle hash](../balance/pack-d4/bundle.sha256), [served files](../balance/pack-d4/web-files.sha256), [simulator sources](../balance/pack-d4/source-files.sha256) |
+| Which build and simulator ran at this revision? | [Build and class comparison](../balance/pack-r6/build.log), [served files](../balance/pack-r6/web-files.sha256), [simulator sources](../balance/pack-r6/source-files.sha256) |
 | What was fixed before the D4 forks ran? | [Plan](../balance/pack-d4/fork-plan.md), [42 options](../balance/pack-d4/suspects.txt), [registration hashes](../balance/pack-d4/registration.sha256) |
 | Which decisions changed? | [Seed-level comparison](../balance/pack-d4/pair-changes.tsv), [all receipts](../balance/pack-d4/pairs.tsv.gz), [53-row summary](../balance/pack-d4/paired-summary.tsv) |
 | Which screens referred each option? | [Acceptance](../balance/pack-d4/acceptance-screen.tsv), [extended screen](../balance/pack-d4/extended-screen.tsv) |
-| What reproduced in the clean clone? | [Execution log](../balance/pack-d4/clean-reproduction.log), [timed cohorts and forks](../balance/pack-d4/run-timings.tsv), [suite transcripts](../balance/pack-d4/assertions.tsv), [ledger hashes](../balance/pack-d4/fixture-rerun.tsv) |
+| What reproduced in the D4 clean clone? | [Execution log](../balance/pack-d4/clean-reproduction.log), [timed cohorts and forks](../balance/pack-d4/run-timings.tsv), [suite transcripts](../balance/pack-d4/assertions.tsv), [ledger hashes](../balance/pack-d4/fixture-rerun.tsv) |
 | Which historical checkpoint was verified for the handoff? | [Working-tree copy and checksum check](../balance/pack-d4/checkpoint-copy.log), [v2.7 archive](../balance/pack-d-v2.7-checkpoint.zip) |
-| What evidence supports browser qualification? | [Launcher argument checks](../balance/pack-d4/launcher.tsv), [six gate records](../balance/pack-d4/gates.tsv), [attempt register](../balance/pack-d4/attempt-status.tsv) |
+| What evidence supports browser qualification? | [Page module check](../balance/pack-r6/page-check.log), [six gate records](../balance/pack-r6/gates.tsv), [attempt register](../balance/pack-r6/attempt-status.tsv) |
 
 ## Method
 
@@ -49,7 +84,7 @@ The [reproduction sequence](#reproducing-the-evidence) builds the simulator and 
 
 D4 fixed the published 42-option list, first eligible seeds, alternate actions and outcome order before executing the corrected comparator. The collection host recorded the plan and its checksums at 04:38:30 UTC+8, and opened the first result files at 04:38:52. The run set is every paired verdict on the shipping numbers. This includes reward and economic controls, since the archived verdict alone cannot establish whether the fork had an outstanding queue entry. D and D2/D3 tuning tables describe the experiments as originally run with their respective simulators. [D4 plan](../balance/pack-d4/fork-plan.md) · [Plan and suspect-list hashes](../balance/pack-d4/registration.sha256) · [Local collection order](../balance/pack-d4/registration-order.tsv) · [Referral origins](../balance/pack-d4/acceptance-screen.tsv) The acceptance screen keeps the §11.2 ceiling of 2199. The later seeds measure additional coverage.
 
-On the first floor after the economic fork, Quartermaster uses a Ballista on the first specified tile. Apprentice funds the same Ballista through level 3, then attempts Siege Bolt at its actual price. Master Smith prepares that Ballista and an adjacent level-3 Tesla Coil, then attempts Railgun with the Ballista as the destination. The pairs of sites (Ballista first) are Greenwood (12,6)/(13,6), Frostpass (16,4)/(15,4), Cinderlands (14,6)/(14,7), and Summit (7,4)/(8,4). These sites cover the two maps in each of Greenwood, Frostpass and Cinderlands, plus Spire Gate on the summit, for seven maps in total. Selection maximized minimum road coverage across the two weapons and the act maps, then summed coverage, then preferred the earliest row and column. Funding uses the actual opening wallet. The purchase ledger distinguishes preparation, a funded use and a hold at the quoted fee. The ordinary recorded policy resumes after the intervention. Scrap Dealer keeps the original first eligible paid attacker, refund check, maximum footprint and row/column ties. Both branches retain their ordinary door choices.
+On the first floor after the economic fork, Quartermaster uses a Ballista on the first specified tile. Apprentice funds the same Ballista through level 3, then attempts Siege Bolt at its actual price. Master Smith prepares that Ballista and an adjacent level-3 Tesla Coil, then attempts Railgun with the Ballista as the destination. The pairs of sites (Ballista first) are Greenwood (12,6)/(13,6), Frostpass (16,4)/(15,4), Cinderlands (14,6)/(14,7), and Summit (7,4)/(8,4). These sites cover the two maps in each of Greenwood, Frostpass and Cinderlands, plus Spire Gate on the summit, for seven maps in total. Selection used level-one footprints of 3.5 tiles for Ballista and 4.0 for Tesla. For each ordered, orthogonally adjacent pair buildable on every map of the act, count unique road centres within each weapon’s radius on each map. Maximize the smallest of those counts, then their sum. Break ties by Ballista row and column, then Tesla row and column. [Recomputed site scores](../balance/pack-r6/measurements.txt) Funding uses the actual opening wallet. The purchase ledger distinguishes preparation, a funded use and a hold at the quoted fee. The ordinary recorded policy resumes after the intervention. Scrap Dealer keeps the original first eligible paid attacker, refund check, maximum footprint and row/column ties. Both branches retain their ordinary door choices.
 
 For the Scrap Dealer matched-use run, reserve the first countdown to establish the sale inventory. Build a Chill Beacon on the second specified tile, a fully paid Ballista on the first and a Tesla Coil on the act’s reserve tile, then upgrade the Coil to level 2. The reserve tiles are (7,3), (15,7), (11,5) and (9,4), chosen for Tesla coverage across the act maps. Reserve the full Ballista replacement price. Spend surplus on the Coil’s last upgrade, then Beacon upgrades in level order, and bank the balance for the first later countdown. The Ballista is the only fully paid level-1 attacker. Use the normal footprint ranking for its replacement at the time of sale, then resume ordinary purchases. This measures one funded redeployment independently of the alternative relic’s effect on the opening shopping list.
 
@@ -70,9 +105,11 @@ For each option, stop at the first ascending prefix with 30 eligible wins, 30 ta
 | competent | Knight | 129/200 (64.5%) | 10.0 | 40–65% | passed | 19.12 |
 | competent | Warlord | 55/200 (27.5%) | 5.0 | 10–30% | passed | 20.33 |
 
+Since R5, the game changed browser score storage, music and Swing input and repainting. Pack H changed how climb enemies face along the path, and the bundle includes revised sprites, icons and map paintings. The balance rules and scripted players use the same numbers and choices. The rebuilt game reproduced all 1,200 main rows byte for byte in **36.231 seconds** on eight workers, including per-floor ticks, choices and both player digests. The supplemental and paired results below are the retained D4 measurements. [Current cohort comparison](../balance/pack-r6/cohort.tsv) · [Floor-time calculations](../balance/pack-r6/measurements.txt)
+
 The D4 clean clone reproduced all 1,200 main rows byte for byte in **58.490 seconds** with eight workers. The ordered file’s SHA-256 is `3f49490136232b6578d840c37679c2f7e583c8e702b653fe676a47f5218631c6`. The seed-200–6199 supplemental cohort reproduced all 6,000 rows in **397.192 seconds**, with 3,823 competent Knight wins. The independent clean run matched all 1,260 corrected pairs in **256.09 seconds**. [D4 batch timings](../balance/pack-d4/run-timings.tsv) · [Historical timings](../balance/pack-d3/release/run-timings.tsv)
 
-The competent Knight median of 19.12 active minutes per win passes the 30-minute ceiling. Human Knight timings have insufficient evidence for the 25–35 minute total and 8–12 minute choice targets. [Attempt status](../balance/pack-d4/attempt-status.tsv)
+The competent Knight median of 19.12 active minutes per win passes the 30-minute ceiling. Human Knight timings have insufficient evidence for the 25–35 minute total and 8–12 minute choice targets. [Attempt status](../balance/pack-r6/attempt-status.tsv)
 
 ### Median active combat seconds per entered floor
 
@@ -81,9 +118,9 @@ The competent Knight median of 19.12 active minutes per win passes the 30-minute
 | naive Squire | 63.37 | 62.71 | 73.77 | 137.02 | 215.20 | 130.26 | 116.28 | 127.00 | 123.61 | 71.00 |
 | naive Knight | 64.48 | 64.37 | 72.16 | 130.35 | 240.00 | 73.23 | 123.87 | 133.49 | 131.50 | 39.03 |
 | naive Warlord | 71.82 | 65.12 | 48.53 | 69.58 | 238.30 | 23.98 | — | — | — | — |
-| competent Squire | 81.43 | 71.13 | 79.02 | 104.93 | 151.91 | 136.03 | 112.68 | 115.73 | 89.78 | 137.62 |
+| competent Squire | 81.43 | 71.13 | 79.02 | 104.93 | 151.91 | 136.03 | 112.68 | 115.73 | 89.78 | 137.63 |
 | competent Knight | 77.79 | 71.42 | 82.55 | 113.07 | 159.88 | 143.55 | 115.38 | 121.58 | 91.84 | 143.82 |
-| competent Warlord | 70.87 | 75.37 | 82.82 | 119.57 | 181.62 | 135.92 | 118.82 | 124.12 | 94.10 | 140.87 |
+| competent Warlord | 70.87 | 75.37 | 82.82 | 119.57 | 181.62 | 135.92 | 118.82 | 124.13 | 94.10 | 140.87 |
 
 ## Pack D tuning history
 
@@ -441,9 +478,9 @@ The first victorious main competent Knight seed was 0. It entered Spire Gate thr
 
 ## Open work before the 5 December delivery
 
-**1. Qualify the served build first.** The four assertion-enabled programs passed on the selected JAR. At M3 the lead should serve the retained bundle, begin with a fresh score table and record one real-browser journey from title and difficulty selection through doors, battle, spoils, camp, every act transition and summit victory. Start a normal browser session and record the effective seed displayed by the game for each attempt. The owner or group member should record the tester, browser/version, seed, date, bundle and candidate hashes, checkpoints reached, input and music observations, final result, entered name and the score seen after restart. Exercise mouse and keyboard, verify the browser music fallback, enter a qualifying name, return to title, restart and verify the saved score. Retain every attempt and link the completed journey to the shipping-interface gate. If a different bundle is selected, apply §9 to that hash and rerun its shipping journey. Until six passes are recorded on the same hash, shipment remains blocked. [Current gate records](../balance/pack-d4/gates.tsv) · [Four suite transcripts](../balance/pack-d4/assertions.tsv)
+**1. Qualify the served build first.** All four assertion-enabled suites passed on this revision. At M3 the lead should follow [the extraction and manifest check](#directory-for-browser-qualification), serve that verified directory, begin with a fresh score table and record one real-browser journey from title and difficulty selection through doors, battle, spoils, camp, every act transition and summit victory. Start a normal browser session and record the effective seed displayed by the game for each attempt. The owner or group member should record the tester, browser/version, seed, date, bundle and candidate hashes, checkpoints reached, input and music observations, final result, entered name and the score seen after restart. Exercise mouse and keyboard, record the score-path and playback observations specified above, enter a qualifying name, return to title, restart and verify the saved score. Retain every attempt and link the completed journey to the shipping-interface gate. If a different bundle is selected, apply §9 to that hash and rerun its shipping journey. At M3 close, record the first fallback hash with six passes. If none qualifies, record zero qualified fallbacks and keep shipment blocked. [Current gate records](../balance/pack-r6/gates.tsv) · [Four suite transcripts](../balance/pack-r6/assertions.tsv)
 
-**2. Time human Knight attempts before M4 content lock.** Status **insufficient evidence**, with **0 documented attempts and 0 documented winning seeds**. The testers are the project owner and one group member. A proposed booking is **4 December, 14:00–16:00 China Standard Time (UTC+8)**. The lead must confirm the booking and content-lock time. Open the retained launcher with **`?seed=0`, `?seed=1`, then `?seed=2`, `?seed=3`, …** in order across testers. Record the effective seed alongside the URL. Keep every attempt until there are wins on at least two distinct seeds or the reserved window closes. Let the testers use 2× freely. [Attempt register status](../balance/pack-d4/attempt-status.tsv)
+**2. Time human Knight attempts before M4 content lock.** Status **insufficient evidence**, with **0 documented attempts and 0 documented winning seeds**. The testers are the project owner and one group member. A proposed booking is **4 December, 14:00–16:00 China Standard Time (UTC+8)**. The lead must confirm the booking and content-lock time. Open the retained launcher with **`?seed=0`, `?seed=1`, then `?seed=2`, `?seed=3`, …** in order across testers. Record the effective seed alongside the URL. Keep every attempt until there are wins on at least two distinct seeds or the reserved window closes. Let the testers use 2× freely. [Attempt register status](../balance/pack-r6/attempt-status.tsv)
 
 For each attempt record the tester, seed, bundle hash, result, floor reached and wall-clock entry into difficulty selection and the result screen. Per floor record disjoint countdown/build, active combat, choice and pause durations, timestamp each speed change and assign each transition to its incoming screen. Sum difficulty, door, spoils, blueprint and camp time per run. Report losses separately. Across **all wins** take the median total including pauses (target **25–35 min**) and the median of the per-run choice sums (**8–12 min**). For an even count use the mean of the middle two. At window close, fewer than two winning seeds leaves the human test at insufficient evidence. [Timing protocol](climb-design.md#112-balance-report-acceptance)
 
@@ -461,7 +498,17 @@ Repeat the affected 30 distinct pairs and apply the three-decisions-per-side and
 
 ## Reproducing the evidence
 
-The handoff revision is **the commit tagged `climb-report-r5`**. The lead will tag the report, amended recipe and historical ZIP together. After publication, use a local repository containing that tag and the simulator base commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6`. Use Temurin 21.0.13.1, Python 3, Node.js and Git with `clone --revision`.
+From the repository root, run the current recipe with Temurin 21.0.13.1, Python 3, Node.js and Git.
+
+```sh
+sh balance/pack-r6/reproduce.sh "$(mktemp -d)"
+```
+
+The recipe exports game revision `719ad271ff04b57295f4fe5cbda7cd3d563e03e3` into scratch space, runs `build-web.sh`, compiles the complete source separately and compares every served class and asset. It compares the full main cohort, Mill replay, 29 fixture payloads, four suite transcripts, placement and timing calculations, WAV inventory and page-module checks. The R6 second-run log records matching hashes for the bundle, cohort and fixture comparison table. A fresh R7 run completed the entire recipe and records the SHA-256 of each of the four matching suite transcripts. [R7 repeat-run record](../balance/pack-r7/repeat-run.log) The journey’s child JVM uses the clean full compilation whose production classes matched the JAR. [Second run](../balance/pack-r6/second-run.log) · [Current recipe](../balance/pack-r6/reproduce.sh)
+
+### Historical D4 reproduction at climb-report-r5
+
+To regenerate the selected D4 cohorts, forks and fixtures, use a local repository containing that tag and the simulator base commit `d20acb67a74a46913911dae2270ecb1cb9efa5f6`. Use Temurin 21.0.13.1, Python 3, Node.js and Git with `clone --revision`.
 
 The first checkout supplies the tagged report, recipe, D4 evidence package and historical archive at `balance/pack-d-v2.7-checkpoint.zip`. The second checkout supplies the older simulator sources and D3 fixtures. The recipe copies the archive from the handoff into the simulator checkout at the same relative path and checks its SHA-256 before rebuilding. [Historical archive](../balance/pack-d-v2.7-checkpoint.zip) · [Reproduction recipe](../balance/pack-d4/reproduce.sh)
 
@@ -475,7 +522,12 @@ git clone --quiet --revision=d20acb67a74a46913911dae2270ecb1cb9efa5f6 "$repo" "$
 (cd "$scratch/tree" && sh "$package/reproduce.sh" "$package" "$scratch/results")
 ```
 
-The script verifies the retained ZIP hash, restores its complete `web/` directory and checks the individual files. It then applies the comparator and regression patch, compiles every source, rebuilds the browser bundle and checks its bytes. It runs all four assertion suites, both ordinary cohorts, both branches for every registered D4 fork, both observation windows, the Mill replay and both versions of the mastery encounters.
+The script verifies the retained ZIP hash, restores its complete `web/` directory and checks the individual files. It then applies the comparator and regression patch, compiles every source, rebuilds the browser bundle and checks its bytes. It runs all four assertion suites, the selected 1,200 main runs (both players, three difficulties, seeds 0–199), 6,000 supplemental competent Knight runs (seeds 200–6199), 1,260 paired forks (42 registered options × 30 seeds, both branches), both observation windows, the Mill replay and both versions of the mastery encounters (v2.9 and selected).
+
+The six D2 and four D3 trial grids are retained measurements. To recompute the win columns in the tuning tables, decompress each trial’s `main.tsv.gz`, group by player and difficulty and count wins. All ten trial win counts match the published tables. The sibling paired summaries and focus ledgers supply the option columns. [Counts from the retained grids](../balance/pack-r7/trial-wins.tsv)
+
+- D2 main rows: [trial 1](../balance/pack-d2/iterations/1/main.tsv.gz), [trial 2](../balance/pack-d2/iterations/2/main.tsv.gz), [trial 3](../balance/pack-d2/iterations/3/main.tsv.gz), [trial 4](../balance/pack-d2/iterations/4/main.tsv.gz), [trial 5](../balance/pack-d2/iterations/5/main.tsv.gz), [trial 6](../balance/pack-d2/iterations/6/main.tsv.gz).
+- D3 main rows: [trial 1](../balance/pack-d3/iterations/1/main.tsv.gz), [trial 2](../balance/pack-d3/iterations/2/main.tsv.gz), [trial 3](../balance/pack-d3/iterations/3/main.tsv.gz), [trial 4](../balance/pack-d3/iterations/4/main.tsv.gz).
 
 `FixedMapChecks` writes the four map ledgers and their independent replays. `WinnerSummit` selects the lowest winning competent Knight seed from the freshly generated main cohort and replays its summit. `ChampionDoorCheck` supplies both door traces. The verifier appends the published `fixtureLabel` and `statManifest` columns to the raw TSVs, preserving row order, tabs and LF endings. For each event stream it checks the original, the independent replay, the decompressed published archive and the two published SHA-256 values. It also checks the 18 existing fixtures and four supporting summaries or command lists. [Executable recipe](../balance/pack-d4/reproduce.sh) · [Archive conversion and checks](../balance/pack-d4/verify-ledgers.py) · [Published replay digests](../balance/pack-d3/fixtures/replay-digests.tsv)
 

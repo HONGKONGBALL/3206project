@@ -1,0 +1,58 @@
+workspace web/ canonical ZIP SHA-256: 90f8651cafad3494d09904ce16977a341a9e4d2269f28bba008c2b19a76ce8e8
+retained ZIP SHA-256: 462bbe7fd3a6316a6da3ffc4d88c275961ec3229ee8008f407bd0ffe8d558098
+identical path sets: 127 files
+changed PNGs: 47 (current source assets match retained ZIP for every listed path)
+web/assets/backgrounds/caldera_fork.png
+web/assets/backgrounds/frozen_lake.png
+web/assets/backgrounds/lava_switchback.png
+web/assets/backgrounds/mill_stream.png
+web/assets/backgrounds/spire_gate.png
+web/assets/backgrounds/twin_passes.png
+web/assets/climb/champions.png
+web/assets/climb/fire_patch.png
+web/assets/climb/fog.png
+web/assets/climb/shard.png
+web/assets/enemies/dire_wolf.png
+web/assets/enemies/elder_treant.png
+web/assets/enemies/frost_giant.png
+web/assets/enemies/goblin.png
+web/assets/enemies/imp.png
+web/assets/enemies/magma_blob.png
+web/assets/enemies/magma_colossus.png
+web/assets/enemies/raider.png
+web/assets/enemies/shaman.png
+web/assets/enemies/shieldbearer.png
+web/assets/enemies/snow_stalker.png
+web/assets/enemies/spire_warden.png
+web/assets/enemies/wraith.png
+web/assets/relics/cartographer.png
+web/assets/relics/conductor.png
+web/assets/relics/executioner.png
+web/assets/relics/field_rations.png
+web/assets/relics/glass_spire.png
+web/assets/relics/tight_ranks.png
+web/assets/relics/whetstone.png
+web/assets/towers/arc_blight.png
+web/assets/towers/ballista.png
+web/assets/towers/ballista_mastered.png
+web/assets/towers/bombard.png
+web/assets/towers/bombard_mastered.png
+web/assets/towers/chill_beacon.png
+web/assets/towers/chill_beacon_mastered.png
+web/assets/towers/cryo_mortar.png
+web/assets/towers/frostbite_spire.png
+web/assets/towers/railgun.png
+web/assets/towers/siege_engine.png
+web/assets/towers/tesla_coil.png
+web/assets/towers/tesla_coil_mastered.png
+web/assets/towers/venom_spire.png
+web/assets/towers/venom_spire_mastered.png
+web/assets/towers/war_banner.png
+web/assets/towers/war_banner_mastered.png
+web/game.jar: 360755 bytes
+web: 28962840 bytes
+226 production classes and all data/assets matched the test inputs.
+462bbe7fd3a6316a6da3ffc4d88c275961ec3229ee8008f407bd0ffe8d558098 /private/tmp/climb-r7-workspace.lO2PLcw6/rebuilt/served-bundle.zip
+2756ac4b41bad16704336c04441c0e5d8a8356a83e5ce02a85907343a675edb4 /private/tmp/climb-r7-workspace.lO2PLcw6/rebuilt/source-files.sha256
+80e5d101531aa893a5c3ed4b04da53bf2ae48bf42547d4026d48359123a77ca2 web/game.jar
+scratch copy of workspace after sh build-web.sh: byte-identical to retained ZIP
