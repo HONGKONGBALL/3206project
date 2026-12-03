@@ -1,0 +1,6 @@
+web/game.jar: 361085 bytes
+web: 28965957 bytes
+226 production classes and all data/assets matched the test inputs.
+5b08a56e946b0b99a0601eed6a8e8e25eadc79c4fe52926b31fea567cfe1b985 /private/tmp/climb-r8.0LRDc0Dn/out/identity/served-bundle.zip
+1d0f6a382d2afbdff27cfa346c02d29267e0a679987f60ef1e3ab574e4405594 /private/tmp/climb-r8.0LRDc0Dn/out/identity/source-files.sha256
+1e50a5cc842e0fbaeb9463797b39a831233fa64aa4ff9fb546bb8695ce969b97 web/game.jar

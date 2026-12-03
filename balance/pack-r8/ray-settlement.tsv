@@ -1,0 +1,6 @@
+fixture	wardenId	impId	wardenCol	impCol	bossKilled	impKills	impPoints	impVictoryCredit	impBounty	eligibleGold	savingsShards	finalShards	impHpAfterShot	fixtureLabel	statManifest
+imp-first	0	1	8	7	true	1	20	0	2	200	5	23	0.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+warden-first	0	1	7	8	true	0	20	20	0	198	4	22	75.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+warden-first-chain	0	1	7	8	true	0	20	20	0	198	4	22	75.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+tie-warden-lower-id	0	1	7	7	true	0	20	20	0	198	4	22	75.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+tie-imp-lower-id	1	0	7	7	true	1	20	0	2	200	5	23	0.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

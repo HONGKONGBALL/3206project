@@ -1,0 +1,362 @@
+option	field	D4	R8
+BALLISTA	main_take_wins	129	128
+BALLISTA	extra_take_wins	3823	3805
+BALLISTA	winningTakes	3952	3933
+BALLISTA	eligibleWins	3952	3933
+TESLA_COIL	main_take_wins	129	128
+TESLA_COIL	extra_take_wins	15	16
+CHILL_BEACON	main_take_wins	129	128
+CHILL_BEACON	extra_take_wins	90	92
+CHILL_BEACON	winningTakes	219	220
+CHILL_BEACON	eligibleWins	219	220
+BOMBARD	main_takers	145	143
+BOMBARD	extra_takers	58	59
+BOMBARD	main_take_wins	129	128
+BOMBARD	extra_take_wins	49	51
+BOMBARD	main_decliners	17	18
+BOMBARD	extra_decliners	13	12
+BOMBARD	winningTakes	178	179
+BOMBARD	eligibleWins	178	179
+BOMBARD	mainRateGap	insufficient evidence (decliners 17/30)	insufficient evidence (decliners 18/30)
+VENOM_SPIRE	lastScreenedSeed	228	231
+VENOM_SPIRE	main_takers	146	143
+VENOM_SPIRE	extra_takers	17	19
+VENOM_SPIRE	main_take_wins	105	104
+VENOM_SPIRE	extra_take_wins	7	9
+VENOM_SPIRE	extra_decline_wins	2	3
+VENOM_SPIRE	winningTakes	112	113
+VENOM_SPIRE	eligibleWins	138	140
+VENOM_SPIRE	combinedRateGap	below threshold	refer
+VENOM_SPIRE	screenTriggers	main adoption, combined adoption	main adoption, combined adoption, combined rate gap
+WAR_BANNER	lastScreenedSeed	1372	1458
+WAR_BANNER	main_takers	159	160
+WAR_BANNER	extra_takers	920	992
+WAR_BANNER	main_take_wins	129	128
+WAR_BANNER	extra_take_wins	737	793
+WAR_BANNER	winningTakes	866	921
+WAR_BANNER	eligibleWins	866	921
+CRYO_MORTAR	main_decliners	2	1
+CRYO_MORTAR	extra_decliners	25	22
+CRYO_MORTAR	main_decline_wins	2	1
+CRYO_MORTAR	extra_decline_wins	25	22
+CRYO_MORTAR	eligibleWins	27	23
+CRYO_MORTAR	mainAdoption	insufficient evidence (wins 2/30)	insufficient evidence (wins 1/30)
+CRYO_MORTAR	mainRateGap	insufficient evidence (takers 0/30, decliners 2/30)	insufficient evidence (takers 0/30, decliners 1/30)
+CRYO_MORTAR	combinedAdoption	insufficient evidence (wins 27/30)	insufficient evidence (wins 23/30)
+CRYO_MORTAR	combinedRateGap	insufficient evidence (takers 0/30, decliners 27/30)	insufficient evidence (takers 0/30, decliners 23/30)
+FROSTBITE_SPIRE	main_decliners	2	5
+FROSTBITE_SPIRE	extra_decliners	136	137
+FROSTBITE_SPIRE	main_decline_wins	2	5
+FROSTBITE_SPIRE	extra_decline_wins	127	128
+FROSTBITE_SPIRE	eligibleWins	129	133
+FROSTBITE_SPIRE	mainAdoption	insufficient evidence (wins 2/30)	insufficient evidence (wins 5/30)
+FROSTBITE_SPIRE	mainRateGap	insufficient evidence (takers 0/30, decliners 2/30)	insufficient evidence (takers 0/30, decliners 5/30)
+STANDARD_CHILL_BEACON	extra_decliners	6	5
+STANDARD_CHILL_BEACON	extra_decline_wins	6	5
+STANDARD_CHILL_BEACON	eligibleWins	6	5
+STANDARD_CHILL_BEACON	combinedAdoption	insufficient evidence (wins 6/30)	insufficient evidence (wins 5/30)
+STANDARD_CHILL_BEACON	combinedRateGap	insufficient evidence (takers 0/30, decliners 6/30)	insufficient evidence (takers 0/30, decliners 5/30)
+STANDARD_BOMBARD	lastScreenedSeed	4666	6199
+STANDARD_BOMBARD	extra_takers	28	27
+STANDARD_BOMBARD	extra_take_wins	28	27
+STANDARD_BOMBARD	main_decliners	129	128
+STANDARD_BOMBARD	extra_decliners	2896	3882
+STANDARD_BOMBARD	main_decline_wins	127	126
+STANDARD_BOMBARD	extra_decline_wins	2811	3778
+STANDARD_BOMBARD	winningTakes	30	29
+STANDARD_BOMBARD	eligibleWins	2968	3933
+STANDARD_BOMBARD	combinedRateGap	below threshold	insufficient evidence (takers 29/30)
+STANDARD_VENOM_SPIRE	main_decliners	1	0
+STANDARD_VENOM_SPIRE	extra_decliners	19	17
+STANDARD_VENOM_SPIRE	main_decline_wins	1	0
+STANDARD_VENOM_SPIRE	extra_decline_wins	16	14
+STANDARD_VENOM_SPIRE	eligibleWins	17	14
+STANDARD_VENOM_SPIRE	mainAdoption	insufficient evidence (wins 1/30)	insufficient evidence (wins 0/30)
+STANDARD_VENOM_SPIRE	mainRateGap	insufficient evidence (takers 0/30, decliners 1/30)	insufficient evidence (takers 0/30, decliners 0/30)
+STANDARD_VENOM_SPIRE	combinedAdoption	insufficient evidence (wins 17/30)	insufficient evidence (wins 14/30)
+STANDARD_VENOM_SPIRE	combinedRateGap	insufficient evidence (takers 0/30, decliners 20/30)	insufficient evidence (takers 0/30, decliners 17/30)
+STANDARD	lastScreenedSeed	4666	6199
+STANDARD	extra_takers	28	27
+STANDARD	extra_take_wins	28	27
+STANDARD	main_decliners	129	128
+STANDARD	extra_decliners	2898	3885
+STANDARD	main_decline_wins	127	126
+STANDARD	extra_decline_wins	2811	3778
+STANDARD	winningTakes	30	29
+STANDARD	eligibleWins	2968	3933
+STANDARD	combinedRateGap	below threshold	insufficient evidence (takers 29/30)
+SIEGE_BOLT	extra_decliners	1463	1462
+SIEGE_BOLT	main_decline_wins	43	45
+SIEGE_BOLT	extra_decline_wins	1149	1147
+REPEATER	extra_takers	1463	1462
+REPEATER	main_take_wins	43	45
+REPEATER	extra_take_wins	1149	1147
+STORM_COIL	extra_decliners	6	5
+STORM_COIL	extra_decline_wins	6	5
+STORM_COIL	eligibleWins	6	5
+STORM_COIL	combinedAdoption	insufficient evidence (wins 6/30)	insufficient evidence (wins 5/30)
+STORM_COIL	combinedRateGap	insufficient evidence (takers 0/30, decliners 6/30)	insufficient evidence (takers 0/30, decliners 5/30)
+OVERLOAD	extra_takers	6	5
+OVERLOAD	extra_take_wins	6	5
+OVERLOAD	winningTakes	6	5
+OVERLOAD	eligibleWins	6	5
+OVERLOAD	combinedAdoption	insufficient evidence (wins 6/30)	insufficient evidence (wins 5/30)
+OVERLOAD	combinedRateGap	insufficient evidence (takers 6/30, decliners 0/30)	insufficient evidence (takers 5/30, decliners 0/30)
+DEEP_FREEZE	lastScreenedSeed	4351	3922
+DEEP_FREEZE	main_decliners	104	105
+DEEP_FREEZE	extra_decliners	1949	1732
+DEEP_FREEZE	main_decline_wins	81	79
+DEEP_FREEZE	extra_decline_wins	1539	1357
+DEEP_FREEZE	eligibleWins	1647	1463
+BRITTLE	lastScreenedSeed	5955	5070
+BRITTLE	extra_take_wins	27	28
+BRITTLE	main_decliners	106	107
+BRITTLE	extra_decliners	2683	2269
+BRITTLE	main_decline_wins	82	80
+BRITTLE	extra_decline_wins	2124	1778
+BRITTLE	winningTakes	28	29
+BRITTLE	eligibleWins	2234	1887
+NAPALM	lastScreenedSeed	837	807
+NAPALM	main_takers	132	131
+NAPALM	extra_takers	411	401
+NAPALM	main_take_wins	129	128
+NAPALM	extra_take_wins	392	382
+NAPALM	main_decliners	10	8
+NAPALM	extra_decliners	20	22
+NAPALM	winningTakes	521	510
+NAPALM	eligibleWins	521	510
+NAPALM	mainRateGap	insufficient evidence (decliners 10/30)	insufficient evidence (decliners 8/30)
+CLUSTER	main_takers	142	139
+CLUSTER	extra_takers	4135	4120
+CLUSTER	main_take_wins	129	128
+CLUSTER	extra_take_wins	3823	3805
+CLUSTER	extra_decliners	23	24
+CLUSTER	winningTakes	3952	3933
+CLUSTER	eligibleWins	3952	3933
+CLUSTER	combinedRateGap	insufficient evidence (decliners 23/30)	insufficient evidence (decliners 24/30)
+PLAGUE	main_decliners	83	81
+PLAGUE	extra_decliners	2379	2364
+PLAGUE	extra_decline_wins	2042	2018
+PLAGUE	eligibleWins	2109	2085
+CORROSION	lastScreenedSeed	3345	2854
+CORROSION	main_takers	3	4
+CORROSION	extra_takers	27	26
+CORROSION	main_take_wins	3	4
+CORROSION	extra_take_wins	23	22
+CORROSION	main_decliners	80	77
+CORROSION	extra_decliners	1239	1041
+CORROSION	main_decline_wins	64	63
+CORROSION	extra_decline_wins	1051	888
+CORROSION	eligibleWins	1141	977
+CORROSION	mainRateGap	insufficient evidence (takers 3/30)	insufficient evidence (takers 4/30)
+WAR_DRUMS	main_takers	66	60
+WAR_DRUMS	main_take_wins	66	60
+WAR_DRUMS	main_decliners	64	67
+WAR_DRUMS	main_decline_wins	62	66
+WAR_DRUMS	winningTakes	66	60
+WAR_DRUMS	eligibleWins	128	126
+TITHE	main_takers	82	85
+TITHE	main_take_wins	79	82
+TITHE	main_decliners	52	47
+TITHE	main_decline_wins	50	46
+TITHE	winningTakes	79	82
+TITHE	eligibleWins	129	128
+WHETSTONE	lastScreenedSeed	208	216
+WHETSTONE	main_takers	145	144
+WHETSTONE	extra_takers	3	7
+WHETSTONE	main_take_wins	128	127
+WHETSTONE	extra_take_wins	2	4
+WHETSTONE	main_decliners	27	25
+WHETSTONE	extra_decliners	3	5
+WHETSTONE	winningTakes	130	131
+WHETSTONE	eligibleWins	131	132
+WHETSTONE	mainRateGap	insufficient evidence (decliners 27/30)	insufficient evidence (decliners 25/30)
+LONE_WATCH	lastScreenedSeed	218	212
+LONE_WATCH	main_takers	150	146
+LONE_WATCH	extra_takers	11	8
+LONE_WATCH	main_take_wins	128	127
+LONE_WATCH	extra_take_wins	5	3
+LONE_WATCH	main_decliners	26	28
+LONE_WATCH	extra_decliners	4	2
+LONE_WATCH	winningTakes	133	130
+LONE_WATCH	eligibleWins	134	131
+LONE_WATCH	mainRateGap	insufficient evidence (decliners 26/30)	insufficient evidence (decliners 28/30)
+TIGHT_RANKS	lastScreenedSeed	209	219
+TIGHT_RANKS	main_takers	141	143
+TIGHT_RANKS	extra_takers	4	9
+TIGHT_RANKS	main_take_wins	125	126
+TIGHT_RANKS	extra_take_wins	2	5
+TIGHT_RANKS	main_decliners	29	26
+TIGHT_RANKS	extra_decliners	1	4
+TIGHT_RANKS	main_decline_wins	4	2
+TIGHT_RANKS	winningTakes	127	131
+TIGHT_RANKS	eligibleWins	131	133
+TIGHT_RANKS	mainRateGap	insufficient evidence (decliners 29/30)	insufficient evidence (decliners 26/30)
+QUARTERMASTER	main_takers	160	157
+QUARTERMASTER	extra_takers	176	178
+QUARTERMASTER	main_take_wins	129	128
+QUARTERMASTER	extra_take_wins	144	147
+QUARTERMASTER	winningTakes	273	275
+QUARTERMASTER	eligibleWins	274	276
+SCRAP_DEALER	lastScreenedSeed	494	510
+SCRAP_DEALER	main_takers	158	156
+SCRAP_DEALER	extra_takers	222	233
+SCRAP_DEALER	main_take_wins	129	128
+SCRAP_DEALER	extra_take_wins	184	194
+SCRAP_DEALER	main_decliners	14	13
+SCRAP_DEALER	extra_decliners	16	17
+SCRAP_DEALER	winningTakes	313	322
+SCRAP_DEALER	eligibleWins	313	322
+SCRAP_DEALER	mainRateGap	insufficient evidence (decliners 14/30)	insufficient evidence (decliners 13/30)
+EARLY_BIRD	lastScreenedSeed	569	532
+EARLY_BIRD	main_takers	158	154
+EARLY_BIRD	extra_takers	279	254
+EARLY_BIRD	main_take_wins	129	127
+EARLY_BIRD	extra_take_wins	224	206
+EARLY_BIRD	main_decliners	12	15
+EARLY_BIRD	extra_decliners	18	15
+EARLY_BIRD	main_decline_wins	0	1
+EARLY_BIRD	winningTakes	353	333
+EARLY_BIRD	eligibleWins	353	334
+EARLY_BIRD	mainRateGap	insufficient evidence (decliners 12/30)	insufficient evidence (decliners 15/30)
+FIELD_RATIONS	lastScreenedSeed	237	283
+FIELD_RATIONS	main_takers	147	145
+FIELD_RATIONS	extra_takers	23	59
+FIELD_RATIONS	main_take_wins	125	124
+FIELD_RATIONS	extra_take_wins	14	45
+FIELD_RATIONS	main_decliners	25	24
+FIELD_RATIONS	extra_decliners	5	6
+FIELD_RATIONS	winningTakes	139	169
+FIELD_RATIONS	eligibleWins	144	174
+FIELD_RATIONS	mainRateGap	insufficient evidence (decliners 25/30)	insufficient evidence (decliners 24/30)
+EMBER_PURSE	lastScreenedSeed	582	520
+EMBER_PURSE	main_takers	153	154
+EMBER_PURSE	extra_takers	286	238
+EMBER_PURSE	main_take_wins	129	128
+EMBER_PURSE	extra_take_wins	230	197
+EMBER_PURSE	winningTakes	359	325
+EMBER_PURSE	eligibleWins	361	327
+BARBED_BOLTS	lastScreenedSeed	1843	1831
+BARBED_BOLTS	main_takers	155	154
+BARBED_BOLTS	extra_takers	1254	1242
+BARBED_BOLTS	main_take_wins	127	125
+BARBED_BOLTS	extra_take_wins	1016	1013
+BARBED_BOLTS	extra_decline_wins	3	4
+BARBED_BOLTS	winningTakes	1143	1138
+BARBED_BOLTS	eligibleWins	1147	1143
+CONDUCTOR	main_takers	93	95
+CONDUCTOR	main_take_wins	90	91
+CONDUCTOR	main_decliners	62	60
+CONDUCTOR	main_decline_wins	36	34
+CONDUCTOR	winningTakes	90	91
+CONDUCTOR	eligibleWins	126	125
+WIDE_BEACON	main_takers	104	100
+WIDE_BEACON	main_take_wins	98	94
+WIDE_BEACON	main_decliners	58	62
+WIDE_BEACON	main_decline_wins	31	34
+WIDE_BEACON	winningTakes	98	94
+WIDE_BEACON	eligibleWins	129	128
+HEAVY_POWDER	main_takers	102	103
+HEAVY_POWDER	main_decliners	39	34
+HEAVY_POWDER	main_decline_wins	28	25
+HEAVY_POWDER	eligibleWins	128	125
+LINGERING_VENOM	main_takers	93	92
+LINGERING_VENOM	main_decline_wins	40	41
+LINGERING_VENOM	eligibleWins	127	128
+GILDED_BANNER	main_takers	93	97
+GILDED_BANNER	main_take_wins	93	97
+GILDED_BANNER	main_decliners	44	41
+GILDED_BANNER	main_decline_wins	32	26
+GILDED_BANNER	winningTakes	93	97
+GILDED_BANNER	eligibleWins	125	123
+APPRENTICE	lastScreenedSeed	257	295
+APPRENTICE	extra_takers	32	59
+APPRENTICE	extra_take_wins	26	50
+APPRENTICE	main_decliners	23	21
+APPRENTICE	extra_decliners	7	9
+APPRENTICE	main_decline_wins	6	5
+APPRENTICE	extra_decline_wins	2	3
+APPRENTICE	winningTakes	148	172
+APPRENTICE	eligibleWins	156	180
+APPRENTICE	mainRateGap	insufficient evidence (decliners 23/30)	insufficient evidence (decliners 21/30)
+MASTER_SMITH	main_takers	145	142
+MASTER_SMITH	main_take_wins	126	124
+MASTER_SMITH	extra_take_wins	41	42
+MASTER_SMITH	main_decline_wins	2	3
+MASTER_SMITH	winningTakes	167	166
+EXECUTIONER	lastScreenedSeed	417	430
+EXECUTIONER	main_takers	116	113
+EXECUTIONER	extra_takers	122	129
+EXECUTIONER	main_take_wins	107	105
+EXECUTIONER	extra_take_wins	114	118
+EXECUTIONER	main_decliners	13	12
+EXECUTIONER	extra_decliners	17	18
+EXECUTIONER	main_decline_wins	10	7
+EXECUTIONER	extra_decline_wins	15	17
+EXECUTIONER	winningTakes	221	223
+EXECUTIONER	eligibleWins	246	247
+EXECUTIONER	mainRateGap	insufficient evidence (decliners 13/30)	insufficient evidence (decliners 12/30)
+CHAIN_REACTION	lastScreenedSeed	366	369
+CHAIN_REACTION	main_takers	113	110
+CHAIN_REACTION	extra_takers	86	89
+CHAIN_REACTION	main_take_wins	105	103
+CHAIN_REACTION	extra_take_wins	79	82
+CHAIN_REACTION	main_decline_wins	8	9
+CHAIN_REACTION	winningTakes	184	185
+CHAIN_REACTION	eligibleWins	204	206
+OVERTIME	lastScreenedSeed	402	390
+OVERTIME	main_takers	106	107
+OVERTIME	extra_takers	120	116
+OVERTIME	extra_take_wins	109	105
+OVERTIME	main_decliners	19	21
+OVERTIME	extra_decliners	11	9
+OVERTIME	main_decline_wins	15	17
+OVERTIME	extra_decline_wins	10	7
+OVERTIME	winningTakes	210	206
+OVERTIME	eligibleWins	235	230
+OVERTIME	mainRateGap	insufficient evidence (decliners 19/30)	insufficient evidence (decliners 21/30)
+SECOND_WIND	lastScreenedSeed	366	454
+SECOND_WIND	main_takers	116	119
+SECOND_WIND	extra_takers	89	134
+SECOND_WIND	main_take_wins	104	106
+SECOND_WIND	extra_take_wins	85	128
+SECOND_WIND	main_decliners	17	13
+SECOND_WIND	extra_decliners	13	17
+SECOND_WIND	main_decline_wins	12	9
+SECOND_WIND	extra_decline_wins	10	14
+SECOND_WIND	winningTakes	189	234
+SECOND_WIND	eligibleWins	211	257
+SECOND_WIND	mainRateGap	insufficient evidence (decliners 17/30)	insufficient evidence (decliners 13/30)
+CARTOGRAPHER	main_take_wins	108	107
+CARTOGRAPHER	extra_take_wins	136	139
+CARTOGRAPHER	winningTakes	244	246
+CARTOGRAPHER	eligibleWins	264	266
+GLASS_SPIRE	main_takers	103	102
+GLASS_SPIRE	extra_takers	141	143
+GLASS_SPIRE	main_take_wins	99	96
+GLASS_SPIRE	extra_take_wins	135	137
+GLASS_SPIRE	main_decliners	12	14
+GLASS_SPIRE	extra_decliners	18	16
+GLASS_SPIRE	main_decline_wins	10	12
+GLASS_SPIRE	extra_decline_wins	15	14
+GLASS_SPIRE	winningTakes	234	233
+GLASS_SPIRE	mainRateGap	insufficient evidence (decliners 12/30)	insufficient evidence (decliners 14/30)
+TREANT_HEART	lastScreenedSeed	3282	4012
+TREANT_HEART	main_takers	141	144
+TREANT_HEART	extra_takers	2211	2721
+TREANT_HEART	extra_take_wins	1943	2390
+TREANT_HEART	main_decliners	4	2
+TREANT_HEART	extra_decliners	26	28
+TREANT_HEART	main_decline_wins	1	0
+TREANT_HEART	extra_decline_wins	6	7
+TREANT_HEART	winningTakes	2071	2518
+TREANT_HEART	eligibleWins	2078	2525
+TREANT_HEART	mainRateGap	insufficient evidence (decliners 4/30)	insufficient evidence (decliners 2/30)
+GIANTS_RIME	lastScreenedSeed	4608	4768
+GIANTS_RIME	main_takers	161	156
+GIANTS_RIME	extra_takers	3326	3450
+GIANTS_RIME	main_take_wins	129	127
+GIANTS_RIME	extra_take_wins	2775	2868
+GIANTS_RIME	extra_decline_wins	15	16
+GIANTS_RIME	winningTakes	2904	2995
+GIANTS_RIME	eligibleWins	2919	3011

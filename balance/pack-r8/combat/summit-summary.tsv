@@ -1,0 +1,49 @@
+fixture	tick	wave	event	detail	gold	lives	fixtureLabel	statManifest
+summit-standalone	0	0	input	Knight Calm seed=0 floor=10 blueprints=3 relics=0	990	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:2 floor=10 wave=0 phase=COUNTDOWN BUILD BOMBARD 8 4 walletDelta=-110	880	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:3 floor=10 wave=0 phase=COUNTDOWN UPGRADE 8 4 walletDelta=-40	840	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:4 floor=10 wave=0 phase=COUNTDOWN UPGRADE 8 4 walletDelta=-40	800	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:5 floor=10 wave=0 phase=COUNTDOWN MASTER 8 4 CLUSTER walletDelta=-35	765	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:6 floor=10 wave=0 phase=COUNTDOWN BUILD TESLA_COIL 14 4 walletDelta=-80	685	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:7 floor=10 wave=0 phase=COUNTDOWN UPGRADE 14 4 walletDelta=-60	625	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:8 floor=10 wave=0 phase=COUNTDOWN UPGRADE 14 4 walletDelta=-90	535	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:9 floor=10 wave=0 phase=COUNTDOWN MASTER 14 4 OVERLOAD walletDelta=-110	425	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:10 floor=10 wave=0 phase=COUNTDOWN TARGET 14 4 walletDelta=0	425	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:11 floor=10 wave=0 phase=COUNTDOWN TARGET 14 4 walletDelta=0	425	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:12 floor=10 wave=0 phase=COUNTDOWN BUILD TESLA_COIL 12 7 walletDelta=-80	345	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:13 floor=10 wave=0 phase=COUNTDOWN UPGRADE 12 7 walletDelta=-60	285	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:14 floor=10 wave=0 phase=COUNTDOWN UPGRADE 12 7 walletDelta=-90	195	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:15 floor=10 wave=0 phase=COUNTDOWN MASTER 12 7 OVERLOAD walletDelta=-110	85	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:16 floor=10 wave=0 phase=COUNTDOWN TARGET 12 7 walletDelta=0	85	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	0	input	0:17 floor=10 wave=0 phase=COUNTDOWN TARGET 12 7 walletDelta=0	85	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	0	1	input	0:18 floor=10 wave=0 phase=COUNTDOWN CALL  walletDelta=30	115	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	1	1	input	1:0 floor=10 wave=1 phase=COMBAT BUILD BOMBARD 14 7 walletDelta=-110	5	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	428	1	input	428:0 floor=10 wave=1 phase=COMBAT UPGRADE 14 7 walletDelta=-40	1	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	666	1	input	666:0 floor=10 wave=1 phase=COMBAT UPGRADE 14 7 walletDelta=-40	1	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	862	1	input	862:0 floor=10 wave=1 phase=COMBAT MASTER 14 7 CLUSTER walletDelta=-35	0	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	929	1	clear	wave=1 bonus=30	40	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	930	2	input	930:0 floor=10 wave=1 phase=COUNTDOWN CALL  walletDelta=15	55	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	1797	2	input	1797:0 floor=10 wave=2 phase=COMBAT BUILD TESLA_COIL 10 4 walletDelta=-80	5	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	2108	2	input	2108:0 floor=10 wave=2 phase=COMBAT UPGRADE 10 4 walletDelta=-60	8	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	2394	2	clear	wave=2 bonus=35	91	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	2395	2	input	2395:0 floor=10 wave=2 phase=COUNTDOWN UPGRADE 10 4 walletDelta=-90	1	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	2395	3	input	2395:1 floor=10 wave=2 phase=COUNTDOWN CALL  walletDelta=15	16	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3467	3	input	3467:0 floor=10 wave=3 phase=COMBAT MASTER 10 4 OVERLOAD walletDelta=-110	4	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3467	3	input	3467:1 floor=10 wave=3 phase=COMBAT TARGET 10 4 walletDelta=0	4	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3467	3	input	3467:2 floor=10 wave=3 phase=COMBAT TARGET 10 4 walletDelta=0	4	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3954	3	clear	wave=3 bonus=40	126	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3955	3	input	3955:0 floor=10 wave=3 phase=COUNTDOWN BUILD TESLA_COIL 7 4 walletDelta=-80	46	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3955	4	input	3955:1 floor=10 wave=3 phase=COUNTDOWN CALL  walletDelta=15	61	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	3956	4	input	3956:0 floor=10 wave=4 phase=COMBAT UPGRADE 7 4 walletDelta=-60	1	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5051	4	input	5051:0 floor=10 wave=4 phase=COMBAT UPGRADE 7 4 walletDelta=-90	9	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5390	4	input	5390:0 floor=10 wave=4 phase=COMBAT BUILD VENOM_SPIRE 7 3 walletDelta=-75	10	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5467	4	input	5467:0 floor=10 wave=4 phase=COMBAT UPGRADE 7 3 walletDelta=-30	0	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5579	4	clear	wave=4 bonus=45	69	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5580	4	input	5580:0 floor=10 wave=4 phase=COUNTDOWN UPGRADE 7 3 walletDelta=-35	34	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	5580	5	input	5580:1 floor=10 wave=4 phase=COUNTDOWN CALL  walletDelta=15	49	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	6070	5	input	6070:0 floor=10 wave=5 phase=COMBAT FUSE 7 4 7 3 walletDelta=-60	3	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	7569	5	clear	wave=5 bonus=50	285	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	7570	6	input	7570:0 floor=10 wave=5 phase=COUNTDOWN CALL  walletDelta=15	300	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	9093	6	clear	wave=6 bonus=55	535	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	9093	6	result	victory	535	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
+summit-standalone	9094	6	input	settlement waves=6 floors=1 kills=249 escapes=0 start=990 calls=105 spend=1900 killGold=1085 waveGold=255 eligible=480 shards=23 score=15910	535	20	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
