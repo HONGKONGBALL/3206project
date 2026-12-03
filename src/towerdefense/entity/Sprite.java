@@ -196,13 +196,22 @@ public enum Sprite {
         return (int) Math.floor(y * GameConfig.TILE_SIZE + offset);
     }
 
+    /** Returns the highest painted row over the still image and every walk pose. */
     private int findPaintedRow() {
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                if ((image.getRGB(x, y) >>> 24) != 0) return y;
+        int top = findPaintedRow(image);
+        if (walkFrames != null) {
+            for (BufferedImage pose : walkFrames) top = Math.min(top, findPaintedRow(pose));
+        }
+        return top;
+    }
+
+    private static int findPaintedRow(BufferedImage picture) {
+        for (int y = 0; y < picture.getHeight(); y++) {
+            for (int x = 0; x < picture.getWidth(); x++) {
+                if ((picture.getRGB(x, y) >>> 24) != 0) return y;
             }
         }
-        return image.getHeight();
+        return picture.getHeight();
     }
 
     /** Returns the horizontal extent from the centre of the upright image in map pixels. */
