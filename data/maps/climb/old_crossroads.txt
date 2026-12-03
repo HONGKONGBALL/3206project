@@ -1,8 +1,8 @@
 XXXX...XXX...S.XXXXX
 XXXX...XXX...#.XXXXX
-.............#.XXXXX
-S######...####....XX
-......#...#XX.....XX
+XX...........#.XXXXX
+S######...####..XXXX
+......#...#XX...XXXX
 XXX...#...#XX...###B
 XXX...#####.....#XXX
 ..........#..XX.#XXX

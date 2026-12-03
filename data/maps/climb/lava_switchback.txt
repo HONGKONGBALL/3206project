@@ -1,10 +1,10 @@
 XXXX.XXXX.XXXXX..XXX
 XXXX.XXXX.XXXXX..XXX
 XXXX......XXXXX..XXX
-XX..#####........XXX
-XX..#..X#...#####...
-XX..#..X#...#...#.XX
-S####...#...#...#...
+XXXX#####........XXX
+XXXX#..X#...#####XX.
+XXXX#..X#...#...#XXX
+S####...#...#...#XXX
 ........#...#X..###B
 XXXXXXX.#####X......
 XXXXXXX......XXXXXXX

@@ -5,7 +5,7 @@ S##################X
 ..#############...#X
 X.#.XXXXXXXXX.#.XX#X
 X.#.XXXXXXXXX.#.XX#X
-X.#...B########.XX#X
+X.#..XB########.XX#X
 X.#XX...XXXXXX....#X
 X.#XX...XXXXXX....#X
 X.#################X
