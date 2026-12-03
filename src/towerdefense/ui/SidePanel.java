@@ -70,8 +70,8 @@ public final class SidePanel extends JPanel implements GameListener {
     private GameLoop loop;
     private PreviewFocus previewFocus;
     private final BattleOrders orders;
-    private static final String BUILD_HINT = "Click a grass tile to build. Space starts the wave.";
-    private final JTextArea message = new JTextArea(BUILD_HINT);
+    private final String buildHint;
+    private final JTextArea message = new JTextArea();
 
     /** Creates the status labels, tower details and controls. */
     public SidePanel(World world, MusicPlayer music) {
@@ -88,7 +88,10 @@ public final class SidePanel extends JPanel implements GameListener {
         this.music = music;
         musicButton.setStruck(music.isMuted());
         layout = new BattleHudLayout(this, run != null);
-        battleMessage = BUILD_HINT;
+        buildHint = run == null ? "Click grass to build. Space calls a wave. R restarts."
+                : "Click grass to build. Space calls a wave.";
+        battleMessage = buildHint;
+        message.setText(buildHint);
         setPreferredSize(new Dimension(GameConfig.SIDE_PANEL_WIDTH, GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
         state = new StateBlock(world);
         preview = new WavePreview(world, run != null);
@@ -224,22 +227,27 @@ public final class SidePanel extends JPanel implements GameListener {
         }
     }
 
-    void showMessage(String text) { battleMessage = text; updateMessage(); }
+    void showMessage(String text) {
+        battleMessage = text;
+        updateMessage();
+    }
 
     void inspect(String text) { inspection = text; updateMessage(); }
 
     private void updateMessage() {
         String text = inspection != null ? inspection : inventory.isVisible() ? inventory.description() : battleMessage;
         synchronized (world) {
-            if (run != null && text.equals(BUILD_HINT)) {
-                if (world.getState() == GameState.PAUSED) text = "Arrow keys inspect the map. I opens inventory. Esc resumes.";
-                else if (world.getState() == GameState.WAVE) text = "Select a tower to inspect it. Esc pauses the battle.";
+            if (text.equals(buildHint)) {
+                if (world.getState() == GameState.PAUSED) text = run == null ? "Esc resumes. R restarts."
+                        : "Arrows inspect. I opens inventory. Esc resumes.";
+                else if (world.getState() == GameState.WAVE) text = run == null ? "Select a tower to inspect. Esc pauses. R restarts."
+                        : "Select a tower to inspect. Esc pauses.";
             }
         }
         if (!text.equals(message.getText())) message.setText(text);
     }
 
-    void showBuildHint() { showMessage(BUILD_HINT); }
+    void showBuildHint() { showMessage(buildHint); }
 
     void refresh() {
         synchronized (world) {

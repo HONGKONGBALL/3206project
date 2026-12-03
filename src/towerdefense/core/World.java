@@ -140,9 +140,9 @@ public final class World {
     /** Pauses active play or resumes the phase that was paused. */
     public void togglePause() { session.togglePause(); }
 
-    /** Starts a fresh game on the same level after victory or defeat. */
+    /** Starts the campaign again on the same level with its original resources. */
     public void restart() {
-        if (getState() != GameState.VICTORY && getState() != GameState.GAME_OVER) {
+        if (isClimbBattle()) {
             return;
         }
         player = new Player(startingGold, startingLives, 0);

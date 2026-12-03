@@ -71,7 +71,7 @@ public final class GamePanel extends JPanel {
         setFocusable(true);
         setPreferredSize(new Dimension(GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
                 GameConfig.MAP_ROWS * GameConfig.TILE_SIZE));
-        new MapInput(this);
+        new MapInput(this, sidePanel);
     }
 
     void pointer(Point pixel) {
@@ -93,7 +93,11 @@ public final class GamePanel extends JPanel {
             synchronized (world) {
                 checkWaveStart();
                 if (!buildingAllowed()) {
-                    if (paused()) options.inspect(tileAt(pointer), cursor);
+                    if (world.getState() == GameState.PAUSED) {
+                        if (PauseMenu.RESUME.bounds(this).contains(event.getPoint())) togglePause();
+                        else if (!climb && PauseMenu.RESTART.bounds(this).contains(event.getPoint())) restartCampaign();
+                        else if (climb) options.inspect(tileAt(pointer), cursor);
+                    }
                     return;
                 }
                 if (fusion.active()) {
@@ -114,9 +118,12 @@ public final class GamePanel extends JPanel {
     }
 
     void handleKey(int key) {
+        if (key == KeyEvent.VK_R) {
+            if (!climb) restartCampaign();
+            return;
+        }
         if (!climb && key == KeyEvent.VK_K) { saveGame(); return; }
         if (!climb && key == KeyEvent.VK_L) { loadGame(); return; }
-        if (!climb && key == KeyEvent.VK_R) { restartGame(); return; }
         synchronized (world) {
             checkWaveStart();
             if (paused() && options.inspectKey(key, cursor)) return;
@@ -163,16 +170,17 @@ public final class GamePanel extends JPanel {
         }
     }
 
-    private void restartGame() {
+    private void restartCampaign() {
         synchronized (world) {
-            GameState state = world.getState();
-            if (scores.hasFinished() && (state == GameState.VICTORY || state == GameState.GAME_OVER)) {
-                world.restart();
-                scores.reset();
-                closeMenus();
-                painter.clearRejection();
-                sidePanel.showBuildHint();
-            }
+            if (!buildingAllowed() && world.getState() != GameState.PAUSED && !scores.hasFinished()) return;
+            world.restart();
+            scores.reset();
+            closeMenus();
+            painter.clearRejection();
+            lastWave = 0;
+            sidePanel.inspect(null);
+            sidePanel.showBuildHint();
+            sidePanel.showMessage("Restarted from wave 1.");
         }
     }
 

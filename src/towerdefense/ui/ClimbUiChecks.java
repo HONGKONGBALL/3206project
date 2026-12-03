@@ -56,6 +56,7 @@ public final class ClimbUiChecks {
                 ClimbStageChecks.run();
                 keyboardFusion();
                 BattleInteractionChecks.run();
+                RestartChecks.run();
                 BattleQuoteChecks.run();
                 musicTransitions();
                 towerdefense.audio.ClimbMusicChecks.run();
@@ -136,7 +137,9 @@ public final class ClimbUiChecks {
     static void press(GamePanel panel, int... keys) {
         for (int code : keys) {
             KeyEvent event = new KeyEvent(panel, KeyEvent.KEY_PRESSED, 0, 0, code, KeyEvent.CHAR_UNDEFINED);
-            KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(panel, event);
+            KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+            keyboard.redispatchEvent(panel, event);
+            keyboard.redispatchEvent(panel, new KeyEvent(panel, KeyEvent.KEY_RELEASED, 0, 0, code, KeyEvent.CHAR_UNDEFINED));
         }
     }
 

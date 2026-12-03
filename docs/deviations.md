@@ -51,6 +51,7 @@ HANDOFF section 8 asks for a list of every place where the implementation differ
 | 28 | Tower Climb adds a second mode with 10 floors and generated waves. Each floor offers a quiet door and two different curses. Lives carry over. Clearing a cursed floor earns two extra lives. After floors 1–9 the player chooses a relic for the run. | PRD 3.1, 3.5, 3.6, HANDOFF 9 | The project owner asked for Tower Climb. |
 | 29 | The audio and rogue packages, `TowerFactory`, and separate UI classes handle music, floor rules, screens and battle drawing. T19 and T20 cover music and modifiers. A second test program, `RogueSimulation`, checks climb rules in R1–R6. | HANDOFF 3, 7 | The lead split these jobs into classes and gave the climb its own tests. |
 | 30 | A Music button below the browser game plays the WAV through the page's audio element. | PRD 1, 3.7, HANDOFF R10 | The lead added the button because the browser build has no Java sound output. |
+| 31 | One press of R or one click on Esc → Restart immediately returns the campaign to preparation for wave 1 on the same map, keeping speed and mute. After the result is recorded, R starts another game. The Tower Climb pause menu offers Resume only, and R is reserved for camp rerolls. Restarting a run or retrying a floor would let players reroll losses and break carried lives and command-log replay. | PRD 3.7 and FR-07 | The owner asked for it after play-testing. |
 
 ## Not done yet
 

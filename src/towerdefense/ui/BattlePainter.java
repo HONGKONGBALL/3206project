@@ -140,7 +140,7 @@ final class BattlePainter {
         g.setFont(panel.getFont().deriveFont(Font.BOLD, 32f));
         int middle = panel.getHeight() / 2;
         if (state == GameState.PAUSED) {
-            HudStyle.centered(g, "PAUSED", panel.getWidth(), middle);
+            PauseMenu.draw(g, panel, climb);
             return;
         }
         if (climb) {

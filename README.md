@@ -9,7 +9,7 @@
 > java -cp bin towerdefense.Main
 > ```
 >
-> Windows 用户请用下方 **Build and run** 中的 cmd 命令。标题画面按 Enter 或空格进入战役，按 C 进入 Tower Climb。左键点草地再选塔；也可把鼠标移到草地上按 1、2、3 建箭塔、炮塔、冰塔。左键点已有的塔可升级或出售。空格立即开波，Esc 暂停或继续，F 切换一倍和两倍速度。
+> Windows 用户请用下方 **Build and run** 中的 cmd 命令。标题画面按 Enter 或空格进入战役，按 C 进入 Tower Climb。左键点草地再选塔；也可把鼠标移到草地上按 1、2、3 建箭塔、炮塔、冰塔。左键点已有的塔可升级或出售。空格立即开波，Esc 打开暂停菜单，再按一次继续。战役中按一次 R，或在暂停菜单点 Restart，即可回到第一波前的准备阶段。爬塔暂停菜单只显示 Resume，点击后继续当前战斗；R 仅在营地用于刷新商品。F 切换一倍和两倍速度。
 
 Play the ten-wave campaign or defend the base across ten floors in Tower Climb. Place towers beside the road, spend gold on upgrades, and fuse matching towers to increase their reach and power.
 
@@ -89,12 +89,12 @@ When a battle opens, you have 20 seconds of game time before the first wave and 
 | **S** | Sell the selected tower immediately for the displayed refund. |
 | **M** | Fuse the selected tower with its eligible neighbour. |
 | **Space** | Start the next wave during the build phase. |
-| **Esc** | Pause or resume. Pausing closes the map menus. |
+| **Esc** | Open the pause menu or resume. In campaign, click Restart to return to preparation for wave 1. The climb pause menu offers Resume only. Esc first closes an open climb map menu. |
 | **F** | Toggle between 1× and 2× game speed. |
 | **B** | Mute or unmute desktop music. |
 | **K** | Save during the campaign build phase. |
 | **L** | Load during the campaign build phase. |
-| **R** | Restart the campaign on its victory or game-over screen. |
+| **R** | Press once at any time during a campaign battle to restart from wave 1, or after recording the campaign result to play again. Tower Climb uses R only at camp to reroll the offers. |
 
 ## Towers
 

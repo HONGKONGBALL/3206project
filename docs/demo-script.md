@@ -18,7 +18,7 @@ Compile each copy beforehand using the desktop instructions in [README.md](../RE
 
 2. **0:12–0:34 · 22 s · Build all three.** Left-click grass at (2,2), hover over Arrow to show its green range circle, then click the option. Repeat with Cannon at (3,2) and Ice at (3,3), showing each preview before buying; the costs are 50, 100, and 75 gold. Finish placing them as wave 5 starts automatically. **Say:** “BuildMenu gets the choices from TowerType, and each type creates its own tower subclass.”
 
-3. **0:34–0:55 · 21 s · Watch combat and pause.** Watch near the first bend as the Tanks pass: an arrow follows one enemy, a cannon shell bursts and pushes nearby enemies back, and the blue Ice pulse slows enemies in range. Point to the damage numbers and HP bars. Press **Esc** to freeze a fight; press it again to resume, then **F** to show 2× speed. **Say:** “Tower.update handles timing and range for every tower, then each subclass supplies its own attack.”
+3. **0:34–0:55 · 21 s · Watch combat and pause.** Watch near the first bend as the Tanks pass: an arrow follows one enemy, a cannon shell bursts and pushes nearby enemies back, and the blue Ice pulse slows enemies in range. Point to the damage numbers and HP bars. Press **Esc** to show the campaign’s Resume and Restart buttons. Point out that one click on Restart or one press of R immediately returns the campaign to preparation for wave 1. Press Esc again to resume, then **F** to show 2× speed. **Say:** “Tower.update handles timing and range for every tower, then each subclass supplies its own attack.”
 
 4. **0:55–1:11 · 16 s · Inspect the tower menu.** Click the Arrow tower and press **T**; the HUD changes from First to Nearest. Click Ice and press its locked targeting option marked **ALL**; the side panel explains that Ice affects every enemy in range. Right-click to close the menu. **Say:** “Changing the Arrow’s targeting strategy changes which enemy the same tower chooses.”
 
@@ -30,4 +30,4 @@ Compile each copy beforehand using the desktop instructions in [README.md](../RE
 
 8. **2:29–2:49 · 20 s · Record the score.** Enter a name in the prompt and confirm. Show the GAME OVER title, one cleared wave, zero kills, and the ranked high-score table; on a fresh score file the new row is highlighted. **Say:** “HighScoreStore sorts the entries by score and keeps the best ten.”
 
-9. **2:49–3:00 · 11 s · Restart.** Press **R** and point to the empty map, 20 lives, 150 gold and wave 0. **Say:** “World.restart resets the player, counters and object managers for a fresh game on the same map.”
+9. **2:49–3:00 · 11 s · Restart.** After recording the result, press **R** once and point to the empty map, 20 lives, 150 gold and wave 0. **Say:** “World.restart resets the player, counters and object managers for a fresh game on the same map.”
