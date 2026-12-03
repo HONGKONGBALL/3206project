@@ -6,15 +6,14 @@ Read a solid triangle towards the superclass and a dashed triangle towards the i
 
 ```mermaid
 classDiagram
-    GameObject <|-- Enemy
-    Enemy <|-- Grunt
-    Enemy <|-- Runner
-    Enemy <|-- Tank
-    Enemy <|-- Boss
+    GameObject <|-- WalkingEnemy
+    WalkingEnemy <|-- Enemy
+    Enemy <|-- ClimbEnemy
+    ClimbEnemy <|-- Goblin
+    ClimbEnemy <|-- MagmaBlob
+    ClimbEnemy <|-- Raider
     GameObject <|-- Tower
-    Tower <|-- ArrowTower
-    Tower <|-- CannonTower
-    Tower <|-- IceTower
+    Tower <|-- ClimbTower
     class GameObject {
         <<abstract>>
         -boolean alive
@@ -23,47 +22,30 @@ classDiagram
     }
     class Enemy {
         <<abstract>>
-        -double distanceTravelled
+        +getReward() int
         +takeDamage(amount) int
         +knockBack(tiles)
     }
-    class Grunt {
-        +Grunt(route, wave)
-        #turnsWithPath() boolean
+    class ClimbEnemy {
+        <<abstract>>
+        +getReward() int
+        #armor() double
     }
-    class Runner {
-        +Runner(route, wave)
-        #turnsWithPath() boolean
-    }
-    class Tank {
-        +takeDamage(amount) int
-        +knockBack(tiles)
-    }
-    class Boss {
-        +applyEffect(incoming)
-        +knockBack(tiles)
+    class MagmaBlob {
+        +onDeath(world)
     }
     class Tower {
         <<abstract>>
         -int level
+        #upgradeCostAt(level) int*
+    }
+    class ClimbTower {
         +update(dt, world)
-        #attack(inRange, world)*
-    }
-    class ArrowTower {
-        #attack(inRange, world)
-        +getDamage() int
-    }
-    class CannonTower {
-        #attack(inRange, world)
-        +getDamage() int
-    }
-    class IceTower {
-        #attack(inRange, world)
-        +aimsAtTargets() boolean
+        +selectMastery(choice)
     }
 ```
 
-Grunt and Runner share route movement and keep their side-view sprites upright. Tank reduces damage and knockback, while Boss is immune to slow and knockback. Tower owns attack timing and range checks; each concrete tower supplies the attack.
+ClimbEnemy uses the form and wave statistics to set health, speed and bounty. MagmaBlob overrides the death hook to spawn two Bloblings. ClimbTower owns the firing clock and delegates weapon behavior to ClimbWeapons according to its tower type.
 
 ## Projectiles and visual effects
 
@@ -71,7 +53,8 @@ Grunt and Runner share route movement and keep their side-view sprites upright. 
 classDiagram
     GameObject <|-- Projectile
     Projectile <|-- Arrow
-    Projectile <|-- Shell
+    Projectile <|-- Bolt
+    Projectile <|-- MortarShell
     GameObject <|-- VisualEffect
     VisualEffect <|-- Burst
     VisualEffect <|-- FloatingText
@@ -92,9 +75,9 @@ classDiagram
         -int damage
         #onImpact(world)
     }
-    class Shell {
-        -double knockback
-        #fliesOnWithoutTarget() boolean
+    class MortarShell {
+        -double radius
+        +update(dt, world)
         #onImpact(world)
     }
     class VisualEffect {
@@ -116,12 +99,12 @@ classDiagram
         +render(graphics)
     }
     class SpriteEffect {
-        +frost(x, y, range) SpriteEffect$
+        +explosion(x, y) SpriteEffect$
         +render(graphics)
     }
 ```
 
-Projectile moves towards the aim point and dispatches impact to the subclass. An arrow damages its target; a shell can finish its flight after the target dies and affect enemies around the impact. VisualEffect advances an age in simulation time, which its four subclasses use to draw rings, text, particles, or sprites.
+Projectile provides homing flight for Arrow, which is used in combat fixtures. Bolt and MortarShell override the flight step. A mortar shell lands at the point predicted at launch and affects enemies inside its blast radius. VisualEffect tracks age for drawing effects such as rings, text and debris.
 
 ## Interfaces
 
@@ -147,9 +130,6 @@ classDiagram
         <<interface>>
         +run()*
     }
-    class Serializable {
-        <<interface>>
-    }
     Renderable <|.. GameObject
     Renderable <|.. GameMap
     TargetingStrategy <|.. Targeting
@@ -157,11 +137,9 @@ classDiagram
     GameListener <|.. SidePanel
     GameListener <|.. ScreenFeedback
     Runnable <|.. GameLoop
-    Serializable <|.. SaveData
-    Serializable <|.. SavedTower
 ```
 
-The map and game objects share a drawing contract, while the Targeting enum delegates each mode to a strategy lambda. The three game listeners receive the same event callbacks and use them for statistics, HUD messages, and screen feedback. Runnable supplies the game thread’s entry point, and Serializable marks the two snapshot classes for object streams.
+The map and game objects share a drawing contract. Targeting delegates each mode to a strategy lambda. Listeners use combat events to update statistics, HUD messages and screen feedback. Runnable supplies the game thread’s entry point.
 
 ## World ownership and access
 
@@ -171,7 +149,9 @@ classDiagram
     World *-- Player
     World *-- WaveManager
     WaveManager *-- EnemyFactory
-    World *-- "4" GameObjectManager : enemies, towers, projectiles, effects
+    World *-- WorldCombat
+    World *-- GameObjectManager : towers
+    WorldCombat *-- "3" GameObjectManager : enemies, projectiles, effects
     class GameObjectManager~T~ {
         +add(object)
         +updateAll(dt, world)
@@ -184,7 +164,7 @@ classDiagram
     SidePanel --> World : reads HUD state
 ```
 
-World keeps the supplied map and creates the player, wave manager, statistics, and four typed managers, one each for Enemy, Tower, Projectile, and VisualEffect. Its statistics object is also the first registered listener. Each simulation step updates the managers in that order, then commits their queued additions and removals.
+World owns the tower manager and passes it to WorldCombat, which owns the enemy, projectile and effect managers. A combat step resolves enemy abilities and auras, advances projectiles, fires towers, applies damage over time, then moves enemies and settles gate crossings. Effects advance before the four managers commit their changes.
 
 ## Exceptions
 
@@ -211,64 +191,62 @@ The checked game exceptions carry information the caller can show the player, su
 
 ```mermaid
 classDiagram
-    MapLoader ..> GameMap : load
+    MapLoader ..> GameMap : loadClimb
     GameMap --> PathRoute
-    WaveLoader ..> SpawnGroup : load returns a list
-    HighScoreStore ..> ScoreEntry : load and add return ranked lists
-    SaveGameStore ..> SaveData : save and load
-    SaveData o-- "0..*" SavedTower : towers in placement order
-    World ..> SaveData : createSaveData and restore
+    ClimbHighScoreStore ..> ClimbScore : reads and ranks entries
+    RunResultPanel --> ClimbHighScoreStore
 ```
 
-MapLoader traces the road into a route; WaveLoader reads each group’s type, count, and timing. HighScoreStore reads and writes text entries, while SaveGameStore writes a serializable build-phase snapshot that includes each tower’s investment and cooldown.
+MapLoader expands each declared lane into a PathRoute and checks the lanes against the grid. The result panel checks whether a run qualifies before requesting a name. ClimbHighScoreStore writes the top ten in score, floor and entry order.
 
 ## Swing UI
 
 ```mermaid
 classDiagram
-    GameFrame *-- GamePanel
-    GameFrame *-- SidePanel
-    GameFrame *-- GameLoop
+    GameFrame *-- GameContent
+    GameContent *-- GamePanel
+    GameContent *-- SidePanel
+    GameContent *-- GameLoop
     GamePanel --> SidePanel : messages
     SidePanel --> GamePanel : button actions
     GamePanel *-- BuildMenu
-    GamePanel *-- TowerMenu
-    GamePanel *-- ScoreBoard
+    GamePanel *-- ClimbTowerMenu
     GamePanel *-- BattlePainter
     BattlePainter *-- ScreenFeedback
     BattlePainter *-- Ambience
     BattlePainter *-- RouteHint
-    BattlePainter o-- ScoreBoard
     MapMenu <|-- BuildMenu
-    MapMenu <|-- TowerMenu
+    MapMenu <|-- ClimbTowerMenu
     class MapMenu~E~ {
         <<abstract>>
-        optionAt(pixel) E
-        draw(g, gold, pointer)
-        drawIcon(g, option)*
+        optionAt(pixel) E*
+        focus(option)
+        drawRange(g, range, preview)
     }
 ```
 
-GameFrame connects the two panels and supplies the repaint callback to GameLoop. The menus share hit-testing and disc layout, while their subclasses supply tower choices or actions on a selected tower. GamePanel delegates drawing to BattlePainter. The painter draws the route hint, units, foreground and effects in order. ScoreBoard collects the campaign player’s name and draws the final rankings.
+GameContent connects the battle panels and supplies the repaint callback to GameLoop. Both menus inherit tile selection, keyboard focus and range drawing. Each implements hit-testing for its own options. BattlePainter draws towers and enemies before the foreground, then draws projectiles and effects.
 
 ## Screens, side panel and audio
 
 ```mermaid
 classDiagram
-    GameFrame *-- TitlePanel
-    GameFrame ..> ClimbController : starts run
-    ClimbController *-- RunState
-    ClimbController --> GameFrame : requests screens
-    GameFrame *-- ChoicePanel
-    GameFrame *-- RunResultPanel
-    ChoicePanel ..> Choice : displays cards
-    RunResultPanel o-- RunState
-    GameFrame o-- MusicPlayer
+    GameFrame *-- GameContent
+    GameContent *-- TitlePanel
+    GameContent *-- ClimbController
+    ClimbController --> ClimbScreens : requests screens
+    ClimbScreens <|.. GameContent
+    ClimbController o-- ClimbRun
+    ClimbController ..> ChoicePanel
+    ChoicePanel ..> RunCard
+    GameContent ..> RunResultPanel
+    RunResultPanel o-- ClimbRun
+    GameContent o-- MusicPlayer
     SidePanel o-- MusicPlayer
     SidePanel *-- StatChip
     SidePanel *-- StateBlock
     SidePanel *-- WavePreview
-    SidePanel *-- TowerCard
+    SidePanel *-- ClimbTowerCard
     SidePanel *-- PixelButton
     TitlePanel *-- PixelButton
     RunResultPanel *-- PixelButton
@@ -281,60 +259,34 @@ classDiagram
     }
 ```
 
-GameFrame starts on TitlePanel. ClimbController switches between door choices, battles, relic choices and the run result. In the side panel, StatChip shows a resource or counter, StateBlock shows the phase and countdown, WavePreview draws the scheduled groups, and TowerCard shows the selected tower. The frame and side panel share the MusicPlayer from the audio package.
+GameContent opens the title and hosts the screens requested by ClimbController. StatChip shows resources, StateBlock shows battle progress, WavePreview draws scheduled groups, and ClimbTowerCard shows the selected tower. The side panel shares the music player with GameContent.
 
 ## Rule modifiers and Tower Climb
 
 ```mermaid
 classDiagram
-    Modifier <|-- ModifierSet
-    ModifierSet o-- "0..*" Modifier : applies in order
-    World o-- Modifier
     Tower o-- Modifier
     EnemyFactory o-- Modifier
-    TowerType o-- TowerFactory
-    class TowerFactory {
-        <<interface>>
-        +create(col, row, modifier) Tower*
-    }
-    Modifier <|-- Curse
-    Modifier <|-- Relic
-    Choice <|.. Relic
-    Choice <|.. FloorOption
-    FloorOption o-- Curse
-    class Choice {
-        <<interface>>
-        +getTitle() String*
-        +getDescription() String*
-        +getIcon() Sprite*
-    }
-    class Relic {
-        <<abstract>>
-        +startingGold(gold) int
-        +onAcquire(run)
-    }
-    RunState ..> RelicCatalog : builds pool
-    RunState o-- "0..*" Relic : acquired relics
-    RunState ..> FloorOption : offers doors
-    RunState ..> WaveGenerator : generates floor waves
-    RunState ..> ModifierSet : combines relics and curse
-    RunState ..> World : creates floor battle
+    Modifier <|-- ClimbModifierChain
+    ClimbModifierChain <|-- ModifierSet
+    ClimbModifierChain o-- "0..*" Modifier : applies in order
+    Door o-- Omen
+    Door o-- Modifier : floor rules
+    World o-- Modifier
+    ClimbRun *-- RunInventory
+    RunInventory o-- Relic
+    Relic ..> Modifier : newModifier
+    ClimbRun ..> WaveGenerator : schedules waves
+    ClimbRun ..> World : creates floor battle
 ```
 
-Modifier and ModifierSet belong to core. The campaign uses Modifier.NONE. For a climb floor, RunState combines the acquired relics in pick order and applies the door curse last. The rogue package supplies the cards, run state, catalogue and wave generator.
+The inventory supplies the run rules. Each door combines those rules with its omen in a ModifierSet. The selected door supplies the modifier for the floor.
 
 ```mermaid
 classDiagram
-    Relic <|-- DamageRelic
-    Relic <|-- RangeRelic
-    Relic <|-- HasteRelic
-    Relic <|-- FrostRelic
-    Relic <|-- BlastRelic
-    Relic <|-- PriceRelic
-    Relic <|-- BountyRelic
-    Relic <|-- InterestRelic
-    Relic <|-- SupplyRelic
-    Relic <|-- HeartRelic
+    Modifier <|-- EarlyBird
+    Modifier <|-- ScrapDealer
+    Modifier <|-- BarbedBolts
 ```
 
-RelicCatalog creates the named relics from these classes. For example, Rapid Fire and Quick Fuse both use HasteRelic, with a different tower type for each.
+Relic is an enum. Its factory creates a modifier for each acquired relic. EarlyBird changes the reward for an early wave call, ScrapDealer changes refunds during countdowns, and BarbedBolts lets limited Ballista bolts pierce one more enemy.

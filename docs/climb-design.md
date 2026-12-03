@@ -14,7 +14,7 @@ v2.12 clarified duplicate lanes, the Warden’s final kill, camp controls and ma
 
 v2.11 clarified combat order, build keys and reference-player decisions, revised Cartographer and camp rerolls, and proposed additional timing and readability gates.
 
-Tower Climb is a second game mode with its own maps, enemies, towers, upgrade and fusion rules, economy, relics and music. It shares the grid, game loop, rendering, on-map menus and the two basic battle-score terms with the ten-wave campaign (§10). The campaign's rules, numbers and tests stay exactly as they are.
+Tower Climb is a ten-floor tower-defense game with its own maps, enemies, towers, upgrade and fusion rules, economy, relics and music.
 
 Sections 1–11 govern the 5 December release. The selected stat manifest fixes its balance values. Section 12 records proposals for post-release evaluation.
 
@@ -60,12 +60,12 @@ Summit terminal fixtures (release candidate). Isolate Knight/Calm wave 6 on Spir
 
 ### 2.1 File contract
 
-A climb map file is a 12-line grid followed by at least one `route:` line, one per lane. Select the loader by game mode.
+A climb map file is a 12-line grid followed by at least one `route:` line, one per lane.
 
 - Grid characters: `.` buildable, `X` blocked scenery, `#` road, `S` an entrance, `B` the base.
 - Each climb map has one `S` per distinct entrance, exactly one `B`, and `#` on every other route tile. Every `S` must start at least one listed route.
 - `route: (c,r) (c,r) …` lists corner waypoints from an `S` to the `B`. Every leg is horizontal or vertical. The loader expands each route to tiles and validates it on its own: it starts on an `S`, ends on the `B`, and every tile in between is `#`. Lanes may share tiles. Their complete ordered lists of expanded centres must be distinct. Report a duplicate lane on the later declaration’s file and line. Every `#` must belong to at least one route.
-- The campaign loader traces `data/maps/level1.txt` from its grid. Loader fixtures: the campaign file loads as one lane. Give the climb loader Mill Stream with its sole `route:` line removed and require a missing-route error. Add an unused `S` on a free tile in a valid climb map and require an unused-entrance error. Mill Stream alone loads as one 57-step lane. Append its route verbatim on line 14 and require a duplicate-lane error there. Repeat with `(8,1)` inserted between `(0,1)` and `(17,1)` in the appended route. Both declarations still describe the same 58 centres.
+- Loader fixtures: give the climb loader Mill Stream with its sole `route:` line removed and require a missing-route error. Add an unused `S` on a free tile in a valid climb map and require an unused-entrance error. Mill Stream alone loads as one 57-step lane. Append its route verbatim on line 14 and require a duplicate-lane error there. Repeat with `(8,1)` inserted between `(0,1)` and `(17,1)` in the appended route. Both declarations still describe the same 58 centres.
 
 Route lines have indices 0…n−1 in file order. A boss always takes index 0. On a map with two or more routes that each start at a different entrance (Old Crossroads, Spire Gate and Twin Passes), every other scheduled enemy in waves 1 through n takes index `wave − 1`. Otherwise enemy `i` of group `g` takes index `(i + g) mod n`, counting both from zero. Caldera Fork’s routes share one entrance at (0,5), so this rotation applies in every wave. A child or summon continues on its parent's lane at its parent's position. The [§4.3 tick pipeline](#tick-pipeline) orders its admission relative to scheduled enemies. Arrows and wave previews label index 0 “Lane 1”, index 1 “Lane 2”, and so on. Loader fixtures: the Treant starts at (0,1) on Mill Stream and at (0,3) on Old Crossroads. Both previews say “Lane 1”.
 
@@ -444,7 +444,7 @@ Tower relics modify the listed capability. A dash means the hybrid has no matchi
 
 ## 7. Music
 
-Five looping tracks: Greenwood (light, hopeful), Frostpass (sparse, cold), Cinderlands (driving, tense), Boss (fast, urgent; boss waves and the whole summit), Camp (calm; difficulty, spoils, blueprints, camp, doors and both result screens). The campaign and title keep their own track. All tracks are 8-bit style, 45–75 s seamless loops, stored as 22.05 kHz mono 16-bit WAV. At each screen or wave transition, select the track for the destination. Switch playback only when the wanted track ID changes. Victory and defeat both select Camp. The browser page gets a matching audio fallback.
+Five looping tracks: Greenwood (light, hopeful), Frostpass (sparse, cold), Cinderlands (driving, tense), Boss (fast, urgent; boss waves and the whole summit), Camp (calm; difficulty, spoils, blueprints, camp, doors and both result screens). The title uses its own track. All tracks are 8-bit style, 45–75 s seamless loops, stored as 22.05 kHz mono 16-bit WAV. At each screen or wave transition, select the track for the destination. Switch playback only when the wanted track ID changes. Victory and defeat both select Camp. The browser page gets a matching audio fallback.
 
 Playback tests: on desktop and in the served browser fallback, play each of the five tracks across three consecutive loop boundaries. Require zero audible clicks or gaps at the joins. On each output enter spoils, continue to camp, then open doors. Camp keeps playing from its current position across both transitions. Enter each result from a summit battle and verify that Boss switches to Camp.
 
@@ -452,7 +452,7 @@ Playback tests: on desktop and in the served browser fallback, play each of the 
 
 The window is 1000 × 480: map 800 × 480, side panel 200 × 480. Battle commands take effect at the drain in the [§4.3 tick pipeline](#tick-pipeline).
 
-- **Title to climb.** The title opens with neither mode button focused. With the game window active, press C or click Tower Climb. The difficulty screen opens with no card focused or selected. Press 1 for Squire, 2 for Knight or 3 for Warlord, or click the matching card. For the keyboard smoke check press C, then 2 and require Knight’s floor-1 doors.
+- **Title to climb.** With the title screen active, press Enter or C or click Tower Climb. The difficulty screen opens with no card focused or selected. Press 1 for Squire, 2 for Knight or 3 for Warlord, or click the matching card. For the keyboard smoke check press C, then 2 and require Knight’s floor-1 doors.
 - **Side panel, top to bottom**: gold, lives, shards; "Act · Floor n/10 · Wave w/W"; wave preview (each group's icon, count and distinct lane marks in spawn order; hover or Tab shows the enemy's one-line ability); Start / Pause / Speed / Music / Inventory; then a context box that is either **Selected tower** (name, level or mastery, stats, sell value) or **Run inventory** (difficulty, blueprints, relic icons six per row). Click Inventory or press `I` to open the relic grid. Click or hover over a relic, or move the highlight with the arrow keys, to read its text in the message box. Click Inventory again or press `I` to close it, restore the previous tower card if still present and return focus to the map cursor.
 - **Mouse-only inventory fixture**: select a tower, click Inventory, point to the last relic in a full grid and check its description. Click Inventory again and require the same tower card and map cursor tile.
 - **Battle keys**: Space starts wave 1 when the player is ready or calls a later wave during its countdown, Esc pauses the battle or resumes it, F toggles 1×/2× speed and B toggles music. With a menu open, Esc first closes the top menu and returns focus. A later Esc at battle focus pauses or resumes. While battle is running, Space, F and B retain their battle actions with a map menu open. Starting the wave closes the menu. While the name field has focus, route all four keys to text entry. Verify that they leave the wave, pause, speed and music states unchanged.
@@ -488,19 +488,19 @@ Record each gate as **passed**, **failed** or **insufficient evidence**. A measu
 
 If the schedule slips, first cut the Champions and Fog omens, then the Siege Engine and Cryo Mortar recipes, then the painted backgrounds for Old Crossroads, Twin Passes and Caldera Fork. Those three maps ship on program-drawn biome tiles. All seven map files ship. Record cuts in the rules, offer pools, previews and balance-report manifest for that build. Removing an omen or recipe versions the candidate manifest. Regenerate the affected draw vectors, rerun the full main cohort and affected paired forks, and re-time the release candidate to §11.2 test 6 within the reserved rerun and human-test windows. Keep the frozen reference values for retained actions. At cutoff record unfinished reruns or timing trials as insufficient evidence and retain any measured failures.
 
-## 10. What is new compared with the campaign
+## 10. Tower Climb overview
 
-| Area | Campaign | Tower Climb |
-|---|---|---|
-| Maps | one map, one lane | seven maps in three biomes and a summit; merging, forking, parallel and spiral lanes |
-| Enemies | Grunt, Runner, Tank, Boss | thirteen types with healing, shields, phasing, splitting, summoning and tower freezing |
-| Towers | Arrow, Cannon, Ice | Ballista, Tesla Coil, Chill Beacon and three blueprints |
-| Upgrades | three levels | three levels, then one of two masteries |
-| Fusion | two equal level-3 towers make an Elite | six recipes between different towers |
-| Economy | gold | gold per floor, shards per run, early-call bonus, spoils, camp, doors with omens |
-| Difficulty | fixed | three difficulties and optional omens |
-| Music | one track | five tracks by place |
-| Score | 10 × enemy score-gold on a kill and 100 × wave number on clearance | same battle-score terms, plus summit Imp credit and the run-score additions in §5.6 |
+| Area | Tower Climb |
+|---|---|
+| Maps | seven maps in three biomes and a summit; merging, forking, parallel and spiral lanes |
+| Enemies | thirteen types with healing, shields, phasing, splitting, summoning and tower freezing |
+| Towers | Ballista, Tesla Coil, Chill Beacon and three blueprints |
+| Upgrades | three levels, then one of two masteries |
+| Fusion | six recipes between different towers |
+| Economy | gold per floor, shards per run, early-call bonus, spoils, camp, doors with omens |
+| Difficulty | three difficulties and optional omens |
+| Music | five tracks by place |
+| Score | 10 × enemy score-gold per kill and 100 × wave number per clearance, plus summit Imp credit and the run-score additions in §5.6 |
 
 ## 11. Balance targets
 
