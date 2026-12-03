@@ -20,7 +20,15 @@ Art and music credits
    The title painting and wood panel are the screen backgrounds. The HUD, relic
    and door icons were cut from sheets and colour-keyed by script.
 
-4. Music generated with Google Gemini's music generation
+4. Pixel-art effect made in PixelLab's VFX workbench (pixellab.ai)
+   Files: climb/fire_patch.png, climb/fire_patch_anim.png
+   The napalm ground fire. fire_patch_anim.png holds two 8-frame looping flames
+   (40 x 40 per frame, flame base at the centre): frames 0-7 tall, 8-15 short.
+   The game scatters them over the burning patch on a scorch mark it paints
+   itself. fire_patch.png is the first frame. These are drawn at one source
+   pixel per map pixel, not at 128 pixels per tile.
+
+5. Music generated with Google Gemini's music generation
    File: music/battle.wav
    The 8-bit style track was trimmed into a loop and stored as 16-bit mono PCM.
 
