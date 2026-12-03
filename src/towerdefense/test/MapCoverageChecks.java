@@ -28,7 +28,7 @@ final class MapCoverageChecks {
     static void run() throws Exception {
         String[] files = {"mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
                 "lava_switchback", "caldera_fork", "spire_gate"};
-        int[][] totals = {{132,131,72},{112,86,31},{65,65,50},{89,89,16},{89,78,11},{85,73,22},{102,77,44}};
+        int[][] totals = {{139,138,75},{112,86,31},{65,65,50},{89,89,16},{89,78,11},{85,73,22},{102,77,44}};
         for (int i = 0; i < files.length; i++) {
             GameMap map = MapLoader.load(new File("data/maps/climb", files[i] + ".txt"));
             int[] actual = count(map);

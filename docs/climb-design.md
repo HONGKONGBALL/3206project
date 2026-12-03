@@ -82,7 +82,7 @@ python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$
 
 | Map | Act | Shape | Lane lengths | Buildable | Near | Double | What it asks of the player |
 |---|---|---|---|---|---|---|---|
-| Mill Stream | I | three-pass snake | 57 | 132 | 131 | 72 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
+| Mill Stream | I | three-pass snake | 57 | 139 | 138 | 75 | Forgiving. The strips between passes cover two passes at once. Teaches placement. |
 | Old Crossroads | I | west and north entrances merge at (10,6) | 29 / 25 | 112 | 86 | 31 | Cover two approaches early; the shared 16 steps after the junction are the kill zone. Build at (11,6), one tile east of the junction. The 2 × 2 shrine occupies columns 11–12 and rows 4–5. Its nearest cell is (11,5). |
 | Frozen Lake | II | inward spiral | 72 | 65 | 65 | 50 | The longest road and the fewest tiles. The lake limits building space, but 50 of the 65 sites cover separate passes. Choose which rings to cover. |
 | Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 89 | 89 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
