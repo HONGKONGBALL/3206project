@@ -106,6 +106,8 @@ public enum Sprite {
 
     private final String fileName;
     private BufferedImage image;
+    private BufferedImage smallImage;
+    private BufferedImage phaseOverlay;
     private int firstPaintedRow = -1;
     private final Map<Color, BufferedImage> silhouettes = new HashMap<>();
 
@@ -118,6 +120,13 @@ public enum Sprite {
         for (Sprite sprite : values()) {
             sprite.firstPaintedRow = -1;
             File file = new File(directory, sprite.fileName);
+            if (sprite.fileName.startsWith("relics/") || sprite == DOOR_FOG || sprite == DOOR_CHAMPIONS) {
+                String small = sprite.fileName.substring(0, sprite.fileName.length() - 4) + "_small.png";
+                sprite.smallImage = readOptional(new File(directory, small));
+            }
+            if (sprite == WRAITH) {
+                sprite.phaseOverlay = readOptional(new File(directory, "enemies/wraith_phase_overlay.png"));
+            }
             if (!file.exists() && (sprite.fileName.startsWith("enemies/")
                     || sprite.fileName.startsWith("relics/")
                     || sprite.fileName.startsWith("towers/") || sprite.fileName.startsWith("climb/"))) {
@@ -125,13 +134,20 @@ public enum Sprite {
                 sprite.silhouettes.clear();
                 continue;
             }
-            try (FileInputStream input = new FileInputStream(file)) {
-                sprite.image = ImageIO.read(input);
-                sprite.silhouettes.clear();
-                if (sprite.image == null) {
-                    throw new IOException("Cannot decode sprite " + file);
-                }
-            }
+            sprite.image = readImage(file);
+            sprite.silhouettes.clear();
+        }
+    }
+
+    private static BufferedImage readOptional(File file) throws IOException {
+        return file.exists() ? readImage(file) : null;
+    }
+
+    private static BufferedImage readImage(File file) throws IOException {
+        try (FileInputStream input = new FileInputStream(file)) {
+            BufferedImage result = ImageIO.read(input);
+            if (result == null) throw new IOException("Cannot decode sprite " + file);
+            return result;
         }
     }
 
@@ -177,7 +193,8 @@ public enum Sprite {
 
     /** Stretches the whole sprite into a rectangle in pixels. */
     public void drawInto(Graphics2D g, int x, int y, int width, int height) {
-        g.drawImage(image, x, y, width, height, null);
+        BufferedImage picture = smallImage != null && width <= 32 && height <= 32 ? smallImage : image;
+        g.drawImage(picture, x, y, width, height, null);
     }
 
     /** Draws the image centred at (x, y) in tiles, rotated clockwise in radians. */
@@ -193,6 +210,11 @@ public enum Sprite {
     /** Draws a scaled sprite, optionally mirrored across its local vertical axis. */
     public void draw(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored) {
         drawImage(g, image, x, y, angle, scale, mirrored);
+    }
+
+    /** Paints the phase artwork using the wraith body as the transform origin. */
+    public void drawPhaseOverlay(Graphics2D g, double x, double y, double angle, double scale, boolean mirrored) {
+        if (phaseOverlay != null) drawImage(g, phaseOverlay, x, y, angle, scale, mirrored);
     }
 
     /** Draws the opaque parts of the image in the given colour and opacity. */

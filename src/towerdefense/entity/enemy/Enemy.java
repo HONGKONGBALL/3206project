@@ -99,7 +99,11 @@ public abstract class Enemy extends WalkingEnemy {
     /** Draws the sprite and health bars. */
     @Override
     public void render(Graphics2D g) {
-        appearance.render(g, this);
+        appearance.render(g, this, paintedScale());
+    }
+
+    protected double paintedScale() {
+        return appearance.paintedScale(spriteScale());
     }
 
     protected boolean fitsBarsToSprite() {

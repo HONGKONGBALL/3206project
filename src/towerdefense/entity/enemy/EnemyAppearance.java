@@ -39,9 +39,12 @@ final class EnemyAppearance {
         hitPopLeft = Math.max(0, hitPopLeft - dt);
     }
 
+    double paintedScale(double scale) {
+        return scale * (1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME);
+    }
+
     /** Draws the facing sprite with a health bar above it. */
-    void render(Graphics2D g, Enemy enemy) {
-        double scale = enemy.spriteScale() * (1 + GameConfig.HIT_POP_GROWTH * hitPopLeft / GameConfig.HIT_POP_TIME);
+    void render(Graphics2D g, Enemy enemy, double scale) {
         Sprite sprite = enemy.getSprite();
         double heading = enemy.getHeading();
         boolean mirrored = enemy.isMirrored();

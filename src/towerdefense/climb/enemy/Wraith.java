@@ -54,6 +54,10 @@ public final class Wraith extends ClimbEnemy {
             getSprite().drawTinted(g, getX(), getY(), getHeading(), spriteScale(), Color.WHITE,
                     ClimbConfig.PHASE_ALPHA * glow * glow, isMirrored());
         }
+        if (isAlive()) {
+            g.setComposite(AlphaComposite.SrcOver);
+            getSprite().drawPhaseOverlay(g, getX(), getY(), getHeading(), paintedScale(), isMirrored());
+        }
         g.dispose();
     }
 }
