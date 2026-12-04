@@ -20,7 +20,6 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
 import towerdefense.core.GameConfig;
 
 /** Plays one looping track at a time and caches loaded clips. */
@@ -36,7 +35,7 @@ public final class MusicPlayer {
     private boolean muted;
     private String problem;
 
-    /** Stores the directory containing the WAV tracks. */
+    /** Stores the directory containing the TDA tracks. */
     public MusicPlayer(File directory) {
         this(directory, MusicPlayer::openClip);
     }
@@ -105,15 +104,15 @@ public final class MusicPlayer {
             currentTrack = track;
             problem = null;
             if (!muted) clips.get(track).start();
-        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException | IllegalArgumentException e) {
+        } catch (IOException | LineUnavailableException | IllegalArgumentException e) {
             problem = "Music unavailable: " + e.getMessage();
         }
     }
 
-    private File file(String track) { return new File(directory, track + ".wav"); }
+    private File file(String track) { return new File(directory, track + ".tda"); }
 
-    private static Loop openClip(File file) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
-        try (AudioInputStream stream = AudioSystem.getAudioInputStream(file)) {
+    private static Loop openClip(File file) throws IOException, LineUnavailableException {
+        try (AudioInputStream stream = MusicDecoder.open(file)) {
             Clip clip = AudioSystem.getClip();
             clip.open(stream);
             if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
@@ -133,7 +132,7 @@ public final class MusicPlayer {
     }
 
     interface Loader {
-        Loop open(File file) throws IOException, UnsupportedAudioFileException, LineUnavailableException;
+        Loop open(File file) throws IOException, LineUnavailableException;
     }
 
     interface Loop {

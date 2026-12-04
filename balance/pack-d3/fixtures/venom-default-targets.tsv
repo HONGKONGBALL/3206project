@@ -1,3 +1,0 @@
-state	defaultRule	nearX	nearY	farX	farY	selectedId	selectedX	selectedY	nearDoseLeft	farDoseLeft	fixtureLabel	statManifest
-Venom Spire	Nearest	9	5	11	5	0	9.0	5.0	4.0	0.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-Venom Standard	First	9	5	11	5	1	11.0	5.0	0.0	4.0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123

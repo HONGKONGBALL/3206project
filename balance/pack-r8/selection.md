@@ -1,5 +1,0 @@
-# R8 fork selection
-
-Use the frozen action table and the D4 take/hold procedures on the selected stat values at game commit d0e3b135bf09a7c8ff89095206d9770f128d120c. Repeat both branches of every [D4 suspect](../pack-d4/suspects.txt), regardless of where Cartographer appears in its historical receipt. Add each individual option newly referred by the main screen or the combined screen at either seed ceiling. Aggregate Standard describes its five carriers.
-
-For each option replay its first 30 distinct eligible seeds in ascending order from the new ordinary competent Knight cohort. Use the same first-opportunity, alternative, hold duration, economic funding, site and tie rules as the [D4 plan](../pack-d4/fork-plan.md). Resolve the gameplay comparison with raw lives. Use spend only to decide an economic gameplay tie. Require three decisions on each side and at most six net exclusive wins. Report the seed cap and sample size separately for acceptance and the diagnostic extension. No numerical candidate selection follows these reruns.

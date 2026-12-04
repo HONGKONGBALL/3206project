@@ -109,22 +109,13 @@
     let running = false;
     const status = document.getElementById("status");
     try {
-      const base = "/app" + location.pathname.replace(/[^/]*$/, "");
       const gameFiles = fetchGameFiles();
       gameFiles.catch(() => { });
       await cheerpjInit({ version: 21, preloadResources: RUNTIME });
       cheerpjCreateDisplay(1016, 540, document.getElementById("game"));
-      // Fallback: the loose files next to this page, read on demand as before.
-      let jar = base + "game.jar";
-      let root = base;
-      try {
-        for (const [path, data] of await gameFiles) cheerpOSAddStringFile(path, data);
-        jar = "/str/game.jar";
-        root = "/str/files.zip";
-      } catch (error) {
-        console.warn("Loading files on demand instead:", error);
-      }
-      const args = [root];
+      for (const [path, data] of await gameFiles) cheerpOSAddStringFile(path, data);
+      const jar = "/str/game.jar";
+      const args = ["/str/files.zip"];
       const seed = new URLSearchParams(location.search).get("seed");
       if (seed !== null && /^[+-]?[0-9]+$/.test(seed)) {
         const value = BigInt(seed);

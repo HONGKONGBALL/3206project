@@ -61,7 +61,7 @@ CLIMB JOURNEY PASSED
 
 - Revision 9 of the [balance report](climb-balance-report.md) records 52 individual options on measured pack I. Of those, 30 passed, 11 failed their paired tests and 11 had insufficient evidence. The report counts the aggregate Standard row separately.
 - Commit `2f751fb` records that design v2.16 and balance report revision 9 were awaiting independent review. The [current design](climb-design.md) is v2.17.
-- The game uses painted maps, sprites and synthesised music. Review panels selected the art across several rounds (`cae3c5e`). Human checks of map legibility, combat-state recognition and music playback on desktop and in the browser remain open in the [assessment register](../balance/pack-r8/attempt-status.tsv).
+- The game uses painted maps, sprites and synthesised music. Review panels selected the art across several rounds (`cae3c5e`). Human checks of map legibility, combat-state recognition and music playback on desktop and in the browser remain open in the [assessment register](https://github.com/HONGKONGBALL/3206project/blob/235ae18f96986ae4337bc554585e603198e6910c/balance/pack-r8/attempt-status.tsv).
 - The [human test procedure](climb-balance-report.md#open-work-before-the-5-december-delivery) still calls for a full win in a real browser and timed human wins on two distinct Knight seeds.
 - The repository’s `origin/gh-pages` reference records a browser build from the older main revision `cecbfd9`. Publishing this branch requires running `sh build-web.sh` and deploying the resulting `web/` directory.
 - Group members fill in the `Name`, `Student ID` and `Section` fields marked `TODO` in the source headers. [HANDOFF section 9](../HANDOFF.md) reserves the name and student ID for them.

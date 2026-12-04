@@ -1,3 +1,0 @@
-check	status	documentedAttempts	documentedWinningSeeds	requiredEvidence	statManifest	servedBundleSha256	sourceCommit
-Real-browser shipping journey	insufficient evidence	0	0	One complete qualifying real-browser journey on the served bundle, recording the effective seed	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	462bbe7fd3a6316a6da3ffc4d88c275961ec3229ee8008f407bd0ffe8d558098	719ad271ff04b57295f4fe5cbda7cd3d563e03e3
-Human Knight timings	insufficient evidence	0	0	Use ?seed= for at least two distinct winning seeds; median total 25-35 min; median choice 8-12 min	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123	462bbe7fd3a6316a6da3ffc4d88c275961ec3229ee8008f407bd0ffe8d558098	719ad271ff04b57295f4fe5cbda7cd3d563e03e3

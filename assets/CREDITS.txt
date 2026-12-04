@@ -29,8 +29,12 @@ Art and music credits
    pixel per map pixel, not at 128 pixels per tile.
 
 5. Music generated with Google Gemini's music generation
-   File: music/battle.wav
-   The 8-bit style track was trimmed into a loop and stored as 16-bit mono PCM.
+   File: music/battle.tda
+   The 8-bit style track was trimmed into a loop of 16-bit mono PCM.
+
+   Every track in music/ is stored in the game's own lossy TDA format
+   (src/towerdefense/audio): MusicEncoder packs a 16-bit mono WAV, MusicDecoder
+   plays a track or writes it back out as WAV.
 
 6. Envoy sprite: OpenAI image generation (gpt-image-2.6) plus PixelLab animation
    Files: enemies/envoy*.png (seven looks), enemies/envoy*_walk.png

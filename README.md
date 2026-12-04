@@ -87,7 +87,7 @@ A qualifying run can enter a name on the result screen. Desktop rankings are sto
 
 ### Browser version
 
-`sh build-web.sh` builds `web/game.jar` with CheerpJ and copies the data and assets next to `web/index.html`. Serve `web/` over HTTP with a server that supports Range requests (opening the file from disk does not work). The live copy is linked at the top of this file. In the browser, scores are kept in the site's storage and the **Music** button under the game replaces the **B** key.
+`sh build-web.sh` builds `web/game.jar` for CheerpJ, packs the maps and art into `web/files.zip` and decodes the music to WAV next to `web/index.html`. Serve `web/` over HTTP with a server that supports Range requests (opening the file from disk does not work). The live copy is linked at the top of this file. In the browser, scores are kept in the site's storage and the **Music** button under the game replaces the **B** key.
 
 ---
 
@@ -293,7 +293,7 @@ Package names are relative to `src/towerdefense/`.
 | Path | Contents |
 | --- | --- |
 | (root package) | `Main` loads the sprites and opens the game window |
-| `audio` | Desktop music playback |
+| `audio` | Desktop music playback and the TDA music codec (`MusicEncoder` packs a WAV, `MusicDecoder` plays or exports it) |
 | `climb` | Climb configuration and wave generation |
 | `climb.enemy` | The 15 enemy forms and four bosses |
 | `climb.run` | Run state, difficulty, doors, omens, spoils, camp, relics, launch options |
@@ -311,6 +311,7 @@ Package names are relative to `src/towerdefense/`.
 | `data/maps/climb/` | Seven text maps: a character grid followed by `route:` lines (`size:`, `phase:` and `trap:` lines on the two-phase Spire Gate) |
 | `assets/` | Sprites, map paintings, screen art, music and credits |
 | `docs/` | Design and report material (see below) |
+| `balance/` | The stat manifests the balance simulation reads; the full evidence is kept at commit `235ae18` ([balance/README.md](balance/README.md)) |
 | `web/`, `build-web.sh` | Browser build |
 
 ---

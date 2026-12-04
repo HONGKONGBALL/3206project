@@ -28,7 +28,7 @@ public final class RecordingMusic {
     public MusicPlayer player() { return player; }
 
     private MusicPlayer.Loop open(File file) {
-        String track = file.getName().replace(".wav", "");
+        String track = file.getName().replace(".tda", "");
         return new MusicPlayer.Loop() {
             public void start() { started.add(track); record("start", track); }
             public void stop() { started.remove(track); record("stop", track); }

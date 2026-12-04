@@ -27,37 +27,37 @@ public final class ClimbMusicChecks {
         });
         try {
             player.play("cinder");
-            assert player.getProblem().contains("battle.wav") && events.isEmpty();
-            Files.createFile(directory.resolve("battle.wav"));
+            assert player.getProblem().contains("battle.tda") && events.isEmpty();
+            Files.createFile(directory.resolve("battle.tda"));
             for (String cue : List.of("greenwood", "frostpass", "cinder", "boss", "camp")) {
                 player.play(cue);
                 assert player.getWantedTrack().equals(cue) && player.getProblem() == null;
             }
-            assert events.equals(List.of("start battle.wav"));
+            assert events.equals(List.of("start battle.tda"));
             player.play("unknown");
-            assert player.getProblem().contains("unknown.wav");
-            assert events.equals(List.of("start battle.wav", "stop battle.wav"));
+            assert player.getProblem().contains("unknown.tda");
+            assert events.equals(List.of("start battle.tda", "stop battle.tda"));
             checkCamp(directory, events, player);
         } finally {
             player.close();
-            Files.deleteIfExists(directory.resolve("camp.wav"));
-            Files.deleteIfExists(directory.resolve("battle.wav"));
+            Files.deleteIfExists(directory.resolve("camp.tda"));
+            Files.deleteIfExists(directory.resolve("battle.tda"));
             Files.delete(directory);
         }
     }
 
     private static void checkCamp(Path directory, List<String> events, MusicPlayer player) throws Exception {
-        Files.createFile(directory.resolve("camp.wav"));
+        Files.createFile(directory.resolve("camp.tda"));
         events.clear();
         player.play("camp");
         player.play("camp");
         player.play("camp");
-        assert events.equals(List.of("start camp.wav"));
+        assert events.equals(List.of("start camp.tda"));
         player.setMuted(true);
         player.setMuted(false);
         player.play("boss");
         player.play("camp");
-        assert events.equals(List.of("start camp.wav", "stop camp.wav", "start camp.wav",
-                "stop camp.wav", "start battle.wav", "stop battle.wav", "start camp.wav"));
+        assert events.equals(List.of("start camp.tda", "stop camp.tda", "start camp.tda",
+                "stop camp.tda", "start battle.tda", "stop battle.tda", "start camp.tda"));
     }
 }

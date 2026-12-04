@@ -69,6 +69,7 @@ public final class ClimbUiChecks {
                 BattleQuoteChecks.run();
                 musicTransitions();
                 towerdefense.audio.ClimbMusicChecks.run();
+                towerdefense.audio.MusicCodecChecks.run();
                 ClimbResultChecks.run();
                 previewTraversal();
                 previewLanes();

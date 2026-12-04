@@ -1,6 +1,0 @@
- src/towerdefense/climb/enemy/Wraith.java           |  4 ++
- src/towerdefense/entity/Sprite.java                | 38 ++++++++---
- src/towerdefense/entity/enemy/Enemy.java           |  6 +-
- src/towerdefense/entity/enemy/EnemyAppearance.java |  7 +-
- src/towerdefense/test/ClimbUiChecks.java           | 75 ++++++++++++++++++++++
- 5 files changed, 119 insertions(+), 11 deletions(-)

@@ -1,7 +1,0 @@
-fixture	action	args	countdownElapsedTicks	runTick	sequence	beforeGold	afterGold	fixtureLabel	statManifest
-ordinary-wave-2	BUILD	BALLISTA 14 3	0	434	0	60	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-ordinary-wave-2	CALL		0	434	1	0	15	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-early-bird-take	BUILD	BALLISTA 14 3	0	0	2	60	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-early-bird-take	CALL		600	600	0	0	60	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-early-bird-hold	BUILD	BALLISTA 14 3	0	0	2	60	0	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
-early-bird-hold	CALL		600	600	0	0	30	release candidate	94baf19972675a98221d6588b98610635563b165df10d874643db1823ba6a123
