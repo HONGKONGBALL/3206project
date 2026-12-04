@@ -9,14 +9,15 @@ package towerdefense.io;
 
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.map.GameMap;
@@ -41,7 +42,11 @@ public final class MapLoader {
 
     /** Loads a climb map and requires the explicit lane declarations for this mode. */
     public static GameMap loadClimb(File file) throws IOException, ConfigFormatException {
-        List<String> lines = Files.readAllLines(file.toPath());
+        List<String> lines;
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(GameFiles.open(file), StandardCharsets.UTF_8))) {
+            lines = reader.lines().toList();
+        }
         int start = 0, cols = GameConfig.MAP_COLS, rows = GameConfig.MAP_ROWS;
         if (!lines.isEmpty() && lines.get(0).startsWith("size:")) {
             String[] size = lines.get(0).substring(5).trim().split("\\s+");
@@ -103,18 +108,18 @@ public final class MapLoader {
         String stem = name.substring(0, name.lastIndexOf('.'));
         File background = new File(directory, stem + ".png");
         File foreground = new File(directory, stem + "_front.png");
-        if (background.exists()) {
+        if (GameFiles.exists(background)) {
             map.setBackground(readPainting(background, "background"));
         }
         File second = new File(directory, stem + "_2.png");
-        if (map.phaseWave() > 0 && second.exists()) map.setSecondBackground(readPainting(second, "background"));
-        if (foreground.exists()) {
+        if (map.phaseWave() > 0 && GameFiles.exists(second)) map.setSecondBackground(readPainting(second, "background"));
+        if (GameFiles.exists(foreground)) {
             map.setForeground(readPainting(foreground, "foreground"));
         }
     }
 
     private static BufferedImage readPainting(File file, String layer) throws IOException {
-        BufferedImage image = ImageIO.read(file);
+        BufferedImage image = GameFiles.readImage(file);
         if (image == null) {
             throw new IOException("Cannot decode " + layer + " " + file);
         }

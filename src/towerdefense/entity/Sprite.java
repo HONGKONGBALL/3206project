@@ -14,12 +14,11 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
+import towerdefense.io.GameFiles;
 
 /** The sprite images used by the game. */
 public enum Sprite {
@@ -135,7 +134,7 @@ public enum Sprite {
                 sprite.overlayFrames = readStrip(new File(directory, "enemies/wraith_phase_overlay_walk.png"));
                 sprite.phaseOverlay = readOptional(new File(directory, "enemies/wraith_phase_overlay.png"));
             }
-            if (!file.exists() && (sprite.fileName.startsWith("enemies/")
+            if (!GameFiles.exists(file) && (sprite.fileName.startsWith("enemies/")
                     || sprite.fileName.startsWith("relics/")
                     || sprite.fileName.startsWith("towers/") || sprite.fileName.startsWith("climb/"))) {
                 sprite.image = standIn(file.getName());
@@ -169,15 +168,13 @@ public enum Sprite {
     }
 
     private static BufferedImage readOptional(File file) throws IOException {
-        return file.exists() ? readImage(file) : null;
+        return GameFiles.exists(file) ? readImage(file) : null;
     }
 
     private static BufferedImage readImage(File file) throws IOException {
-        try (FileInputStream input = new FileInputStream(file)) {
-            BufferedImage result = ImageIO.read(input);
-            if (result == null) throw new IOException("Cannot decode sprite " + file);
-            return result;
-        }
+        BufferedImage result = GameFiles.readImage(file);
+        if (result == null) throw new IOException("Cannot decode sprite " + file);
+        return result;
     }
 
     private static BufferedImage standIn(String name) {

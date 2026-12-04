@@ -9,6 +9,7 @@ package towerdefense.map;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import towerdefense.core.GameConfig;
@@ -24,6 +25,9 @@ public final class GameMap implements Renderable {
     private final boolean declaredLanes;
     private BufferedImage background;
     private BufferedImage foreground;
+    private final LayerCache paintedLayer = new LayerCache(true);
+    private final LayerCache tiledLayer = new LayerCache();
+    private final LayerCache foregroundLayer = new LayerCache();
 
     /** Copies the validated terrain rows and stores their traced route. */
     public GameMap(TileType[][] tiles, PathRoute route) {
@@ -87,6 +91,8 @@ public final class GameMap implements Renderable {
         tiles = second.tiles;
         lanes = second.lanes;
         if (second.background != null) background = second.background;
+        paintedLayer.invalidate();
+        tiledLayer.invalidate();
     }
 
     /** Returns the terrain width in tiles. */
@@ -124,24 +130,34 @@ public final class GameMap implements Renderable {
     /** Sets the painted terrain for this level. */
     public void setBackground(BufferedImage background) {
         this.background = background;
+        paintedLayer.invalidate();
+        tiledLayer.invalidate();
     }
 
     /** Sets the painting drawn in front of enemies. */
     public void setForeground(BufferedImage foreground) {
         this.foreground = foreground;
+        foregroundLayer.invalidate();
     }
 
     /** Draws the foreground over the map when a painting is present. */
     public void renderForeground(Graphics2D g) {
-        if (foreground != null) {
-            g.drawImage(foreground, 0, 0, tiles[0].length * GameConfig.TILE_SIZE,
-                    tiles.length * GameConfig.TILE_SIZE, null);
-        }
+        if (foreground == null) return;
+        int width = tiles[0].length * GameConfig.TILE_SIZE;
+        int height = tiles.length * GameConfig.TILE_SIZE;
+        foregroundLayer.draw(g, 0, 0, width, height, layer -> layer.drawImage(foreground, 0, 0, width, height, null));
     }
 
-    /** Draws the terrain and its faint tile grid. */
+    /** Draws the terrain and its faint tile grid from a cached device-resolution copy. */
     @Override
     public void render(Graphics2D g) {
+        int size = GameConfig.TILE_SIZE;
+        LayerCache layer = background != null && background.getTransparency() == Transparency.OPAQUE
+                ? paintedLayer : tiledLayer;
+        layer.draw(g, 0, 0, tiles[0].length * size, tiles.length * size, this::renderTerrain);
+    }
+
+    private void renderTerrain(Graphics2D g) {
         int size = GameConfig.TILE_SIZE;
         if (background != null) {
             g.drawImage(background, 0, 0, tiles[0].length * size, tiles.length * size, null);
