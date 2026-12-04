@@ -9,5 +9,5 @@ package towerdefense.entity.enemy;
 
 /** The enemy-side rules for a direct hit, armor-piercing effect or poison. */
 public enum DamageKind {
-    HIT, BYPASS_ARMOR, POISON
+    HIT, BYPASS_ARMOR, POISON, TRAP
 }

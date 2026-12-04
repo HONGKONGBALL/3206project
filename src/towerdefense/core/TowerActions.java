@@ -224,11 +224,19 @@ public final class TowerActions {
     /** Removes the selected tower and returns the gold credited to the player. */
     int sellTower(Tower tower) throws InvalidActionException {
         checkTowerAction(tower);
-        int refund = getRefund(tower);
+        return sell(tower, getRefund(tower));
+    }
+
+    void refundBoard() {
+        for (Tower tower : List.copyOf(towers.getObjects())) sell(tower, economy.paid(tower));
+    }
+
+    private int sell(Tower tower, int refund) {
         int proceeds = economy.sold(tower, refund, countdown());
         tower.markDead();
         towers.commit();
         world.getPlayer().refund(refund, proceeds);
+        world.towerSold(tower, refund);
         return refund;
     }
 
@@ -254,7 +262,7 @@ public final class TowerActions {
         if (world.getState() == GameState.VICTORY || world.getState() == GameState.GAME_OVER) {
             return "Restart the game to build.";
         }
-        if (col < 0 || row < 0 || col >= GameConfig.MAP_COLS || row >= GameConfig.MAP_ROWS) {
+        if (col < 0 || row < 0 || col >= world.getMap().cols() || row >= world.getMap().rows()) {
             return "Choose a tile inside the map.";
         }
         TileType tile = world.getMap().getTile(col, row);

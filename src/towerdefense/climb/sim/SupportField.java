@@ -10,9 +10,13 @@ package towerdefense.climb.sim;
 import towerdefense.climb.tower.ClimbTowerConfig;
 
 final class SupportField {
-    private static final int CELLS = RoadFootprints.ROWS * RoadFootprints.COLS;
-    private final int[] slow = new int[CELLS];
-    private final int[] vulnerability = new int[CELLS];
+    private final int[] slow;
+    private final int[] vulnerability;
+
+    SupportField(int cells) {
+        slow = new int[cells];
+        vulnerability = new int[cells];
+    }
 
     static double speed(int rank) {
         if (rank == 0) return 1;

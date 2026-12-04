@@ -15,7 +15,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.io.MapLoader;
 import towerdefense.map.GameMap;
@@ -28,7 +27,8 @@ final class MapCoverageChecks {
     static void run() throws Exception {
         String[] files = {"mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
                 "lava_switchback", "caldera_fork", "spire_gate"};
-        int[][] totals = {{131,130,69},{106,80,29},{64,64,50},{87,87,16},{77,66,11},{78,66,22},{102,77,44}};
+        // The summit row counts the outer plateau before the wall falls.
+        int[][] totals = {{131,130,69},{106,80,29},{64,64,50},{87,87,16},{77,66,11},{78,66,22},{88,77,38}};
         for (int i = 0; i < files.length; i++) {
             GameMap map = MapLoader.loadClimb(new File("data/maps/climb", files[i] + ".txt"));
             int[] actual = count(map);
@@ -63,8 +63,8 @@ final class MapCoverageChecks {
 
     private static int[] count(GameMap map) {
         int[] totals = new int[3];
-        for (int y = 0; y < GameConfig.MAP_ROWS; y++) {
-            for (int x = 0; x < GameConfig.MAP_COLS; x++) {
+        for (int y = 0; y < map.rows(); y++) {
+            for (int x = 0; x < map.cols(); x++) {
                 if (map.getTile(x, y).isBuildable()) {
                     totals[0]++;
                     Point site = new Point(x, y);

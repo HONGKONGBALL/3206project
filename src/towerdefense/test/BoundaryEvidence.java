@@ -82,12 +82,12 @@ public final class BoundaryEvidence {
         board.startNextWave();
         if (purse) board.getPlayer().spend(board.getPlayer().getGold()-200);
         else board.getPlayer().loseLives(board.getPlayer().getLives()-1);
-        if (!purse) WeaponFixture.target(board,gate.getRoute(),gate.getRoute().getLength()-.001,1);
-        Enemy warden = Form.SPIRE_WARDEN.spawn(gate.getRoute(),10,6,diff.modifier().enemyHp(1),1);
+        if (!purse) WeaponFixture.target(board,board.getMap().getRoute(),board.getMap().getRoute().getLength()-.001,1);
+        Enemy warden = Form.SPIRE_WARDEN.spawn(board.getMap().getRoute(),10,6,diff.modifier().enemyHp(1),1);
         board.addEnemy(warden);
-        warden.finishStep((gate.getRoute().getLength()-.001)/warden.getSpeed(),board);
+        warden.finishStep((board.getMap().getRoute().getLength()-.001)/warden.getSpeed(),board);
         if (kill) {
-            board.queueEnemy(Form.WRAITH.spawn(gate.getRoute(),10,6,1,1));
+            board.queueEnemy(Form.WRAITH.spawn(board.getMap().getRoute(),10,6,1,1));
             warden.getStatus().poison(1000000,1,false,null);
         }
         observe(name,run,"before crossing step; Warden HP=" + warden.getExactHp());
@@ -104,19 +104,20 @@ public final class BoundaryEvidence {
     }
 
     private void finalLeak() throws Exception {
-        String name = "treant-final-leak";
+        String name = "shieldbearer-final-leak";
         ClimbRun run = ClimbRun.standalone(Difficulty.KNIGHT,0,3,gate,
-                List.of(new SpawnGroup(4,Form.ELDER_TREANT,1,0,0,3,false)),List.of(WAR_BANNER),List.of(Relic.SCRAP_DEALER));
+                List.of(new SpawnGroup(4,Form.SHIELDBEARER,1,0,0,3,false)),List.of(WAR_BANNER),List.of(Relic.SCRAP_DEALER));
         World board = run.getWorld();
-        Tower banner = board.placeTower(WAR_BANNER,9,4);
         for (int i=0;i<3;i++) { board.startNextWave(); board.update(GameConfig.STEP); }
+        // Sell the inner courtyard Banner and redeploy on the east side, clear of the west leak.
+        Tower banner = board.placeTower(WAR_BANNER,11,14);
         board.update(6);
         board.startNextWave();
         board.getPlayer().spend(board.getPlayer().getGold()-120);
         observe(name,run,"prepared eligible wallet");
         int refund = board.sellTower(banner);
         observe(name,run,"sell earlier Banner; refund=" + refund);
-        Tower gun = board.placeTower(BALLISTA,0,2);
+        Tower gun = board.placeTower(BALLISTA,24,9);
         observe(name,run,"redeploy Ballista; paid=" + board.getTowerActions().getPaid(gun));
         while (board.getState()==GameState.WAVE) board.update(GameConfig.STEP);
         observe(name,run,"last escape and floor settlement; skip increment=" + run.getSkipGain());
@@ -147,6 +148,7 @@ public final class BoundaryEvidence {
         int wardenScore = alive.getFirst().getScoreGold() * GameConfig.SCORE_PER_REWARD_GOLD;
         int wallet = board.getPlayer().getGold();
         board.damageEnemy(alive.getFirst(),100000);
+        board.update(1);
         int credit = board.getPlayer().getScore() - start - kills - wardenScore - 600;
         assert credit == 960 && kills + credit == 1760;
         assert board.getStats().getEligibleGold()==wallet && board.getStats().getKills()==41;
@@ -154,10 +156,13 @@ public final class BoundaryEvidence {
 
         run = ClimbRun.standalone(Difficulty.KNIGHT,0,10,checks.gate,List.of(groups.getFirst()),List.of(WAR_BANNER));
         board = run.getWorld();
-        Tower banner = BattleRevisionChecks.max(board, WAR_BANNER,9,4);
+        for (int wave = 1; wave <= 5; wave++) { board.startNextWave(); board.update(GameConfig.STEP); }
+        // The Ballista stands beside its Tithe Banner in the inner courtyard.
+        Tower banner = BattleRevisionChecks.max(board, WAR_BANNER,10,14);
         board.masterTower(banner,towerdefense.climb.tower.Mastery.TITHE);
-        Tower gun = board.placeTower(BALLISTA,8,4);
-        for (int wave = 1; wave <= 6; wave++) { board.startNextWave(); board.update(GameConfig.STEP); }
+        Tower gun = board.placeTower(BALLISTA,11,14);
+        board.startNextWave();
+        board.update(GameConfig.STEP);
         Enemy warden = board.getEnemies().getFirst();
         while (board.getEnemies().stream().noneMatch(Enemy::isSummoned)) board.update(GameConfig.STEP);
         Enemy summon = board.getEnemies().stream().filter(Enemy::isSummoned).findFirst().orElseThrow();
@@ -172,6 +177,7 @@ public final class BoundaryEvidence {
         assert tithe==0;
         checks.observe("summoned-wraith-tithe",run,"covered kill; Tithe=" + tithe + "; gold and score change=0");
         board.damageEnemy(warden,100000,DamageKind.HIT,null);
+        board.update(1);
         assert board.getStats().getEligibleGold()==190 && run.getShards()==4+5+3+6+4;
         checks.observe("summoned-wraith-tithe",run,"victory; savings shards=4");
     }

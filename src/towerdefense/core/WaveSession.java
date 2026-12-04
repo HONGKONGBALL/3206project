@@ -9,6 +9,8 @@ package towerdefense.core;
 
 import towerdefense.climb.ClimbConfig;
 import java.util.List;
+import towerdefense.climb.enemy.SpireWarden;
+import towerdefense.entity.fx.Burst;
 import towerdefense.entity.fx.FloatingText;
 
 /** Runs the wave clock and settles transitions between game phases. */
@@ -59,7 +61,7 @@ final class WaveSession {
             waves.startNextWave();
             secondsToNextWave = 0;
             state = GameState.WAVE;
-            world.addEffect(FloatingText.banner(GameConfig.MAP_COLS / 2.0, GameConfig.MAP_ROWS / 2.0,
+            world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, world.getMap().rows() / 2.0,
                     "Wave " + waves.getCurrentWave()));
         }
     }
@@ -102,12 +104,30 @@ final class WaveSession {
             waves.update(dt, world);
         }
         combat.update(dt);
+        if (state == GameState.WAVE) shatterTowers();
         if (combat.wardenKilled()) {
             finishSummit();
         } else if (combat.wardenEscaped() || world.getPlayer().getLives() == 0) {
             endGame(false);
+        } else if (combat.takeWallFall() && state == GameState.WAVE) {
+            // The wall comes down on the remaining attackers and the citadel opens at once.
+            waves.cancelSpawns();
+            combat.collapseBoard();
+            clearWave();
         } else if (state == GameState.WAVE && waves.isSpawningFinished() && combat.isClear()) {
             clearWave();
+        }
+    }
+
+    /** Lets the sealed Warden shatter every tower (refunded in full) as it nears the outer gate. */
+    private void shatterTowers() {
+        for (var enemy : world.getEnemies()) {
+            if (!(enemy instanceof SpireWarden warden) || !warden.shattersTowersNow()) continue;
+            for (var tower : world.getTowers()) world.addEffect(Burst.blast(tower.getX(), tower.getY(), 0.9));
+            for (GameListener listener : listeners) listener.onTowersShattered(warden);
+            world.getTowerActions().refundBoard();
+            world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, world.getMap().rows() / 2.0,
+                    "The Warden shatters your towers — gold refunded."));
         }
     }
 
@@ -135,6 +155,13 @@ final class WaveSession {
         if (finalWave) {
             endGame(true);
         } else {
+            if (wave + 1 == world.getMap().phaseWave()) {
+                assert world.getEnemies().isEmpty();
+                world.getTowerActions().refundBoard();
+                world.getMap().switchPhase();
+                world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, world.getMap().rows() / 2.0,
+                        "Into the citadel — your towers are refunded."));
+            }
             state = GameState.BUILD;
             secondsToNextWave = GameConfig.NEXT_WAVE_DELAY;
         }

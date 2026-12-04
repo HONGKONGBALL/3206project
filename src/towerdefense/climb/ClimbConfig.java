@@ -20,6 +20,7 @@ import towerdefense.climb.enemy.ElderTreant;
 import towerdefense.climb.enemy.FrostGiant;
 import towerdefense.climb.enemy.Goblin;
 import towerdefense.climb.enemy.Imp;
+import towerdefense.climb.enemy.Envoy;
 import towerdefense.climb.enemy.MagmaBlob;
 import towerdefense.climb.enemy.MagmaColossus;
 import towerdefense.climb.enemy.Raider;
@@ -200,7 +201,8 @@ public final class ClimbConfig {
         MAGMA_COLOSSUS(4800, 0.5, 200, 8, 0, 0, Sprite.MAGMA_COLOSSUS,
                 MagmaColossus::new),
         SPIRE_WARDEN(2200, 0.45, 0, 0, 0, 0, Sprite.SPIRE_WARDEN,
-                SpireWarden::new);
+                SpireWarden::new),
+        ENVOY(700, 0.45, 30, 2, 0, 1, Sprite.ENVOY, Envoy::new);
 
         private final int hp;
         private final double speed;
@@ -262,7 +264,7 @@ public final class ClimbConfig {
         /** Identifies the free boss group. */
         @Override
         public boolean isBoss() {
-            return price == 0 && this != BLOBLING;
+            return price == 0 && this != BLOBLING && this != ENVOY;
         }
 
         /** Creates this form with the supplied floor and wave multipliers. */

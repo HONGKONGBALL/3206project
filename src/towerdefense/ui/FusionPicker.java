@@ -111,7 +111,7 @@ final class FusionPicker {
             FusionQuote quote = quotes.get(i);
             String name = quote.getResultType().getDisplayName() + (quote.isStandard() ? " Standard" : "");
             int width = g.getFontMetrics().stringWidth(name) + 6;
-            int left = Math.max(0, Math.min(800 - width, x + (tile - width) / 2));
+            int left = Math.max(0, Math.min(world.getMap().cols() * tile - width, x + (tile - width) / 2));
             int top = y < 16 ? y + tile : y - 16;
             g.setColor(HudStyle.outline());
             g.fillRect(left, top, width, 16);

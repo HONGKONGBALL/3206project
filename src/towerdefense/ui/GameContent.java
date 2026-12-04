@@ -78,6 +78,7 @@ final class GameContent extends JPanel implements ClimbScreens {
             side = new SidePanel(world, music, run);
             panel = new GamePanel(world, side, run);
             loop = new GameLoop(world, panel::repaint, run.getCommands());
+            panel.holdWith(loop::holdFor);
             side.connectControls(panel, ended);
         }
         JPanel game = new JPanel(new BorderLayout());

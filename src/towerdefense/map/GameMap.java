@@ -19,8 +19,8 @@ import towerdefense.entity.Sprite;
 public final class GameMap implements Renderable {
     private static final Color GRID = new Color(0, 0, 0, 32);
     private static final Sprite[] BLOCKED = {Sprite.BLOCKED_0, Sprite.BLOCKED_1, Sprite.BLOCKED_2};
-    private final TileType[][] tiles;
-    private final List<PathRoute> lanes;
+    private TileType[][] tiles;
+    private List<PathRoute> lanes;
     private final boolean declaredLanes;
     private BufferedImage background;
     private BufferedImage foreground;
@@ -43,6 +43,63 @@ public final class GameMap implements Renderable {
         }
         this.lanes = List.copyOf(lanes);
     }
+
+    private List<Trap> traps = List.of();
+
+    /** Stores the traps belonging to a validated phase. */
+    public GameMap(TileType[][] tiles, List<PathRoute> lanes, List<Trap> traps) {
+        this(tiles, lanes);
+        this.traps = List.copyOf(traps);
+    }
+
+    /** Returns the traps in map order. */
+    public List<Trap> traps() { return traps; }
+
+    private GameMap second;
+    private int phaseWave;
+
+    /** Stores the validated terrain and lanes for the later wave. */
+    public void setSecondPhase(int wave, GameMap map) {
+        phaseWave = wave;
+        second = map;
+    }
+
+    /** Returns the wave that opens the second phase, or zero on a single-phase map. */
+    public int phaseWave() { return phaseWave; }
+
+    /** Assigns the later phase painting. */
+    public void setSecondBackground(BufferedImage image) { second.background = image; }
+
+    /** Creates independent phase state for a battle on this map. */
+    public GameMap forBattle() {
+        if (second == null) return this;
+        GameMap copy = new GameMap(tiles, lanes, declaredLanes);
+        copy.setSecondPhase(phaseWave, second);
+        copy.traps = traps.stream().map(Trap::fresh).toList();
+        copy.background = background;
+        copy.foreground = foreground;
+        return copy;
+    }
+
+    /** Opens the second phase and its optional painting. */
+    public void switchPhase() {
+        traps = second.traps.stream().map(Trap::fresh).toList();
+        tiles = second.tiles;
+        lanes = second.lanes;
+        if (second.background != null) background = second.background;
+    }
+
+    /** Returns the terrain width in tiles. */
+    public int cols() { return tiles[0].length; }
+
+    /** Returns the terrain height in tiles. */
+    public int rows() { return tiles.length; }
+
+    /** Returns the scale from battlefield drawing units to screen pixels. */
+    public double scale() { return Math.min(1, (double) GameConfig.MAP_COLS / cols()); }
+
+    /** Returns the displayed width of one tile. */
+    public double tilePixels() { return GameConfig.TILE_SIZE * scale(); }
 
     /** Returns the terrain at a zero-based column and row. */
     public TileType getTile(int col, int row) {

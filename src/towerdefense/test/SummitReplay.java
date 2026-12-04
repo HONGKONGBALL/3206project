@@ -53,15 +53,16 @@ public final class SummitReplay {
         ledger = new BattleLedger(run.getWorld(),new PrintWriter(transcript));
         startGold = run.getWorld().getPlayer().getGold();
         ledger.input("Knight Calm seed=0 floor=10 blueprints=3 relics=0");
-        mastered("BOMBARD","CLUSTER",8,4);
-        for (int[] site : List.of(new int[]{14,4},new int[]{12,7})) {
+        // The bombards cover both bends while the coils cover the merge below the keep.
+        mastered("BOMBARD","CLUSTER",16,11);
+        for (int[] site : List.of(new int[]{14,9},new int[]{16,9})) {
             mastered("TESLA_COIL","OVERLOAD",site[0],site[1]);
             targetStrongest(site[0],site[1]);
         }
-        mastered("BOMBARD","CLUSTER",14,7);
-        mastered("TESLA_COIL","OVERLOAD",10,4);
-        targetStrongest(10,4);
-        fusion("TESLA_COIL",7,4,"VENOM_SPIRE",7,3);
+        mastered("BOMBARD","CLUSTER",13,10);
+        mastered("TESLA_COIL","OVERLOAD",17,9);
+        targetStrongest(17,9);
+        fusion("TESLA_COIL",13,11,"VENOM_SPIRE",14,11);
     }
 
     private void level3(String type,int x,int y) {
@@ -97,7 +98,7 @@ public final class SummitReplay {
         if (accepted[0]) {
             int change = run.getWorld().getPlayer().getGold() - before;
             if (order.action == CALL) calls += change;
-            else spend -= change;
+            else if (order.action != TRAP) spend -= change;
             List<CommandRecord> history = commands.getHistory();
             CommandRecord record = history.get(history.size()-1);
             ledger.input(stamp(record) + " walletDelta=" + change);
@@ -112,17 +113,41 @@ public final class SummitReplay {
     }
 
     private void play() {
-        int next = 0, lastWallet = -1;
+        int next = 0, lastWallet = -1, waveTick = 0;
+        var loop = new towerdefense.core.GameLoop(run.getWorld(), () -> { }, run.getCommands());
         while (run.getStage() == RunStage.BATTLE) {
             World board = run.getWorld();
+            if (board.getState() == GameState.BUILD && board.getCurrentWave() == 3) {
+                plan.clear();
+                next = 0;
+                // The west battery covers the returning breach and south stair. The east battery covers the last bend.
+                mastered("BOMBARD","CLUSTER",11,10);
+                mastered("TESLA_COIL","OVERLOAD",11,9);
+                mastered("TESLA_COIL","OVERLOAD",20,9);
+                mastered("BOMBARD","CLUSTER",20,8);
+                fusion("TESLA_COIL",11,11,"VENOM_SPIRE",11,12);
+                mastered("TESLA_COIL","OVERLOAD",9,8);
+            }
+            if (board.getState() == GameState.BUILD) waveTick = 0;
+            else useTraps(board.getCurrentWave(), waveTick);
             if (board.getState() == GameState.BUILD || board.getPlayer().getGold() != lastWallet) {
                 while (next < plan.size() && input(plan.get(next))) next++;
                 lastWallet = board.getPlayer().getGold();
             }
             if (board.getState() == GameState.BUILD && !input(new Order(CALL))) throw new AssertionError("Call");
-            board.update(GameConfig.STEP);
+            loop.stepWorld();
+            waveTick++;
         }
         settlement();
+    }
+
+    private void useTraps(int wave, int tick) {
+        // Drop the west grate on the first pack and the final escort.
+        if ((wave == 4 && tick == 300) || (wave == 6 && tick == 549))
+            input(new Order(TRAP, "3", "11"));
+        // Burn the east breach, then catch the survivors at the foot of the rune strip.
+        if (wave == 5 && tick == 271) input(new Order(TRAP, "26", "11"));
+        if (wave == 5 && tick == 1830) input(new Order(TRAP, "15", "8"));
     }
 
     private void replay(List<CommandRecord> inputs, long lastTick) {
@@ -148,10 +173,9 @@ public final class SummitReplay {
         ledger.input("settlement waves=" + stats.getWavesCleared() + " floors=" + run.getFloorsCleared()
                 + " kills=" + stats.getKills() + " escapes=" + stats.getEscaped()
                 + " start=" + startGold + " calls=" + calls + " spend=" + spend
-                + " killGold=" + ledger.killIncome() + " waveGold=" + ledger.waveIncome()
+                + " refunds=" + ledger.refunds() + " killGold=" + ledger.killIncome() + " waveGold=" + ledger.waveIncome()
                 + " eligible=" + stats.getEligibleGold() + " shards=" + run.getShards() + " score=" + run.getScore());
-        // Every positive gold change in this fixture is a call, a paid kill, or a wave award.
-        int cash = startGold + calls - spend + ledger.killIncome() + ledger.waveIncome();
+        int cash = startGold + calls + ledger.refunds() - spend + ledger.killIncome() + ledger.waveIncome();
         if (cash != world.getPlayer().getGold()) throw new AssertionError("Unbalanced cash " + cash);
     }
 
@@ -159,13 +183,15 @@ public final class SummitReplay {
     public static void verify(Path directory) throws Exception {
         GameMap map = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
         SummitReplay first = new SummitReplay(map), copy = new SummitReplay(map);
+        copy.run.getWorld().useOffscreenPlayback();
         first.play();
         copy.replay(first.run.getCommands().getHistory(),first.run.getCommands().getTick());
+        assert first.run.getCommands().getHistory().stream().anyMatch(record -> record.getAction() == TRAP);
         String log = first.transcript.toString();
         if (!log.equals(copy.transcript.toString())) throw new AssertionError("Summit replay differs");
-        if (!first.run.isVictory() || first.run.getFloorsCleared()!=1 || first.run.getWorld().getStats().getWavesCleared()!=6
+        if (!first.run.isVictory() || first.run.getLives()!=20 || first.run.getFloorsCleared()!=1 || first.run.getWorld().getStats().getWavesCleared()!=6
                 || !first.run.getWorld().getStats().wasBossKilled() || !first.ledger.wardenDiedOnMainRoute())
-            throw new AssertionError("Summit " + first.run.getWorld().getState() + ", waves="
+            throw new AssertionError("Summit " + first.run.getWorld().getState() + ", lives=" + first.run.getLives() + ", waves="
                     + first.run.getWorld().getStats().getWavesCleared());
         if (directory != null) {
             Files.createDirectories(directory);
@@ -174,6 +200,8 @@ public final class SummitReplay {
                 WardenPlacementChecks.publish(map,evidence);
             }
         }
+        System.out.println("Knight/Calm lives=" + first.run.getLives() + " traps=" + first.run.getCommands().getHistory()
+                .stream().filter(c -> c.getAction() == TRAP).map(c -> c.getWave() + "@" + c.getArguments()).toList());
         System.out.println("C103 PASS");
     }
 

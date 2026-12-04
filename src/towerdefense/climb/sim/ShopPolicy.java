@@ -80,10 +80,10 @@ final class ShopPolicy {
         if (world.getState() != GameState.BUILD) throw new IllegalStateException("Countdown required.");
         if (currentFloor != floor) {
             opening = 0;
-            roads = new RoadFootprints(world.getMap());
             currentFloor = floor;
         }
         int wave = world.getCurrentWave() + 1;
+        if (roads == null || roads.route != world.getMap().getRoute()) roads = new RoadFootprints(world.getMap());
         WaveValues values = new WaveValues(world.getWaveGroups(wave));
         boolean firstDecision = true;
         while (true) {
@@ -147,14 +147,14 @@ final class ShopPolicy {
         private TowerType queuedType() { return opening < lanes ? BALLISTA : CHILL_BEACON; }
 
         void enumerate() {
-            for (int site = 0; site < RoadFootprints.COLS * RoadFootprints.ROWS; site++) {
-                if (!world.canPlace(site % RoadFootprints.COLS, site / RoadFootprints.COLS)) continue;
+            for (int site = 0; site < world.getMap().cols() * world.getMap().rows(); site++) {
+                if (!world.canPlace(site % world.getMap().cols(), site / world.getMap().cols())) continue;
                 free = true;
                 for (TowerType type : world.getBuildTypes()) {
                     int cost = world.getBuildCost(type);
                     if (cost > gold) continue;
                     double gain = competent ? board.gain(site, BoardValue.Piece.build(type), -1) : 0;
-                    ShopMove move = new ShopMove(CommandAction.BUILD, type, null, false, site, -1, cost, gain);
+                    ShopMove move = new ShopMove(world.getMap().cols(), CommandAction.BUILD, type, null, false, site, -1, cost, gain);
                     consider(move);
                     if (inOpening() && type == queuedType()) {
                         int count = board.buildCount(type, site, opening % lanes);
@@ -181,11 +181,11 @@ final class ShopPolicy {
         }
 
         private void changes(ClimbTower tower) {
-            int site = BoardValue.site(tower);
+            int site = BoardValue.site(tower, world.getMap().cols());
             BoardValue.Piece piece = board.at(site);
             TowerActions shop = world.getTowerActions();
             if (!tower.isMaxLevel()) {
-                if (tower.getUpgradeCost() <= gold) consider(new ShopMove(CommandAction.UPGRADE, tower.getType(), null,
+                if (tower.getUpgradeCost() <= gold) consider(new ShopMove(world.getMap().cols(), CommandAction.UPGRADE, tower.getType(), null,
                         false, site, -1, tower.getUpgradeCost(), board.gain(site, piece.upgrade(), -1), tower.getLevel() + 1));
                 return;
             }
@@ -193,7 +193,7 @@ final class ShopPolicy {
             if (tower.getMastery() == null) {
                 for (Mastery m : shop.masteryChoices(tower)) {
                     int cost = shop.getMasteryCost(m);
-                    if (cost <= gold) consider(new ShopMove(CommandAction.MASTER, tower.getType(), m, false,
+                    if (cost <= gold) consider(new ShopMove(world.getMap().cols(), CommandAction.MASTER, tower.getType(), m, false,
                             site, -1, cost, board.gain(site, piece.master(m), -1)));
                 }
             }
@@ -201,8 +201,8 @@ final class ShopPolicy {
             for (Tower other : shop.fusionPartners(tower)) {
                 ClimbTower result = ClimbTower.fusionOf(tower, (ClimbTower) other);
                 result.assignCreationId(Integer.MAX_VALUE);
-                int partner = BoardValue.site(other);
-                consider(new ShopMove(CommandAction.FUSE, result.getType(), null, result.isStandard(),
+                int partner = BoardValue.site(other, world.getMap().cols());
+                consider(new ShopMove(world.getMap().cols(), CommandAction.FUSE, result.getType(), null, result.isStandard(),
                         site, partner, shop.getFusionCost(), board.gain(site, new BoardValue.Piece(result), partner)));
             }
         }
@@ -226,7 +226,7 @@ final class ShopPolicy {
                     titheIdentity = "floor=" + floor + " wave=" + wave + " " + forced.identity();
                     if (take) {
                         titheFee = forced.price();
-                        testedTithe = (ClimbTower) world.getTowerAt(titheSite % RoadFootprints.COLS, titheSite / RoadFootprints.COLS);
+                        testedTithe = (ClimbTower) world.getTowerAt(titheSite % world.getMap().cols(), titheSite / world.getMap().cols());
                     }
                 }
                 ShopMove decision;

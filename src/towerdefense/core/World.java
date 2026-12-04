@@ -65,10 +65,10 @@ public final class World {
         this.buildTypes = List.copyOf(buildTypes);
         this.climbBattle = climbBattle;
         combat = new WorldCombat(this, towers, listeners);
-        this.map = map;
+        this.map = map.forBattle();
         this.modifier = modifier;
         player = new Player(startingGold, startingLives, 0);
-        waves = new WaveManager(groups, new EnemyFactory(map.getLanes(), modifier, enemyLevelOffset));
+        waves = new WaveManager(groups, new EnemyFactory(this.map, modifier, enemyLevelOffset));
         session = new WaveSession(this, combat, waves, listeners);
         if (climbBattle) {
             session.enableAutoStart();
@@ -88,6 +88,10 @@ public final class World {
     boolean isClimbBattle() { return climbBattle; }
 
     void finishSummit() { session.finishSummit(); }
+
+    void towerSold(Tower tower, int refund) {
+        for (var listener : listeners) listener.onTowerSold(tower, refund);
+    }
 
     /** Registers a listener after all previously registered listeners. */
     public void addListener(GameListener listener) { listeners.add(listener); }

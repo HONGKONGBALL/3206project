@@ -32,6 +32,12 @@ Art and music credits
    File: music/battle.wav
    The 8-bit style track was trimmed into a loop and stored as 16-bit mono PCM.
 
+6. Envoy sprite: OpenAI image generation (gpt-image-2.6) plus PixelLab animation
+   Files: enemies/envoy*.png (seven looks), enemies/envoy*_walk.png
+   The still was drawn with the Spire Warden as the style reference, shrunk to
+   128 x 128 by script; the 8-frame walk loop was animated in PixelLab
+   (animate_image_pixminimax) and cleaned by script. Frame 0 is the still.
+
 Conventions used by the game for every sprite:
 - 128 source pixels correspond to one map tile.
 - The centre of the picture is the point the game positions and rotates.

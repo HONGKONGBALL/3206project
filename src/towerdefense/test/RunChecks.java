@@ -14,7 +14,6 @@ import towerdefense.climb.ClimbConfig.Act;
 import towerdefense.climb.ClimbConfig.Form;
 import towerdefense.climb.WaveGenerator;
 import towerdefense.climb.run.*;
-import towerdefense.core.GameConfig;
 import towerdefense.core.GameState;
 import towerdefense.core.SpawnGroup;
 import towerdefense.core.World;
@@ -95,8 +94,8 @@ final class RunChecks {
         while (world.getBuildCost(TowerType.BALLISTA) <= world.getPlayer().getGold()) {
             Point best = null;
             int coverage = -1;
-            for (int row = 0; row < GameConfig.MAP_ROWS; row++) {
-                for (int col = 0; col < GameConfig.MAP_COLS; col++) {
+            for (int row = 0; row < world.getMap().rows(); row++) {
+                for (int col = 0; col < world.getMap().cols(); col++) {
                     if (!world.canPlace(col, row)) continue;
                     int hits = 0;
                     for (PathRoute route : world.getMap().getLanes()) {

@@ -37,17 +37,32 @@ final class SummitBattleChecks {
     private final List<Purchase> orders = new ArrayList<>();
     private int next;
 
-    private SummitBattleChecks() {
-        max(TESLA_COIL, 7, 4);
-        max(VENOM_SPIRE, 8, 4);
-        fuse(7, 4, 8, 4);
-        max(CHILL_BEACON, 8, 4);
-        mastery(8, 4, Mastery.BRITTLE);
-        rail(10, 7, 9, 7);
-        rail(11, 4, 10, 4);
-        max(TESLA_COIL, 5, 5);
-        mastery(5, 5, Mastery.OVERLOAD);
-        strongest(5, 5);
+    private SummitBattleChecks(boolean citadel) {
+        if (citadel) {
+            // The fusion covers the west and south approaches while both rails fire down the east breach.
+            max(TESLA_COIL, 11, 10);
+            max(VENOM_SPIRE, 11, 11);
+            fuse(11, 10, 11, 11);
+            max(CHILL_BEACON, 11, 11);
+            mastery(11, 11, Mastery.BRITTLE);
+            rail(20, 9, 21, 9);
+            rail(20, 8, 20, 7);
+            max(TESLA_COIL, 11, 9);
+            mastery(11, 9, Mastery.OVERLOAD);
+            strongest(11, 9);
+            return;
+        }
+        // The opening fusion and rails cover the bends on either side of the plateau merge.
+        max(TESLA_COIL, 14, 9);
+        max(VENOM_SPIRE, 13, 9);
+        fuse(14, 9, 13, 9);
+        max(CHILL_BEACON, 13, 9);
+        mastery(13, 9, Mastery.BRITTLE);
+        rail(16, 9, 17, 9);
+        rail(16, 11, 17, 11);
+        max(TESLA_COIL, 16, 10);
+        mastery(16, 10, Mastery.OVERLOAD);
+        strongest(16, 10);
     }
 
     private void max(TowerType type, int x, int y) {
@@ -102,15 +117,21 @@ final class SummitBattleChecks {
         ModifierSet rules = new ModifierSet(relics.stream().map(Relic::newModifier).toList());
         World world = World.climb(map, WaveGenerator.generate(10, 6, Act.SUMMIT, 1, false, new Random(0)),
                 rules, 10, 20, false, List.of(BALLISTA, TESLA_COIL, CHILL_BEACON, BOMBARD, VENOM_SPIRE, WAR_BANNER));
-        SummitBattleChecks player = new SummitBattleChecks();
+        SummitBattleChecks player = new SummitBattleChecks(false);
         for (int wave = 1; wave <= 6; wave++) {
+            if (wave == 4) player = new SummitBattleChecks(true);
             player.shop(world);
             world.startNextWave();
+            boolean shattered = false;
             while (world.getState() == GameState.WAVE) {
-                player.shop(world);
+                // Once the Warden shatters the outer towers the player saves its refund for the citadel.
+                if (!shattered) player.shop(world);
+                int standing = world.getTowers().size();
                 world.update(GameConfig.STEP);
+                shattered |= wave == 3 && standing > 0 && world.getTowers().isEmpty();
             }
-            assert world.getStats().getWavesCleared() == wave;
+            assert world.getStats().getWavesCleared() == wave : "wave=" + wave + " lives=" + world.getPlayer().getLives()
+                    + " kills=" + world.getStats().getKills() + " escapes=" + world.getStats().getEscaped();
         }
         assert world.getState() == GameState.VICTORY && world.getStats().wasBossKilled();
         return List.of(world.getPlayer().getLives(),world.getPlayer().getGold(),world.getStats().getKills(),

@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.enemy.DamageKind;
 import towerdefense.entity.enemy.Enemy;
@@ -73,8 +72,8 @@ final class Bolt extends Projectile {
 
     static void railgun(ClimbTower tower, Enemy target, World world) {
         double angle = Math.atan2(target.getY() - tower.getY(), target.getX() - tower.getX());
-        double length = Math.min(edge(tower.getX(), Math.cos(angle), GameConfig.MAP_COLS),
-                edge(tower.getY(), Math.sin(angle), GameConfig.MAP_ROWS));
+        double length = Math.min(edge(tower.getX(), Math.cos(angle), world.getMap().cols()),
+                edge(tower.getY(), Math.sin(angle), world.getMap().rows()));
         Bolt ray = new Bolt(tower, target, length, ClimbWeapons.outgoing(tower, world, ClimbWeapons.base(tower, world, RAIL_DAMAGE)),
                 Integer.MAX_VALUE, 0);
         WeaponFlash.rail(world, ray.originX, ray.originY, ray.originX + ray.dx * length, ray.originY + ray.dy * length);

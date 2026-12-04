@@ -12,6 +12,7 @@ import java.util.List;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.entity.enemy.EnemyKind;
 import towerdefense.map.PathRoute;
+import towerdefense.map.GameMap;
 
 /** The immutable schedule for one group in one wave. */
 public final class SpawnGroup {
@@ -35,8 +36,13 @@ public final class SpawnGroup {
         this.startDelay = startDelay;
     }
 
-    /** Bosses use lane zero. When all routes have separate entrances, each of the first
-     * n waves uses its corresponding lane. Other spawns rotate by enemy and group index. */
+    /** Selects the active route for a scheduled member on this map. */
+    public int lane(int enemy, int group, GameMap map) {
+        if (map.phaseWave() > 0) return type.isBoss() || type == ClimbConfig.Form.ENVOY ? 0 : (wave - 1) % map.getLanes().size();
+        return lane(enemy, group, map.getLanes());
+    }
+
+    /** Selects a lane on a single-phase floor. */
     public int lane(int enemy, int group, List<PathRoute> lanes) {
         if (type.isBoss()) return 0;
         int n = lanes.size();

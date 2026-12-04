@@ -101,7 +101,8 @@ final class WavePreview extends JComponent {
     }
 
     private void drawLaneLabel(Graphics2D g, SpawnGroup group, int index, int width, List<PathRoute> lanes) {
-        String text = laneLabel(group, index, lanes);
+        String text = world.getMap().phaseWave() > 0 ? "Lane " + (1 + group.lane(0, index, world.getMap()))
+                : laneLabel(group, index, lanes);
         Graphics2D laneLabel = (Graphics2D) g.create();
         laneLabel.translate(index * width + 1, getHeight() - 2);
         laneLabel.scale(Math.min(1, (width - 2.0) / g.getFontMetrics().stringWidth(text)), 1);

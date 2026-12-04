@@ -56,27 +56,29 @@ final class BoardValue {
     private final WaveValues values;
     private final Modifier rules;
     private final double bannerRadius;
-    private final Piece[] board = new Piece[RoadFootprints.COLS * RoadFootprints.ROWS];
-    private final double[] current = new double[board.length];
+    private final Piece[] board;
+    private final double[] current;
 
     BoardValue(World world, RoadFootprints roads, WaveValues values) {
         this.roads = roads;
+        board = new Piece[roads.rows * roads.cols];
+        current = new double[board.length];
         this.values = values;
         rules = world.getModifier();
         bannerRadius = rules.auraRadius(WAR_BANNER, WAR_BANNER.stats().range(1));
         for (Tower tower : world.getTowers()) {
-            board[site(tower)] = new Piece((ClimbTower) tower);
+            board[site(tower, roads.cols)] = new Piece((ClimbTower) tower);
         }
         for (int i = 0; i < board.length; i++) current[i] = credit(i);
         support = field();
     }
 
-    static int site(Tower t) { return t.getRow() * RoadFootprints.COLS + t.getCol(); }
+    static int site(Tower t, int cols) { return t.getRow() * cols + t.getCol(); }
     Piece at(int site) { return board[site]; }
 
     private boolean covers(int source, int target) {
-        boolean diagonal = source % RoadFootprints.COLS != target % RoadFootprints.COLS
-                && source / RoadFootprints.COLS != target / RoadFootprints.COLS;
+        boolean diagonal = source % roads.cols != target % roads.cols
+                && source / roads.cols != target / roads.cols;
         return bannerRadius >= (diagonal ? Math.sqrt(2) : 1);
     }
 
@@ -100,7 +102,7 @@ final class BoardValue {
     }
 
     private SupportField field() {
-        SupportField field = new SupportField();
+        SupportField field = new SupportField(board.length);
         for (int i = 0; i < board.length; i++) {
             Piece p = board[i];
             if (p == null || !p.continuous()) continue;
@@ -175,7 +177,7 @@ final class BoardValue {
     }
 
     private boolean adjacent(int a, int b) {
-        return Math.abs(a % RoadFootprints.COLS - b % RoadFootprints.COLS) <= 1
-                && Math.abs(a / RoadFootprints.COLS - b / RoadFootprints.COLS) <= 1;
+        return Math.abs(a % roads.cols - b % roads.cols) <= 1
+                && Math.abs(a / roads.cols - b / roads.cols) <= 1;
     }
 }

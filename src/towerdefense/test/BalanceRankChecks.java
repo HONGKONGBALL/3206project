@@ -61,11 +61,12 @@ final class BalanceRankChecks implements GameListener {
     }
 
     private static int footprint(GameMap gate) {
+        // The Ballista east of the south stairway covers 17 distinct outer road cells.
         Set<Point> tiles = new HashSet<>();
         for (PathRoute lane : gate.getLanes()) {
             for (int index = 0; index < lane.getTileCount(); index++) {
                 Point tile = lane.getTile(index);
-                if (tile.distance(8, 4) <= 4) tiles.add(tile);
+                if (tile.distance(16, 9) <= 4) tiles.add(tile);
             }
         }
         return tiles.size();

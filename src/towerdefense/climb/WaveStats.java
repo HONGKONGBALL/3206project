@@ -33,7 +33,7 @@ public final class WaveStats {
 
     /** Returns the final health after multiplying every spawn factor, rounded once. */
     public long hp(Form form, int championFactor) {
-        BigDecimal factor = form.isBoss() ? hpFactor : regularFactor;
+        BigDecimal factor = form.isBoss() || form == Form.ENVOY ? hpFactor : regularFactor;
         return rounded(factor, form.getBaseHp() * championFactor);
     }
 

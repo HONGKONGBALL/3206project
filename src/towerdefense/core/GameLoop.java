@@ -16,6 +16,7 @@ public final class GameLoop implements Runnable {
     private final RunCommands commands;
     private final Runnable frameCallback;
     private volatile boolean running = true;
+    private volatile long holdUntil = System.nanoTime();
     /** Returns the current simulation speed multiplier. */
     public int getSpeedMultiplier() {
         return commands.getSpeedMultiplier();
@@ -38,9 +39,10 @@ public final class GameLoop implements Runnable {
             double elapsedSeconds = (now - previous) / NANOSECONDS_PER_SECOND;
             previous = now;
             accumulated += elapsedSeconds * getSpeedMultiplier();
+            if (held(now)) accumulated = 0;
             int steps = 0;
             while (running && accumulated >= GameConfig.STEP
-                    && steps < GameConfig.MAX_STEPS_PER_ITERATION) {
+                    && steps < GameConfig.MAX_STEPS_PER_ITERATION && !held(System.nanoTime())) {
                 stepWorld();
                 accumulated -= GameConfig.STEP;
                 steps++;
@@ -61,6 +63,15 @@ public final class GameLoop implements Runnable {
         synchronized (world) {
             world.update(GameConfig.STEP);
         }
+    }
+
+    /** Stops simulation steps for a UI cut-in while frames keep repainting; time held is not caught up. */
+    public void holdFor(long nanos) {
+        holdUntil = System.nanoTime() + nanos;
+    }
+
+    private boolean held(long now) {
+        return now - holdUntil < 0;
     }
 
     /** Requests that the game thread finish its loop. */

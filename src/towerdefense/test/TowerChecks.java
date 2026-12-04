@@ -24,7 +24,7 @@ import towerdefense.entity.tower.TowerType;
 import towerdefense.io.MapLoader;
 import towerdefense.map.GameMap;
 
-/** Independent tower fixtures on the summit's two real lanes. */
+/** Independent tower fixtures at the summit's west bend and south stairway. */
 final class TowerChecks {
     private static final List<TowerType> BASES = List.of(BALLISTA, TESLA_COIL, CHILL_BEACON,
             BOMBARD, VENOM_SPIRE, WAR_BANNER);
@@ -118,17 +118,18 @@ final class TowerChecks {
         System.out.println("C31 PASS");
     }
 
+    // The west target sits inside the Bombard's inner ring. The south target is farther from the gun and gate.
     private static void modes(GameMap map) {
         World world = board(map);
-        ClimbTower tower = tower(TESLA_COIL, 9, 4);
-        Enemy wraith = enemy(world, Form.WRAITH, 1, 13);
-        Enemy bearer = enemy(world, Form.SHIELDBEARER, 0, 13);
+        ClimbTower tower = tower(TESLA_COIL, 13, 9);
+        Enemy wraith = enemy(world, Form.WRAITH, 2, 15);
+        Enemy bearer = enemy(world, Form.SHIELDBEARER, 0, 27.25);
         wraith.takeDamage(40);
         bearer.takeDamage(90);
         bearer.takeDamage(190, DamageKind.POISON, null, 0);
-        near(wraith.getX(), 9.5);
-        near(wraith.getY(), 6.5);
-        near(bearer.getY(), 5.5);
+        near(wraith.getX(), 15.5);
+        near(wraith.getY(), 10.5);
+        near(bearer.getY(), 8.5);
         near(wraith.getExactHp(), 100);
         near(bearer.getExactHp(), 70);
         near(bearer.getShield(), 30);
@@ -151,18 +152,18 @@ final class TowerChecks {
 
     private static void ringAndVenom(GameMap map) {
         World world = board(map);
-        Enemy near = enemy(world, Form.GOBLIN, 0, 13);
-        Enemy far = enemy(world, Form.GOBLIN, 1, 13);
-        ClimbTower mortar = tower(BOMBARD, 9, 4);
+        Enemy near = enemy(world, Form.GOBLIN, 0, 27.25);
+        Enemy far = enemy(world, Form.GOBLIN, 2, 15);
+        ClimbTower mortar = tower(BOMBARD, 13, 9);
         assert mortar.selectTarget(world.getEnemies()).orElseThrow() == far;
-        ClimbTower venom = tower(VENOM_SPIRE, 9, 4);
+        ClimbTower venom = tower(VENOM_SPIRE, 13, 9);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == near;
         int firstDose = Boolean.getBoolean("climb.baseline") ? 8 : 12;
         near.getStatus().poison(firstDose, 3, false, venom);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == far;
         far.getStatus().poison(firstDose, 4, false, venom);
         assert venom.selectTarget(world.getEnemies()).orElseThrow() == near;
-        ClimbTower carrier = ClimbTower.fusionOf(max(VENOM_SPIRE, 9, 4), max(WAR_BANNER, 10, 4));
+        ClimbTower carrier = ClimbTower.fusionOf(max(VENOM_SPIRE, 13, 9), max(WAR_BANNER, 14, 9));
         carrier.cycleTargeting();
         assert carrier.selectTarget(world.getEnemies()).orElseThrow() == near;
         near.getStatus().poison(firstDose, 4, false, venom);
@@ -172,13 +173,13 @@ final class TowerChecks {
 
     private static void beacons(GameMap map) throws Exception {
         World world = board(map);
-        ClimbTower beacon = (ClimbTower) world.placeTower(CHILL_BEACON, 9, 4);
-        ClimbTower brittle = (ClimbTower) world.placeTower(CHILL_BEACON, 10, 4);
+        ClimbTower beacon = (ClimbTower) world.placeTower(CHILL_BEACON, 13, 9);
+        ClimbTower brittle = (ClimbTower) world.placeTower(CHILL_BEACON, 14, 9);
         brittle.upgrade();
         brittle.upgrade();
         brittle.selectMastery(Mastery.BRITTLE);
-        Enemy raider = enemy(world, Form.RAIDER, 0, 13);
-        Enemy giant = enemy(world, Form.FROST_GIANT, 0, 13);
+        Enemy raider = enemy(world, Form.RAIDER, 0, 27.25);
+        Enemy giant = enemy(world, Form.FROST_GIANT, 0, 27.25);
         ClimbAuras.evaluate(world);
         near(raider.getCurrentSpeed(), raider.getSpeed() * .60);
         near(giant.getCurrentSpeed(), giant.getSpeed());
@@ -197,9 +198,9 @@ final class TowerChecks {
 
     private static void banners(GameMap map) throws Exception {
         World world = board(map);
-        ClimbTower gun = (ClimbTower) world.placeTower(BALLISTA, 9, 4);
-        world.placeTower(WAR_BANNER, 8, 4);
-        ClimbTower drums = (ClimbTower) world.placeTower(WAR_BANNER, 10, 4);
+        ClimbTower gun = (ClimbTower) world.placeTower(BALLISTA, 13, 9);
+        world.placeTower(WAR_BANNER, 13, 10);
+        ClimbTower drums = (ClimbTower) world.placeTower(WAR_BANNER, 14, 9);
         drums.upgrade(); drums.upgrade();
         drums.selectMastery(Mastery.WAR_DRUMS);
         ClimbAuras.evaluate(world);
@@ -214,13 +215,13 @@ final class TowerChecks {
 
     private static void standard(GameMap map) throws Exception {
         World world = board(map);
-        ClimbTower staff = (ClimbTower) world.placeTower(WAR_BANNER, 9, 4);
-        ClimbTower venom = (ClimbTower) world.placeTower(VENOM_SPIRE, 10, 4);
+        ClimbTower staff = (ClimbTower) world.placeTower(WAR_BANNER, 13, 9);
+        ClimbTower venom = (ClimbTower) world.placeTower(VENOM_SPIRE, 14, 9);
         staff.upgrade(); staff.upgrade(); staff.selectMastery(Mastery.TITHE);
         venom.upgrade(); venom.upgrade(); venom.selectMastery(Mastery.PLAGUE);
         assert ClimbAuras.tithe(world, venom);
         ClimbTower standard = (ClimbTower) world.fuseTowers(staff, venom);
-        ClimbTower neighbour = (ClimbTower) world.placeTower(TESLA_COIL, 10, 4);
+        ClimbTower neighbour = (ClimbTower) world.placeTower(TESLA_COIL, 14, 9);
         ClimbAuras.evaluate(world);
         near(standard.getInterval(), .6 / 1.3);
         near(neighbour.getInterval(), TESLA_COIL.stats().interval() / 1.3);
@@ -231,12 +232,12 @@ final class TowerChecks {
 
     private static void frostbite(GameMap map) throws Exception {
         World world = board(map);
-        ClimbTower chill = (ClimbTower) world.placeTower(CHILL_BEACON, 9, 4);
-        ClimbTower venom = (ClimbTower) world.placeTower(VENOM_SPIRE, 10, 4);
+        ClimbTower chill = (ClimbTower) world.placeTower(CHILL_BEACON, 13, 9);
+        ClimbTower venom = (ClimbTower) world.placeTower(VENOM_SPIRE, 14, 9);
         chill.upgrade(); chill.upgrade(); venom.upgrade(); venom.upgrade();
         ClimbTower aura = (ClimbTower) world.fuseTowers(chill, venom);
-        Enemy a = enemy(world, Form.RAIDER, 0, 13);
-        Enemy b = enemy(world, Form.RAIDER, 1, 13);
+        Enemy a = enemy(world, Form.RAIDER, 0, 27.25);
+        Enemy b = enemy(world, Form.RAIDER, 2, 15);
         double hp = a.getExactHp();
         world.update(GameConfig.STEP);
         near(a.getExactHp(), hp - .24);
@@ -250,8 +251,8 @@ final class TowerChecks {
 
     private static void clocks(GameMap map) {
         World world = board(map);
-        Enemy target = enemy(world, Form.SHIELDBEARER, 0, 13);
-        ClimbTower gun = tower(TESLA_COIL, 9, 4);
+        Enemy target = enemy(world, Form.SHIELDBEARER, 0, 27.25);
+        ClimbTower gun = tower(TESLA_COIL, 13, 9);
         gun.resetClock(world, true);
         int intervalTicks = (int)Math.ceil(60 * TESLA_COIL.stats().interval());
         for (int i = 0; i < intervalTicks - 1; i++) gun.update(GameConfig.STEP, world);
@@ -274,11 +275,11 @@ final class TowerChecks {
 
     private static void masteryPulse(GameMap map) {
         World world = board(map);
-        ClimbTower beacon = max(CHILL_BEACON, 9, 4);
+        ClimbTower beacon = max(CHILL_BEACON, 13, 9);
         beacon.selectMastery(Mastery.DEEP_FREEZE);
         beacon.resetClock(world, true);
         world.startNextWave();
-        Enemy a = enemy(world, Form.GOBLIN, 0, 13);
+        Enemy a = enemy(world, Form.GOBLIN, 0, 27.25);
         for (int i = 0; i < (Boolean.getBoolean("climb.baseline") ? 360 : 180); i++) beacon.update(GameConfig.STEP, world);
         near(a.getCurrentSpeed(), a.getSpeed());
         beacon.update(GameConfig.STEP, world);

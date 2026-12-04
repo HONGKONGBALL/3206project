@@ -142,7 +142,7 @@ public final class ClimbSimulation {
     private void maps() throws Exception {
         String[] names = {"mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
                 "lava_switchback", "caldera_fork", "spire_gate"};
-        int[][] lengths = {{57}, {29, 25}, {74}, {26, 27}, {34}, {28, 30}, {23, 24}};
+        int[][] lengths = {{57}, {29, 25}, {74}, {26, 27}, {34}, {28, 30}, {32, 31, 20}};
         Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
         Graphics2D g = new BufferedImage(800, 480, BufferedImage.TYPE_INT_ARGB).createGraphics();
         for (int m = 0; m < names.length; m++) {
@@ -186,6 +186,11 @@ public final class ClimbSimulation {
         reject(original, 8, original.get(8).replace('B', 'X'), "Missing base");
         reject(original, 12, "route: (0,1)", "two waypoints");
         reject(original, 12, "lane:", "Expected a route:");
+        List<String> summit = Files.readAllLines(new File(MAPS, "spire_gate.txt").toPath());
+        int second = summit.indexOf("phase: 4") + 1;
+        // A trap on the outer west road must still be rejected before phase 2.
+        reject(summit, second - 1, "trap: rune (3,8)", "phase 2");
+        reject(summit, summit.size(), "trap: oil (0,0)", "requires road");
         System.out.println("C2 PASS");
     }
 
@@ -291,12 +296,12 @@ public final class ClimbSimulation {
         check(horde.get(0), Form.GOBLIN, 14, 0, .8);
         List<SpawnGroup> summit = WaveGenerator.generate(10, 6, Act.SUMMIT, 1, true, new Random(1));
         List<Form> fixed = List.of(Form.DIRE_WOLF, Form.IMP, Form.RAIDER, Form.SHAMAN, Form.SHIELDBEARER,
-                Form.SNOW_STALKER, Form.MAGMA_BLOB, Form.WRAITH, Form.SHIELDBEARER, Form.WRAITH, Form.SHAMAN,
-                Form.IMP, Form.SPIRE_WARDEN);
+                Form.SNOW_STALKER, Form.SPIRE_WARDEN, Form.MAGMA_BLOB, Form.WRAITH, Form.SHIELDBEARER, Form.WRAITH, Form.SHAMAN,
+                Form.IMP, Form.ENVOY, Form.SPIRE_WARDEN);
         assert summit.stream().map(SpawnGroup::getType).toList().equals(fixed);
         assert summit.get(summit.size() - 1).getType() == Form.SPIRE_WARDEN;
         assert summit.stream().map(SpawnGroup::getCount).toList().equals(
-                List.of(20, 30, 16, 5, 6, 16, 9, 11, 6, 9, 8, 90, 1));
+                List.of(20, 30, 16, 5, 6, 16, 1, 9, 11, 6, 9, 8, 90, 7, 1));
         World world = new World(map, summit);
         world.startNextWave();
         world.update(GameConfig.STEP);

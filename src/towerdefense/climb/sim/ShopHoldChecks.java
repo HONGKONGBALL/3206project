@@ -73,17 +73,17 @@ public final class ShopHoldChecks {
         List<ShopMove> equivalents = new ArrayList<>();
         for (int x : new int[]{2, 10}) {
             Tower gun = levelThree(world, BALLISTA, x);
-            int site = BoardValue.site(gun);
+            int site = BoardValue.site(gun, world.getMap().cols());
             if (standard) {
                 Tower banner = levelThree(world, WAR_BANNER, x + 1);
-                int other = BoardValue.site(banner);
+                int other = BoardValue.site(banner, world.getMap().cols());
                 check(world.getTowerActions().fusionPartners(gun).contains(banner));
                 check(world.getTowerActions().fusionPartners(banner).contains(gun));
-                equivalents.add(new ShopMove(FUSE, BALLISTA, null, true, site, other, 60, 0));
-                equivalents.add(new ShopMove(FUSE, BALLISTA, null, true, other, site, 60, 0));
+                equivalents.add(new ShopMove(world.getMap().cols(), FUSE, BALLISTA, null, true, site, other, 60, 0));
+                equivalents.add(new ShopMove(world.getMap().cols(), FUSE, BALLISTA, null, true, other, site, 60, 0));
             } else {
                 check(world.getTowerActions().masteryLockReason(gun, Mastery.SIEGE_BOLT).isEmpty());
-                equivalents.add(new ShopMove(MASTER, BALLISTA, Mastery.SIEGE_BOLT, false, site, -1, Mastery.SIEGE_BOLT.getCost(), 0));
+                equivalents.add(new ShopMove(world.getMap().cols(), MASTER, BALLISTA, Mastery.SIEGE_BOLT, false, site, -1, Mastery.SIEGE_BOLT.getCost(), 0));
             }
         }
         String key = equivalents.get(0).holdKey();
@@ -122,7 +122,7 @@ public final class ShopHoldChecks {
 
     private static void checkHeld(ShopPolicy policy, List<ShopMove> moves, int wave, boolean held) {
         for (ShopMove move : moves) check(policy.held(move, 1, wave) == held);
-        ShopMove otherCarrier = new ShopMove(FUSE, TESLA_COIL, null, true, 0, 1, 60, 0);
+        ShopMove otherCarrier = new ShopMove(GameConfig.MAP_COLS, FUSE, TESLA_COIL, null, true, 0, 1, 60, 0);
         check(!policy.held(otherCarrier, 1, wave));
     }
 

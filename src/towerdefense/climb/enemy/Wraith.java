@@ -40,14 +40,14 @@ public final class Wraith extends ClimbEnemy {
 
     /** Draws the phased sprite with a shimmer before materialization. */
     @Override
-    public void render(Graphics2D graphics) {
+    public void render(Graphics2D graphics, int columns) {
         if (isTargetable()) {
-            super.render(graphics);
+            super.render(graphics, columns);
             return;
         }
         Graphics2D g = (Graphics2D) graphics.create();
         g.setComposite(AlphaComposite.SrcOver.derive(ClimbConfig.PHASE_ALPHA));
-        super.render(g);
+        super.render(g, columns);
         int frame = getWalkFrame();
         double left = (PERIOD - ageTicks() % PERIOD) * GameConfig.STEP;
         if (left <= ClimbConfig.SHIMMER_TIME + GameConfig.TIME_EPSILON) {

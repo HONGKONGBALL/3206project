@@ -11,6 +11,7 @@ import java.awt.Graphics2D;
 import java.util.function.Consumer;
 import towerdefense.climb.ClimbConfig;
 import towerdefense.core.World;
+import towerdefense.core.GameConfig;
 import towerdefense.effect.StatusEffect;
 import towerdefense.entity.Sprite;
 import towerdefense.entity.tower.Tower;
@@ -91,12 +92,17 @@ public abstract class Enemy extends WalkingEnemy {
     /** Draws the sprite and health bars. */
     @Override
     public void render(Graphics2D g) {
-        appearance.render(g, this, paintedScale());
+        render(g, GameConfig.MAP_COLS);
+    }
+
+    /** Draws the sprite and fits its bars to this battlefield. */
+    public void render(Graphics2D g, int columns) {
+        appearance.render(g, this, paintedScale(), columns);
     }
 
     /** Returns the current pose for drawing the body and its overlays. */
     public int getWalkFrame() {
-        return appearance.walkFrame(sprite);
+        return appearance.walkFrame(getSprite());
     }
 
     protected double paintedScale() {
@@ -127,7 +133,7 @@ public abstract class Enemy extends WalkingEnemy {
         if (kind == DamageKind.HIT && !status.isCorroded()) {
             amount = afterArmor(amount);
         }
-        double lost = health.hit(amount, kind, status, executeBelow);
+        double lost = health.hit(amount, kind, status, executeBelow, minimumHp());
         afterDamage();
         if (health.hp() == 0) {
             killer = source;
@@ -136,6 +142,8 @@ public abstract class Enemy extends WalkingEnemy {
         }
         return lost;
     }
+
+    protected double minimumHp() { return 0; }
 
     protected void afterDamage() {
     }

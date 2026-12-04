@@ -13,11 +13,20 @@ acts = [
     ("Cinderlands", ["lava_switchback", "caldera_fork"]),
     ("Summit", ["spire_gate"]),
 ]
+def opening_grid(name: str) -> list[str]:
+    lines = (Path("data/maps/climb") / (name + ".txt")).read_text().splitlines()
+    if lines[0].startswith("size:"):
+        rows = int(lines[0].split()[2])
+        return lines[1:1 + rows]
+    return lines[:12]
+
+
 print("act\tBallistaXY\tTeslaXY\tminimumCentres\tsummedCentres")
 for act, names in acts:
-    grids = [(Path("data/maps/climb") / (n + ".txt")).read_text().splitlines()[:12] for n in names]
-    free = [(x, y) for y in range(12) for x in range(20) if all(g[y][x] == "." for g in grids)]
-    roads = [[(x, y) for y in range(12) for x in range(20) if g[y][x] in "#SB"] for g in grids]
+    grids = [opening_grid(name) for name in names]
+    rows, cols = len(grids[0]), len(grids[0][0])
+    free = [(x, y) for y in range(rows) for x in range(cols) if all(g[y][x] == "." for g in grids)]
+    roads = [[(x, y) for y in range(rows) for x in range(cols) if g[y][x] in "#SB"] for g in grids]
 
     def rank(pair):
         counts = [sum((x-a)**2 + (y-b)**2 <= radius**2 for x, y in lane)

@@ -38,6 +38,16 @@ public enum CommandAction {
         if (!tower.hasTargetModes()) throw new InvalidActionException("This tower uses automatic targeting.");
         tower.cycleTargeting();
     }),
+    TRAP((world, commands, args) -> {
+        var cell = new java.awt.Point(number(args, 0), number(args, 1));
+        for (var trap : world.getMap().traps()) {
+            if (trap.contains(cell) && trap.cooldown() == 0 && world.getState() == GameState.WAVE) {
+                trap.fire(world);
+                return;
+            }
+        }
+        throw new InvalidActionException("Select a ready trap during combat.");
+    }),
     CALL((world, commands, args) -> {
         if (world.getState() != GameState.BUILD) throw new InvalidActionException("The wave has already started.");
         world.startNextWave();

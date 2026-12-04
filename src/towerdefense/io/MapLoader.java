@@ -3,16 +3,15 @@
  * Student ID:  TODO
  * Section:     TODO
  * Date:        2026-12-02
- * Description: Reads a fixed-size map and validates its walking lanes.
+ * Description: Reads map dimensions and validates each phase and its walking lanes.
  */
 package towerdefense.io;
 
 import java.awt.Point;
 import java.awt.image.BufferedImage;
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,27 +20,81 @@ import javax.imageio.ImageIO;
 import towerdefense.core.GameConfig;
 import towerdefense.exception.ConfigFormatException;
 import towerdefense.map.GameMap;
+import towerdefense.map.Trap;
 import towerdefense.map.PathRoute;
 import towerdefense.map.TileType;
 
 /** Validates terrain and route connectivity while retaining source line numbers. */
 public final class MapLoader {
     private final File file;
-    private final TileType[][] tiles = new TileType[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
+    private final TileType[][] tiles;
     private final List<Point> entrances = new ArrayList<>();
     private final List<PathRoute> routes = new ArrayList<>();
     private Point base;
+    private final int start;
 
-    private MapLoader(File file) {
+    private MapLoader(File file, int cols, int rows, int start) {
         this.file = file;
+        this.start = start;
+        tiles = new TileType[rows][cols];
     }
 
     /** Loads a climb map and requires the explicit lane declarations for this mode. */
     public static GameMap loadClimb(File file) throws IOException, ConfigFormatException {
-        MapLoader loader = new MapLoader(file);
-        loader.readTerrain();
-        if (loader.routes.isEmpty()) throw loader.error(GameConfig.MAP_ROWS, "Missing route: declaration.");
-        return new GameMap(loader.tiles, loader.routes);
+        List<String> lines = Files.readAllLines(file.toPath());
+        int start = 0, cols = GameConfig.MAP_COLS, rows = GameConfig.MAP_ROWS;
+        if (!lines.isEmpty() && lines.get(0).startsWith("size:")) {
+            String[] size = lines.get(0).substring(5).trim().split("\\s+");
+            if (size.length != 2) throw new ConfigFormatException(file.getName(), 1, "Expected size: cols rows.");
+            cols = positive(file, size[0], 1);
+            rows = positive(file, size[1], 1);
+            start++;
+            if (lines.size() - start < rows) throw new ConfigFormatException(file.getName(), lines.size() + 1, "Missing map row.");
+            if (lines.get(start).length() != cols) throw new ConfigFormatException(file.getName(), start + 1,
+                    "Expected " + cols + " columns.");
+        }
+        MapLoader first = new MapLoader(file, cols, rows, start);
+        int next = first.readTerrain(lines);
+        GameMap map = new GameMap(first.tiles, first.routes);
+        if (next < lines.size()) {
+            first.readSecondPhase(lines, next, map);
+        }
+        return map;
+    }
+
+    private void readSecondPhase(List<String> lines, int next, GameMap map) throws ConfigFormatException {
+        if (!lines.get(next).startsWith("phase:")) throw error(next - start, "Trap requires phase 2.");
+        int wave = positive(file, lines.get(next).substring(6).trim(), next + 1);
+        if (wave < 2) throw error(next - start, "Phase must follow the first wave.");
+        MapLoader second = new MapLoader(file, map.cols(), map.rows(), next + 1);
+        int end = second.readTerrain(lines);
+        List<Trap> traps = new ArrayList<>();
+        for (; end < lines.size(); end++) {
+            String line = lines.get(end);
+            int row = end - second.start;
+            if (!line.startsWith("trap:")) throw second.error(row, "Expected trap after routes.");
+            String[] words = line.substring(5).trim().split("\\s+");
+            if (words.length < 2 || !List.of("portcullis", "rune", "oil").contains(words[0]))
+                throw second.error(row, "Expected trap kind and cells.");
+            List<Point> cells = new ArrayList<>();
+            for (int i = 1; i < words.length; i++) {
+                Point cell = second.waypoint(words[i], row);
+                if (second.tiles[cell.y][cell.x] != TileType.PATH) throw second.error(row, "Trap requires road.");
+                cells.add(cell);
+            }
+            traps.add(new Trap(words[0], cells));
+        }
+        map.setSecondPhase(wave, new GameMap(second.tiles, second.routes, traps));
+    }
+
+    private static int positive(File file, String value, int line) throws ConfigFormatException {
+        try {
+            int number = Integer.parseInt(value);
+            if (number > 0) return number;
+        } catch (NumberFormatException ignored) {
+            // Report the source line below.
+        }
+        throw new ConfigFormatException(file.getName(), line, "Expected a positive integer.");
     }
 
     /** Loads the optional background and foreground paintings for a level. */
@@ -53,6 +106,8 @@ public final class MapLoader {
         if (background.exists()) {
             map.setBackground(readPainting(background, "background"));
         }
+        File second = new File(directory, stem + "_2.png");
+        if (map.phaseWave() > 0 && second.exists()) map.setSecondBackground(readPainting(second, "background"));
         if (foreground.exists()) {
             map.setForeground(readPainting(foreground, "foreground"));
         }
@@ -66,38 +121,29 @@ public final class MapLoader {
         return image;
     }
 
-    private void readTerrain() throws IOException, ConfigFormatException {
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            for (int row = 0; row < tiles.length; row++) {
-                String line = reader.readLine();
-                if (line == null) {
-                    throw error(row, "Missing map row.");
-                }
-                readRow(row, line);
-            }
-            if (entrances.isEmpty()) {
-                throw error(tiles.length - 1, "Missing entrance S.");
-            }
-            if (base == null) {
-                throw error(tiles.length - 1, "Missing base B.");
-            }
-            Set<List<Point>> lanes = new HashSet<>();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                int row = tiles.length + routes.size();
-                List<Point> path = readRoute(line, row);
-                if (!lanes.add(path)) throw error(row, "Duplicate lane.");
-                routes.add(new PathRoute(path));
-            }
+    private int readTerrain(List<String> lines) throws ConfigFormatException {
+        for (int row = 0; row < tiles.length; row++) {
+            if (start + row >= lines.size()) throw error(row, "Missing map row.");
+            readRow(row, lines.get(start + row));
         }
-        if (!routes.isEmpty()) {
-            checkCoverage();
+        if (entrances.isEmpty()) throw error(tiles.length - 1, "Missing entrance S.");
+        if (base == null) throw error(tiles.length - 1, "Missing base B.");
+        Set<List<Point>> lanes = new HashSet<>();
+        int next = start + tiles.length;
+        while (next < lines.size() && !lines.get(next).startsWith("phase:") && !lines.get(next).startsWith("trap:")) {
+            List<Point> path = readRoute(lines.get(next), next - start);
+            if (!lanes.add(path)) throw error(next - start, "Duplicate lane.");
+            routes.add(new PathRoute(path));
+            next++;
         }
+        if (routes.isEmpty()) throw error(tiles.length, "Missing route: declaration.");
+        checkCoverage();
+        return next;
     }
 
     private void readRow(int row, String line) throws ConfigFormatException {
-        if (line.length() != GameConfig.MAP_COLS) {
-            throw error(row, "Expected " + GameConfig.MAP_COLS + " columns.");
+        if (line.length() != tiles[row].length) {
+            throw error(row, "Expected " + tiles[row].length + " columns.");
         }
         for (int col = 0; col < line.length(); col++) {
             char symbol = line.charAt(col);
@@ -172,7 +218,7 @@ public final class MapLoader {
     }
 
     private void checkCoverage() throws ConfigFormatException {
-        boolean[][] covered = new boolean[GameConfig.MAP_ROWS][GameConfig.MAP_COLS];
+        boolean[][] covered = new boolean[tiles.length][tiles[0].length];
         for (PathRoute route : routes) {
             for (int i = 0; i < route.getTileCount(); i++) {
                 Point point = route.getTile(i);
@@ -190,6 +236,6 @@ public final class MapLoader {
     }
 
     private ConfigFormatException error(int row, String reason) {
-        return new ConfigFormatException(file.getName(), row + 1, reason);
+        return new ConfigFormatException(file.getName(), start + row + 1, reason);
     }
 }

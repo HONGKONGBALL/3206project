@@ -20,7 +20,7 @@ import towerdefense.entity.Sprite;
 import towerdefense.entity.fx.VisualEffect;
 
 /** Burning ground: scattered looping flames that light up one by one and die out one by one. */
-final class GroundFire extends VisualEffect {
+public final class GroundFire extends VisualEffect {
     private static final double PIXEL_SCALE = (double) GameConfig.SPRITE_PIXELS_PER_TILE / GameConfig.TILE_SIZE;
     private static final double FRAMES_PER_SECOND = 10;
     private static final int BIG_FLAMES = 3;
@@ -50,7 +50,8 @@ final class GroundFire extends VisualEffect {
     private final List<double[]> flames = new ArrayList<>();
     private final int[][] embers = new int[EMBERS][];
 
-    GroundFire(double x, double y, double radius, double duration) {
+    /** Creates a burning ground effect at the supplied tile centre. */
+    public GroundFire(double x, double y, double radius, double duration) {
         super(x, y, duration);
         this.duration = duration;
         Random random = new Random(Double.doubleToLongBits(x) * 31 + Double.doubleToLongBits(y));

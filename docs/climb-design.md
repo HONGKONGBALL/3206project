@@ -1,5 +1,7 @@
 # Tower Climb — design specification (v2.17)
 
+v2.18 replaces the summit with a two-phase 30 × 18 map: a sealed Warden breaks the outer wall, towers are refunded, and the inner citadel adds traps, seven envoys and an execution circle (§2.4).
+
 v2.17 staggers waves across the separate entrances of Old Crossroads, Spire Gate and Twin Passes. Caldera Fork retains lane rotation from its shared entrance. Players have unlimited preparation before wave 1 and earn early-call gold on later waves.
 
 v2.16 specifies weapon-clock and bolt-contact boundaries, the last-Blob clear check, shipping-map verification and the release runner’s paired verdicts.
@@ -29,7 +31,7 @@ Conventions: coordinates are `(col,row)` from the top-left, 20 × 12 tiles. Dist
 | 1–3 | I Greenwood | forest, stream, mill | 4, 4, 4 | floor 3, last wave: Elder Treant |
 | 4–6 | II Frostpass | snow, frozen lake, pines | 4, 5, 4 | floor 6, last wave: Frost Giant |
 | 7–9 | III Cinderlands | basalt, lava, ash | 5, 5, 4 | floor 9, last wave: Magma Colossus |
-| 10 | Summit: Spire Gate | dark stone causeway | 6 | last wave: Spire Warden |
+| 10 | Summit: Spire Gate | outer siege field, then the inner citadel (30 × 18, two phases) | 6 | wave 3: sealed Warden breaks the wall; wave 6: Warden with seven envoys |
 
 A run has 45 waves. Loop: **Difficulty → Doors → Battle → Spoils → Camp → Doors → …** Floor 10 has no spoils or camp: victory or defeat goes straight to the result screen. The camp before floor 10 is the last chance to spend shards.
 
@@ -60,7 +62,7 @@ Summit terminal fixtures (release candidate). Isolate Knight/Calm wave 6 on Spir
 
 ### 2.1 File contract
 
-A climb map file is a 12-line grid followed by at least one `route:` line, one per lane.
+A climb map defaults to a 20 × 12 grid. A leading `size: cols rows` sets the grid dimensions for both phases of Spire Gate. Each grid is followed by one `route:` line per lane.
 
 - Grid characters: `.` buildable, `X` blocked scenery, `#` road, `S` an entrance, `B` the base.
 - Each climb map has one `S` per distinct entrance, exactly one `B`, and `#` on every other route tile. Every `S` must start at least one listed route.
@@ -71,12 +73,7 @@ Route lines have indices 0…n−1 in file order. A boss always takes index 0. O
 
 ### 2.2 The seven maps
 
-The grids are in `data/maps/climb/`. The generator `docs/climb-maps-check.py` expands its own route and terrain literals, writes seven map files to its output directory and prints their figures. To verify the shipping files, run the following from the repository root. An empty diff verifies all seven files byte for byte, including their route lines.
-
-```sh
-map_check_dir=$(mktemp -d)
-python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$map_check_dir"
-```
+The playable grids and waypoints are in `data/maps/climb/`. From the repository root, compile the Java sources and run `java -ea -cp bin towerdefense.test.ClimbSimulation` to check route lengths and build-site coverage against the loaded maps. Summit figures below are in outer / inner order.
 
 *Near* counts buildable centres within 2.0 tiles of a road centre. For *Double*, list the indices of centres within 3.5 on each expanded lane, in travel order. Count a build tile once if two consecutive indices in any such list differ by at least 6 (at least five intervening centres are out of range), or if its range reaches an exclusive centre on each of at least two lanes. An exclusive centre belongs to only one lane. Road centres include entrances and the base. Every map has at least 45 near tiles and at least 10 double tiles.
 
@@ -88,7 +85,7 @@ python3 docs/climb-maps-check.py "$map_check_dir" && diff -qr data/maps/climb "$
 | Twin Passes | II | two approaches with a two-step shared finish at (17,5) | 26 / 27 | 87 | 87 | 16 | At range 3.5, 16 sites cover both exclusive approaches. Six are on the river islet (columns 8–10, rows 5–6). The other ten give alternatives along the banks and near the finish. |
 | Lava Switchback | III | tight zigzag | 34 | 77 | 66 | 11 | Short. Lava leaves small islands inside the bends; long-range and area towers are worth more than numbers. |
 | Caldera Fork | III | fork at (4,5), rejoin at (13,5) | 28 / 30 | 78 | 66 | 22 | On the twelve ridge sites (columns 6–11, rows 5–6), six cover both exclusive branches at 3.5. Sites (7,6) and (10,6) need √13. Only (8,5), (9,5), (8,6) and (9,6) need 4.0. |
-| Spire Gate | Summit | two lanes into a double-wide causeway (rows 5–6) | 23 / 24 | 102 | 77 | 44 | The shortest road. Build tiles line both sides of the causeway; there is no time to recover from a leak. |
+| Spire Gate | Summit | west, east and south approaches to the citadel across the top | 32 / 31 / 20 outer, 36 / 30 / 18 inner | 88 / 119 | 77 / 102 | 38 / 38 | 30 × 18 cells drawn at ⅔ scale (0.667). Towers are refunded in full when the wall falls, so the inner citadel is rebuilt from scratch. |
 
 The ten Twin Passes bank and finish sites are (4,4), (5,4), (6,4), (12,7), (13,7), (14,7), (15,4), (16,3), (16,4) and (16,7). On Caldera Fork, (6,5) is √5 tiles from each exclusive branch.
 
@@ -100,13 +97,25 @@ Routes (waypoints). Every route's last step turns into the castle gate, so the b
 - Twin Passes: top (0,2) (7,2) (7,4) (13,4) (13,2) (17,2) (17,5) (18,5) (18,4); bottom (0,9) (5,9) (5,7) (11,7) (11,9) (17,9) (17,5) (18,5) (18,4)
 - Lava Switchback: (0,6) (4,6) (4,3) (8,3) (8,8) (12,8) (12,4) (16,4) (16,7) (18,7) (18,6)
 - Caldera Fork: north (0,5) (4,5) (4,2) (13,2) (13,5) (16,5) (16,8) (18,8) (18,7); south (0,5) (4,5) (4,9) (13,9) (13,5) (16,5) (16,8) (18,8) (18,7)
-- Spire Gate: A (0,1) (6,1) (6,5) (19,5); B (0,10) (6,10) (6,6) (16,6) (16,5) (19,5)
+- Spire Gate, outer siege field (waves 1–3) — A west (0,8) (3,8) (3,15) (8,15) (8,10) (12,10) (12,8) (15,8) (15,5). B east (29,8) (26,8) (26,15) (21,15) (21,10) (18,10) (18,8) (15,8) (15,5). C south (15,17) (15,15) (11,15) (11,12) (15,12) (15,5).
+- Spire Gate, inner citadel (waves 4–6) — A west (0,14) (3,14) (3,7) (7,7) (7,13) (10,13) (10,8) (15,8) (15,5). B east (29,9) (26,9) (26,15) (19,15) (19,8) (15,8) (15,5). C south (15,17) (15,15) (12,15) (12,8) (15,8) (15,5).
 
 ### 2.3 Art
 
-Each map has a painted background (1600 × 960) in its biome's palette and an optional foreground layer. The painting is made from a guide image rendered from the map file, so scenery sits on the `X` tiles and open ground on the `.` tiles. The road is drawn by program from the routes and pasted over the painting. Export a tile mask with the painting, labelling each centre as buildable, scenery, road, entrance or base. The art checker must match all 240 cells to the map. At 800 × 480 the reviewer overlays the guide on the final composite, then hides it and checks that every entrance, road, base and build site can still be identified. Either failure sends the painting back. If a map's painting fails twice, that map uses the program-drawn biome tiles (ground texture, road, scenery sprites per blocked tile) that every map has by the end of 3 December.
+Each map has a painted background (1920 × 1152 planned for Spire Gate, 1600 × 960 for the other maps) in its biome's palette and an optional foreground layer. The painting is made from a guide image rendered from the map file, so scenery sits on the `X` tiles and open ground on the `.` tiles. The road is drawn by program from the routes and pasted over the painting. Export a tile mask with the painting, labelling each centre as buildable, scenery, road, entrance or base. The art checker must match every cell to its grid (540 per summit phase, 240 on each other map). At 800 × 480 the reviewer overlays the guide on the final composite, then hides it and checks that every entrance, road, base and build site can still be identified. Either failure sends the painting back. If a map's painting fails twice, that map uses the program-drawn biome tiles (ground texture, road, scenery sprites per blocked tile) that every map has by the end of 3 December.
 
 At 40 px per tile, show a reviewer one combat frame per biome, including the summit. Across the frames show shields up and down, solid and phased Wraiths, a Champion and a frozen tower. Include an overlapping enemy pair. Without a guide, the reviewer must identify each marked actor and its state correctly, including both members of the pair.
+
+### 2.4 The summit encounter (v2.18)
+
+The citadel spans the top of both 30 × 18 grids. On the outer siege field, the west, east and south approaches run 32, 31 and 20 steps. They meet at (15,8), cross the bridge at (15,6) and enter the gate at (15,5). At `phase: 4` the breaches and southern gatehouse open onto inner routes of 36, 30 and 18 steps. All three pass through (15,8). The execution-circle dais occupies columns 13–17 and rows 10–13 at the centre of the courtyard. Route A, the western approach, carries the Warden in both phases. The enlarged grid fits the 800 × 480 battlefield at ⅔ scale.
+
+1. **Outer siege field, waves 1–3.** The outer gate is shut (portcullis lowered). Wave 3 also sends the Spire Warden on route index 0 in its sealed state: it takes no damage, can be slowed, frozen and stunned, does not summon and shows ∞ in place of its HP bar. On the first step that ends with the Warden at most 2 route tiles from the gate it shatters every tower: each is refunded at 100 % of the gold spent on it (purchase, upgrades, mastery, fusion) through the ordinary sale path, and removed. The player may build again; anything built is refunded when the wall falls.
+2. **The wall falls.** When the Warden reaches the gate it cleaves the wall: no lives are lost and it leaves the board. On that step wave 3 ends: its remaining spawns are cancelled and every enemy still on the board is buried (no bounty, kill score, Tithe or lost lives), the wave is cleared and paid, any towers are refunded as above, and the map swaps to the inner citadel and its painting (`spire_gate_2.png`) before wave 4's countdown. The UI plays a 4.7 s cut-in while the game loop is held (raise, black, close-up cleave, white into the citadel); the simulation is not affected.
+3. **Inner citadel, waves 4–6.** Three traps are ready when the wall falls. The portcullis covers (3,9), (3,10) and (3,11) on the west breach. The rune covers (15,6), (15,7) and (15,8) on the shared road below the keep. Oil covers (26,11) and (26,12) on the east breach. Click a trap cell, or press Enter with the cursor on one, to fire it during combat; the trigger is a recorded command. Portcullis (25 s) and rune burst (30 s, 1.5-tile radius from its middle cell) kill regular enemies on their cells and take 30 % max HP from envoys. Oil (30 s) burns its cells for 6 s at 60 damage per second. Traps never touch the Warden or phased Wraiths.
+4. **Wave 6.** The Warden returns with seven envoys (700 HP, speed 0.45, armor 4, 30 gold, 2 lives) on route index 0, spawned 1.6 s apart from 0.5 s so the procession reads as seven distinct figures (each envoy has its own look). While any envoy is alive or still scheduled the Warden is sealed but keeps its summons and half-HP phase. When the last envoy is gone the seal breaks. At 10 % HP the execution circle holds the Warden for 1 s and kills it, which wins the run. A Warden reaching the citadel gate is defeat.
+
+Summit fixtures written for the earlier 20 × 12 Spire Gate (§§1, 4.3, 5.6, 11) keep their intent; their cells were moved to the new map in the checks themselves (see `docs/deviations.md`, 2026-12-04).
 
 ## 3. Enemies
 

@@ -25,16 +25,21 @@ import towerdefense.map.GameMap;
 /** Deterministic per-tick shot and Warden damage ledgers for the reference placements. */
 final class WardenPlacementChecks extends Modifier implements GameListener {
     private final List<String> ledger = new ArrayList<>();
-    private final int[] shots = new int[GameConfig.MAP_COLS];
-    private final double[] damage = new double[GameConfig.MAP_COLS];
+    private final int[] shots;
+    private final double[] damage;
     private Enemy warden;
     private int tick;
     private boolean checkpoint;
 
+    private WardenPlacementChecks(int cols) {
+        shots = new int[cols];
+        damage = new double[cols];
+    }
+
     static void run(GameMap gate) throws Exception {
         for (int lane = 0; lane < gate.getLanes().size(); lane++) {
-            WardenPlacementChecks first = new WardenPlacementChecks();
-            WardenPlacementChecks replay = new WardenPlacementChecks();
+            WardenPlacementChecks first = new WardenPlacementChecks(gate.cols());
+            WardenPlacementChecks replay = new WardenPlacementChecks(gate.cols());
             first.play(gate, lane, null);
             replay.play(gate, lane, null);
             assert first.ledger.equals(replay.ledger);
@@ -43,45 +48,49 @@ final class WardenPlacementChecks extends Modifier implements GameListener {
             assert first.tick == replay.tick;
             assert first.warden.getExactHp() == replay.warden.getExactHp();
             assert first.warden.getDistanceTravelled() == replay.warden.getDistanceTravelled();
-            assert first.shots[8] > 0 && first.shots[10] > 0;
+            assert first.shots[11] > 0 && first.shots[14] > 0;
             WeaponFixture.near(Arrays.stream(first.damage).sum(), first.warden.getExactMaxHp() - first.warden.getExactHp());
         }
         System.out.println("C90 PASS");
     }
 
     static void publish(GameMap gate, SummitEvidence evidence) throws Exception {
-        for (int lane = 0; lane < 2; lane++) {
-            WardenPlacementChecks fixture = new WardenPlacementChecks();
+        for (int lane = 0; lane < gate.getLanes().size(); lane++) {
+            WardenPlacementChecks fixture = new WardenPlacementChecks(gate.cols());
             StringWriter first = new StringWriter(), replay = new StringWriter();
             fixture.play(gate, lane, new PrintWriter(first));
-            new WardenPlacementChecks().play(gate, lane, new PrintWriter(replay));
+            new WardenPlacementChecks(gate.cols()).play(gate, lane, new PrintWriter(replay));
             if (!first.toString().equals(replay.toString())) throw new AssertionError("Placement replay " + lane);
             evidence.save("placement-" + lane, first.toString());
         }
     }
 
     private void play(GameMap gate, int lane, PrintWriter out) throws Exception {
-        World world = BalanceExampleChecks.summitKit(gate, this);
-        warden = SPIRE_WARDEN.spawn(gate.getLanes().get(lane), 10, 6, 1, 1);
+        GameMap finalPhase = gate.forBattle();
+        finalPhase.switchPhase();
+        World world = BalanceExampleChecks.summitKit(finalPhase, this);
+        warden = SPIRE_WARDEN.spawn(finalPhase.getLanes().get(lane), 10, 6, 1, 1);
         BattleLedger trace = out == null ? null : new BattleLedger(world, out);
         world.addListener(this);
         world.addEnemy(warden);
         world.startNextWave();
+        var route = warden.getRoute();
+        int corner = 1;
+        while (route.headingAt(corner) == route.headingAt(0)) corner++;
         while (world.getState() == GameState.WAVE && tick < 60 * 120) {
             double d = warden.getDistanceTravelled();
-            double x = warden.getX() - .5, y = warden.getY() - .5;
             world.update(GameConfig.STEP);
-            if (!checkpoint && d < 6 && warden.getDistanceTravelled() >= 6) {
-                // The entrance segment runs east. Split this recorded movement at its first turn.
-                double cornerX = x + (6 - d);
-                WeaponFixture.near(cornerX, 6);
-                WeaponFixture.near(y, lane == 0 ? 1 : 10);
-                WeaponFixture.near(warden.getX() - .5, cornerX);
-                double gap = Math.hypot(8 - cornerX, 4 - y);
-                WeaponFixture.near(gap, Math.sqrt(lane == 0 ? 13 : 40));
-                assert (gap <= world.getTowerAt(8,4).getRange()) == (lane == 0);
+            if (!checkpoint && d < corner && warden.getDistanceTravelled() >= corner) {
+                var turn = route.getTile(corner);
+                var position = route.positionAt(warden.getDistanceTravelled());
+                WeaponFixture.near(warden.getX(), position.x);
+                WeaponFixture.near(warden.getY(), position.y);
+                // Only the south stairway turns within range of the south Ballista.
+                double gap = turn.distance(13, 14);
+                WeaponFixture.near(gap, Math.sqrt(new int[]{100, 194, 5}[lane]));
+                assert (gap <= world.getTowerAt(13, 14).getRange()) == (lane == 2);
                 checkpoint = true;
-                String entry = "checkpoint lane=" + lane + " x=" + cornerX + " y=" + y + " distance=" + gap;
+                String entry = "checkpoint lane=" + lane + " x=" + turn.x + " y=" + turn.y + " distance=" + gap;
                 ledger.add(tick + " " + entry);
                 if (trace != null) trace.input(entry);
             }

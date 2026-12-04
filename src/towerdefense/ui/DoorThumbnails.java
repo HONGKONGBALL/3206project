@@ -39,7 +39,7 @@ final class DoorThumbnails {
         image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.scale(PREVIEW_SCALE, PREVIEW_SCALE);
+        g.scale(PREVIEW_SCALE * map.scale(), PREVIEW_SCALE * map.scale());
         map.render(g);
         map.renderForeground(g);
         g.dispose();

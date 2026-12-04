@@ -88,7 +88,8 @@ final class Version24RelicChecks {
         }
         world.startNextWave();
         for (int tick = 0; tick < 1002; tick++) advanceSummit(world);
-        ClimbTower gun = (ClimbTower) world.placeTower(BALLISTA, 7, 4);
+        // The Ballista covers the Warden as he reaches the west portcullis.
+        ClimbTower gun = (ClimbTower) world.placeTower(BALLISTA, 2, 9);
         assert gun.getCooldownTicks() == 66;
         for (int tick = 1002; tick < 1068; tick++) advanceSummit(world);
         assert !world.isSpawningFinished() && gun.getCooldownTicks() == 0;

@@ -7,6 +7,8 @@
  */
 package towerdefense.core;
 
+import towerdefense.climb.enemy.Envoy;
+import towerdefense.climb.enemy.SpireWarden;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +62,18 @@ final class WorldCombat {
 
     boolean wardenKilled() {
         return wardenKilled;
+    }
+
+    /** Reports, once, that the outer wall fell during the last step. */
+    boolean takeWallFall() {
+        return gates.takeWallFall();
+    }
+
+    /** Buries every enemy left on the board under the fallen wall: no bounty, score or lost lives. */
+    void collapseBoard() {
+        for (Enemy enemy : getEnemies()) enemy.markDead();
+        births.clear();
+        enemies.commit();
     }
 
     boolean wardenEscaped() {
@@ -146,7 +160,7 @@ final class WorldCombat {
             hitVariant++;
             addEffect(Burst.hit(enemy.getX(), enemy.getY()));
         }
-        double lost = enemy.takeDamage(amount, kind, source, world.getModifier().executionThreshold(enemy));
+        double lost = enemy.takeDamage(amount, kind, source, kind == DamageKind.TRAP ? 0 : world.getModifier().executionThreshold(enemy));
         if (kind == DamageKind.HIT) {
             addEffect(FloatingText.damage(enemy.getX(), enemy.getY(), (int) Math.ceil(lost), hitVariant));
         }
@@ -162,6 +176,7 @@ final class WorldCombat {
             for (Enemy other : getEnemies()) other.markDead();
             births.clear();
         }
+        envoyDeparted(enemy);
         deaths.addLast(enemy);
         if (!resolvingDeaths) {
             resolvingDeaths = true;
@@ -228,7 +243,16 @@ final class WorldCombat {
 
     /** Charges the escape cost and marks the enemy for removal. */
     void enemyEscaped(Enemy enemy) {
+        envoyDeparted(enemy);
         gates.cross(enemy);
+    }
+
+    private void envoyDeparted(Enemy enemy) {
+        if (enemy instanceof Envoy) {
+            for (Enemy other : getEnemies())
+                if (other instanceof SpireWarden warden && warden.sealed())
+                    warden.envoyDeparted(world);
+        }
     }
 
     void update(double dt) {
@@ -258,6 +282,7 @@ final class WorldCombat {
         for (Enemy enemy : getEnemies()) {
             enemy.applyPoison(world);
         }
+        for (var trap : world.getMap().traps()) trap.step(world);
         fire.update(world);
         for (Enemy enemy : getEnemies()) {
             if (enemy.isTargetable()) {

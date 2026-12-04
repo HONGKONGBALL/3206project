@@ -23,7 +23,7 @@ public final class ReferenceValues {
             int i = 0;
             for (boolean boss : new boolean[]{false, true}) {
                 for (Form form : Form.values()) {
-                    if (form != Form.BLOBLING && form.isBoss() == boss) indexed[form.ordinal()] = columns[i++];
+                    if (form != Form.BLOBLING && form != Form.ENVOY && form.isBoss() == boss) indexed[form.ordinal()] = columns[i++];
                 }
             }
             if (i != columns.length) throw new IllegalArgumentException("Invalid reference row.");

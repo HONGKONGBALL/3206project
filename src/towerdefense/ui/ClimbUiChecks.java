@@ -52,6 +52,12 @@ public final class ClimbUiChecks {
 
     private ClimbUiChecks() { }
 
+    /** Runs the standalone regression checks. */
+    public static void main(String[] args) throws Exception {
+        Sprite.loadAll(new File(GameConfig.SPRITE_DIR));
+        run();
+    }
+
     /** Dispatches actual map and choice bindings on the Swing event thread. */
     public static void run() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -67,6 +73,7 @@ public final class ClimbUiChecks {
                 previewTraversal();
                 previewLanes();
                 edgeBuilds();
+                trapInputs();
                 choices();
                 recordName();
             } catch (Exception e) {
@@ -220,42 +227,78 @@ public final class ClimbUiChecks {
         panel.getActionForKeyStroke(KeyStroke.getKeyStroke(stroke)).actionPerformed(new ActionEvent(panel, 0, stroke));
     }
 
+    private static void trapInputs() throws Exception {
+        GameMap map = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
+        var waiting = new SpawnGroup(4, Form.GOBLIN, 1, 0, 120, 10, false);
+        ClimbRun run = ClimbRun.standalone(Difficulty.KNIGHT, 0, 10, map, List.of(waiting), List.of());
+        World world = run.getWorld();
+        for (int wave = 1; wave <= 4; wave++) {
+            world.startNextWave();
+            world.update(GameConfig.STEP);
+        }
+        var side = new SidePanel(world, MusicPlayer.silent(new File("assets/music")), run);
+        var panel = new GamePanel(world, side, run);
+        // Click the west portcullis, then move the cursor to the rune below the keep.
+        double tile = map.tilePixels();
+        panel.dispatchEvent(new java.awt.event.MouseEvent(panel, java.awt.event.MouseEvent.MOUSE_PRESSED,
+                0, 0, (int) (3.5 * tile), (int) (9.5 * tile), 1, false, java.awt.event.MouseEvent.BUTTON1));
+        for (int col = 3; col < 15; col++) press(panel, KeyEvent.VK_RIGHT);
+        press(panel, KeyEvent.VK_UP);
+        press(panel, KeyEvent.VK_ENTER);
+        world.update(GameConfig.STEP);
+        var traps = run.getCommands().getHistory().stream()
+                .filter(record -> record.getAction() == towerdefense.climb.run.CommandAction.TRAP).toList();
+        assert traps.size() == 2 && traps.get(0).getArguments().equals(List.of("3", "9"));
+        assert traps.get(1).getArguments().equals(List.of("15", "8"));
+        side.removeNotify();
+    }
+
     private static void edgeBuilds() throws Exception {
         for (String name : List.of("mill_stream", "old_crossroads", "frozen_lake", "twin_passes",
                 "lava_switchback", "caldera_fork", "spire_gate")) {
             GameMap map = MapLoader.loadClimb(new File("data/maps/climb/" + name + ".txt"));
             World world = World.climb(map, List.of(), Modifier.NONE, 1, 20, false, SIX);
+            if (name.equals("spire_gate")) {
+                ClimbRun run = new ClimbRun(Difficulty.KNIGHT, 0);
+                SidePanel side = new SidePanel(world, MusicPlayer.silent(new File("assets/music")), run);
+                GamePanel panel = new GamePanel(world, side, run);
+                panel.dispatchEvent(new java.awt.event.MouseEvent(panel, java.awt.event.MouseEvent.MOUSE_PRESSED,
+                        0, 0, 400, 240, 1, false, java.awt.event.MouseEvent.BUTTON1));
+                // The panel centre falls on the south approach on the scaled summit map.
+                assert panel.cursorTile().equals(new Point(map.cols() / 2, map.rows() / 2));
+                side.removeNotify();
+            }
             synchronized (world) { checkCorners(world); }
         }
     }
 
     private static void checkCorners(World world) {
         BuildMenu menu = new BuildMenu(world);
-        for (int x : List.of(0, 19)) {
-            for (int y : List.of(0, 11)) {
+        for (int x : List.of(0, world.getMap().cols() - 1)) {
+            for (int y : List.of(0, world.getMap().rows() - 1)) {
                 Point corner = new Point(x, y);
-                checkOptions(menu, corner);
+                checkOptions(menu, corner, world.getMap().scale());
                 Point nearest = null;
                 double gap = Double.POSITIVE_INFINITY;
-                for (int row = 0; row < GameConfig.MAP_ROWS; row++) {
-                    for (int col = 0; col < GameConfig.MAP_COLS; col++) {
+                for (int row = 0; row < world.getMap().rows(); row++) {
+                    for (int col = 0; col < world.getMap().cols(); col++) {
                         if (world.canPlace(col, row) && corner.distanceSq(col, row) < gap) {
                             gap = corner.distanceSq(col, row);
                             nearest = new Point(col, row);
                         }
                     }
                 }
-                checkOptions(menu, nearest);
+                checkOptions(menu, nearest, world.getMap().scale());
             }
         }
     }
 
-    private static void checkOptions(BuildMenu menu, Point anchor) {
+    private static void checkOptions(BuildMenu menu, Point anchor, double scale) {
         menu.open(anchor);
         java.util.EnumSet<TowerType> seen = java.util.EnumSet.noneOf(TowerType.class);
         for (int y = 0; y < 480; y += 5) {
             for (int x = 0; x < 800; x += 5) {
-                TowerType choice = menu.optionAt(new Point(x, y));
+                TowerType choice = menu.optionAt(new Point((int) (x / scale), (int) (y / scale)));
                 if (choice != null) seen.add(choice);
             }
         }
@@ -263,6 +306,7 @@ public final class ClimbUiChecks {
         BufferedImage image = new BufferedImage(840, 520, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         g.translate(20, 20);
+        g.scale(scale, scale);
         menu.draw(g, 1000, null);
         g.dispose();
         for (int y = 0; y < 520; y++) for (int x = 0; x < 840; x++) {

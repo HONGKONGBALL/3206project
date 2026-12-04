@@ -51,6 +51,10 @@ public final class WaveGenerator {
                 groups.add(new SpawnGroup(wave, share.form(), share.count(budget), share.form().getInterval(),
                         ClimbConfig.GROUP_DELAY * k, floor, champions && k == 0));
             }
+            if (act == Act.SUMMIT && wave == 3)
+                groups.add(new SpawnGroup(wave, act.boss(), 1, 0, 0, floor, false));
+            if (act == Act.SUMMIT && wave == 6)
+                groups.add(new SpawnGroup(wave, ClimbConfig.Form.ENVOY, 7, 1.6, .5, floor, false));
             if (boss) {
                 groups.add(new SpawnGroup(wave, act.boss(), 1, 0, 0, floor, false));
             }

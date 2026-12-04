@@ -7,6 +7,7 @@
  */
 package towerdefense.entity.enemy;
 
+import towerdefense.climb.enemy.SpireWarden;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import towerdefense.climb.ClimbConfig;
@@ -55,7 +56,7 @@ final class EnemyAppearance {
     }
 
     /** Draws the facing sprite with a health bar above it. */
-    void render(Graphics2D g, Enemy enemy, double scale) {
+    void render(Graphics2D g, Enemy enemy, double scale, int columns) {
         Sprite sprite = enemy.getSprite();
         double heading = enemy.getHeading();
         boolean mirrored = enemy.isMirrored();
@@ -72,14 +73,20 @@ final class EnemyAppearance {
             sprite.drawTinted(g, enemy.getX(), enemy.getY(), heading, scale, Color.WHITE,
                     flashLeft / GameConfig.HIT_FLASH_TIME, mirrored, frame);
         }
-        drawHealthBar(g, enemy, scale);
+        if (enemy instanceof SpireWarden warden && warden.sealed()) {
+            int x = (int) (enemy.getX() * GameConfig.TILE_SIZE);
+            int y = (int) (enemy.getY() * GameConfig.TILE_SIZE);
+            g.setColor(new Color(208, 128, 255));
+            g.drawOval(x - 21, y - 21, 42, 42);
+            g.drawString("∞", x - 5, y - 22);
+        } else drawHealthBar(g, enemy, scale, columns);
     }
 
     private double trailingHp(double hp) {
         return hp + (trailStartHp - hp) * trailLeft / GameConfig.HP_TRAIL_TIME;
     }
 
-    private void drawHealthBar(Graphics2D g, Enemy enemy, double scale) {
+    private void drawHealthBar(Graphics2D g, Enemy enemy, double scale, int columns) {
         double hp = enemy.getExactHp();
         double maxHp = enemy.getExactMaxHp();
         int left = (int) Math.round(enemy.getX() * GameConfig.TILE_SIZE) - BAR_WIDTH / 2;
@@ -91,7 +98,7 @@ final class EnemyAppearance {
                 // At the north edge the bars share the sprite's rows. Use the open side of the lane.
                 int centre = left + BAR_WIDTH / 2;
                 int reach = enemy.getSprite().halfWidth(scale) + BAR_GAP;
-                int mapWidth = GameConfig.MAP_COLS * GameConfig.TILE_SIZE;
+                int mapWidth = columns * GameConfig.TILE_SIZE;
                 left = centre < mapWidth / 2 ? centre + reach : centre - reach - BAR_WIDTH;
                 top = minimum;
             }

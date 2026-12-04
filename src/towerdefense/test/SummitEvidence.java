@@ -52,7 +52,7 @@ final class SummitEvidence implements Closeable {
                 boss = detail.substring(0, detail.indexOf(' ') + 1);
             boolean checkpoint = detail.startsWith("checkpoint ") || detail.contains(" damageToWarden=");
             if (checkpoint || !boss.isEmpty() && detail.startsWith(boss) && events.contains(kind)) warden.write(row);
-            if (fixture.equals("summit-standalone") && (kind.equals("clear") || kind.equals("input")
+            if (fixture.equals("summit-standalone") && (kind.equals("clear") || kind.equals("sale") || kind.equals("input")
                     || kind.equals("result"))) cash.write(row);
         }
     }

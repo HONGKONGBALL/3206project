@@ -223,8 +223,8 @@ final class ReplayChecks {
     private static void buyOpening(ClimbRun run, World world) {
         List<Point> sites = new ArrayList<>();
         PathRoute lane = world.getMap().getRoute();
-        for (int row = 0; row < GameConfig.MAP_ROWS; row++)
-            for (int col = 0; col < GameConfig.MAP_COLS; col++)
+        for (int row = 0; row < world.getMap().rows(); row++)
+            for (int col = 0; col < world.getMap().cols(); col++)
                 if (world.canPlace(col, row)) sites.add(new Point(col, row));
         sites.sort((a, b) -> Integer.compare(coverage(lane, b), coverage(lane, a)));
         int count = Math.min(sites.size(), world.getPlayer().getGold() / TowerType.BALLISTA.getCost());

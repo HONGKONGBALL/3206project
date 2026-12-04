@@ -55,12 +55,12 @@ final class BuildMenu extends MapMenu<TowerType> {
         int span = (columns - 1) * SPACING;
         int height = ((options.size() - 1) / columns) * SPACING;
         int first = getTile().x * TILE + TILE / 2 - span / 2;
-        first = Math.max(MARGIN, Math.min(first, GameConfig.MAP_COLS * TILE - MARGIN - span));
+        first = Math.max(MARGIN, Math.min(first, world.getMap().cols() * TILE - MARGIN - span));
         int y = getTile().y * TILE - MARGIN - height;
         if (y < MARGIN) {
             y = (getTile().y + 1) * TILE + MARGIN;
         }
-        y = Math.max(MARGIN, Math.min(y, GameConfig.MAP_ROWS * TILE - MARGIN - height));
+        y = Math.max(MARGIN, Math.min(y, world.getMap().rows() * TILE - MARGIN - height));
         return new Point(first + index % columns * SPACING, y + index / columns * SPACING);
     }
 

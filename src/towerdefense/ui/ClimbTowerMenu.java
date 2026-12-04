@@ -81,8 +81,8 @@ final class ClimbTowerMenu extends MapMenu<ClimbTowerMenu.Action> {
     private Rectangle bounds(int row) {
         int tile = GameConfig.TILE_SIZE;
         int x = (getSelected().getCol() + 1) * tile;
-        if (x + WIDTH > GameConfig.MAP_COLS * tile) x -= WIDTH + tile;
-        int y = Math.min(getSelected().getRow() * tile, GameConfig.MAP_ROWS * tile - actions().size() * HEIGHT);
+        if (x + WIDTH > world.getMap().cols() * tile) x -= WIDTH + tile;
+        int y = Math.min(getSelected().getRow() * tile, world.getMap().rows() * tile - actions().size() * HEIGHT);
         return new Rectangle(x, y + row * HEIGHT, WIDTH, HEIGHT);
     }
 

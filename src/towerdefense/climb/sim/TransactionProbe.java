@@ -22,9 +22,10 @@ import towerdefense.entity.tower.TowerType;
 final class TransactionProbe {
     private static final Set<String> RELICS = Set.of("QUARTERMASTER", "SCRAP_DEALER", "APPRENTICE",
             "MASTER_SMITH", "EARLY_BIRD", "EMBER_PURSE");
-    private static final int[] BALLISTA_SITE = {132, 96, 134, 87};
-    private static final int[] RESERVE_SITE = {67, 155, 111, 89};
-    private static final int[] TESLA_SITE = {133, 95, 154, 88};
+    // The summit fusion pair overlooks the outer junction, with the reserve beside the Tesla.
+    private static final int[] BALLISTA_SITE = {132, 96, 134, 284};
+    private static final int[] RESERVE_SITE = {67, 155, 111, 313};
+    private static final int[] TESLA_SITE = {133, 95, 154, 314};
     private final String option;
     private boolean active;
     private int floor;
@@ -95,7 +96,7 @@ final class TransactionProbe {
         buy(prepare(world, TowerType.TESLA_COIL, RESERVE_SITE[act]), input, shop);
         int reserve = world.getBuildCost(TowerType.BALLISTA);
         for (int site : new int[]{RESERVE_SITE[act], TESLA_SITE[act], TESLA_SITE[act]}) {
-            Tower parent = world.getTowerAt(site % RoadFootprints.COLS, site / RoadFootprints.COLS);
+            Tower parent = world.getTowerAt(site % world.getMap().cols(), site / world.getMap().cols());
             ShopMove upgrade = prepare(world, parent.getType(), site);
             if (upgrade != null && upgrade.price() + reserve <= world.getPlayer().getGold()) buy(upgrade, input, shop);
         }
@@ -154,23 +155,23 @@ final class TransactionProbe {
         int act = RunConfig.act(floor).ordinal();
         int site = BALLISTA_SITE[act];
         if (option.equals("APPRENTICE")) {
-            return new ShopMove(CommandAction.MASTER, TowerType.BALLISTA, Mastery.SIEGE_BOLT,
+            return new ShopMove(world.getMap().cols(), CommandAction.MASTER, TowerType.BALLISTA, Mastery.SIEGE_BOLT,
                     false, site, -1, actions.getMasteryCost(Mastery.SIEGE_BOLT), 0);
         }
-        return new ShopMove(CommandAction.FUSE, TowerType.RAILGUN, null, false,
+        return new ShopMove(world.getMap().cols(), CommandAction.FUSE, TowerType.RAILGUN, null, false,
                 site, TESLA_SITE[act], actions.getFusionCost(), 0);
     }
 
     private static ShopMove prepare(World world, TowerType type, int site) {
-        Tower parent = world.getTowerAt(site % RoadFootprints.COLS, site / RoadFootprints.COLS);
+        Tower parent = world.getTowerAt(site % world.getMap().cols(), site / world.getMap().cols());
         if (parent == null) return build(world, type, site);
         if (parent.getType() != type) throw new IllegalStateException("Registered parent site occupied.");
-        return parent.isMaxLevel() ? null : new ShopMove(CommandAction.UPGRADE, type, null, false,
+        return parent.isMaxLevel() ? null : new ShopMove(world.getMap().cols(), CommandAction.UPGRADE, type, null, false,
                 site, -1, parent.getUpgradeCost(), 0, parent.getLevel() + 1);
     }
 
     private static ShopMove build(World world, TowerType type, int site) {
-        return new ShopMove(CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
+        return new ShopMove(world.getMap().cols(), CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
     }
 
     private boolean redeploy(World world, BoardValue board, ShopPolicy.Input input, ShopPolicy shop) {
@@ -178,14 +179,14 @@ final class TransactionProbe {
         for (Tower t : world.getTowers()) {
             if (!t.getType().isClimbBase() || !t.aimsAtTargets() || t.getLevel() != 1
                     || world.getTowerActions().getPaid(t) != t.getType().getCost()) continue;
-            if (sell == null || BoardValue.site(t) < BoardValue.site(sell)) sell = t;
+            if (sell == null || BoardValue.site(t, world.getMap().cols()) < BoardValue.site(sell, world.getMap().cols())) sell = t;
         }
         if (sell == null) return false;
         TowerType type = sell.getType();
         int site = -1;
         int roads = -1;
-        for (int i = 0; i < RoadFootprints.COLS * RoadFootprints.ROWS; i++) {
-            if (!world.canPlace(i % RoadFootprints.COLS, i / RoadFootprints.COLS)) continue;
+        for (int i = 0; i < world.getMap().cols() * world.getMap().rows(); i++) {
+            if (!world.canPlace(i % world.getMap().cols(), i / world.getMap().cols())) continue;
             int count = board.buildCount(type, i, -1);
             if (count > roads) {
                 site = i;
@@ -193,7 +194,7 @@ final class TransactionProbe {
             }
         }
         if (site < 0) return false;
-        ShopMove replacement = new ShopMove(CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
+        ShopMove replacement = new ShopMove(world.getMap().cols(), CommandAction.BUILD, type, null, false, site, -1, world.getBuildCost(type), 0);
         int refund = world.getTowerActions().getRefund(sell);
         boolean funded = world.getPlayer().getGold() + refund >= replacement.price();
         record(funded, "SELL " + sell.getCol() + "," + sell.getRow() + " " + replacement.identity(), (funded ? "sell " : "hold sale ") + sell.getCol() + "," + sell.getRow()

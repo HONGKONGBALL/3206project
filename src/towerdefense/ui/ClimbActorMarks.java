@@ -22,8 +22,8 @@ final class ClimbActorMarks {
 
     private ClimbActorMarks() { }
 
-    static void draw(Graphics2D g, Enemy enemy) {
-        enemy.render(g);
+    static void draw(Graphics2D g, Enemy enemy, int columns) {
+        enemy.render(g, columns);
         int x = (int) Math.round(enemy.getX() * GameConfig.TILE_SIZE);
         int y = (int) Math.round(enemy.getY() * GameConfig.TILE_SIZE);
         if (enemy.isChampion()) crown(g, x, y - GameConfig.TILE_SIZE / 3);

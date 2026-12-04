@@ -37,6 +37,14 @@ final class ClimbEnemyPaintChecks {
             double scale = form == Form.BLOBLING ? ClimbConfig.BLOBLING_SCALE : 1;
             checkPainting(enemy, true, scale);
         }
+        java.util.Set<Object> looks = new java.util.HashSet<>();
+        for (int place = 0; place < 7; place++) {
+            var envoy = (towerdefense.climb.enemy.Envoy) Form.ENVOY.spawn(west, 1, 1, 1, 1);
+            envoy.assignLook(place);
+            looks.add(envoy.getSprite());
+            checkPainting(envoy, true, 1);
+        }
+        assert looks.size() == 7 : "The seven envoys must each have their own look";
         Enemy champion = Form.SHIELDBEARER.spawn(west, 1, 1, 1, 1);
         champion.makeChampion();
         checkPainting(champion, true, ClimbConfig.CHAMPION_SCALE);

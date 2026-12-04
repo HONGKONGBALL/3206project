@@ -7,6 +7,8 @@
  */
 package towerdefense.ui;
 
+import towerdefense.climb.enemy.SpireWarden;
+import towerdefense.climb.enemy.Envoy;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -28,6 +30,7 @@ final class BattlePainter {
     private final Ambience ambience;
     private final RouteHint routeHint;
     private final ScreenFeedback feedback;
+    private final WallBreach breach;
     private final World world;
     private final LongSupplier clock;
     private final BuildMenu menu;
@@ -40,12 +43,23 @@ final class BattlePainter {
         ambience = new Ambience(clock);
         routeHint = new RouteHint(clock);
         feedback = new ScreenFeedback(clock);
+        breach = new WallBreach(clock, world);
         this.world = world;
         this.menu = menu;
         this.towerMenu = towerMenu;
         synchronized (world) {
             world.addListener(feedback);
+            world.addListener(breach);
         }
+    }
+
+    /** Lets the wall-breach cut-in hold the game loop while it plays. */
+    void holdWith(java.util.function.LongConsumer hold) {
+        breach.holdWith(hold);
+    }
+
+    WallBreach breach() {
+        return breach;
     }
 
     void reject(Point tile) {
@@ -59,21 +73,55 @@ final class BattlePainter {
         synchronized (world) {
             AffineTransform original = g.getTransform();
             feedback.applyShake(g);
+            breach.applyShake(g);
             world.getMap().render(g);
-            if (world.getState() == GameState.BUILD && world.getCurrentWave() == 0) {
+            if (world.getState() == GameState.BUILD && (world.getCurrentWave() == 0
+                    || world.getCurrentWave() + 1 == world.getMap().phaseWave())) {
                 routeHint.draw(g, world.getMap());
             }
+            for (var trap : world.getMap().traps()) trap.draw(g, clock.getAsLong());
+            breach.drawUnder(g, world.getMap());
             renderAll(g, world.getTowers());
-            for (Enemy enemy : world.getEnemies()) ClimbActorMarks.draw(g, enemy);
+            drawSeal(g);
+            for (Enemy enemy : world.getEnemies()) ClimbActorMarks.draw(g, enemy, world.getMap().cols());
             world.getMap().renderForeground(g);
             renderAll(g, world.getProjectiles());
             renderAll(g, world.getEffects());
-            ambience.draw(g, GameConfig.MAP_COLS * GameConfig.TILE_SIZE,
-                    GameConfig.MAP_ROWS * GameConfig.TILE_SIZE);
+            ambience.draw(g, world.getMap().cols() * GameConfig.TILE_SIZE,
+                    world.getMap().rows() * GameConfig.TILE_SIZE);
+            breach.drawOver(g, world.getMap(), world.getMap().cols() * GameConfig.TILE_SIZE,
+                    world.getMap().rows() * GameConfig.TILE_SIZE);
             g.setTransform(original);
-            feedback.drawFlash(g, panel.getWidth(), panel.getHeight());
+            feedback.drawFlash(g, (int) (panel.getWidth() / world.getMap().scale()),
+                    (int) (panel.getHeight() / world.getMap().scale()));
             drawBuildControls(g, pointer);
-            drawStateOverlay(g, panel);
+        }
+    }
+
+    private void drawSeal(Graphics2D g) {
+        if (world.getMap().traps().isEmpty()) return;
+        int size = GameConfig.TILE_SIZE;
+        // The painted sigil on the courtyard dais (columns 13–17, rows 10–13) is centred at tile (15.5, 11.4).
+        int centerX = (int) (15.5 * size);
+        int centerY = (int) (11.4 * size);
+        g.setColor(new Color(186, 109, 244));
+        g.drawOval(centerX - size / 2, centerY - size / 2, size, size);
+        for (Enemy enemy : world.getEnemies()) {
+            if (!(enemy instanceof SpireWarden warden)) continue;
+            int x = (int) (warden.getX() * size), y = (int) (warden.getY() * size);
+            g.setColor(new Color(200, 110, 255));
+            if (warden.executing()) {
+                g.fillOval(centerX - size / 2, centerY - size / 2, size, size);
+                var beam = (Graphics2D) g.create();
+                beam.setStroke(new java.awt.BasicStroke(5));
+                beam.drawLine(centerX, centerY, x, y);
+                beam.dispose();
+                g.setColor(Color.WHITE);
+                g.drawLine(centerX, centerY, x, y);
+            }
+            for (Enemy escort : world.getEnemies())
+                if (escort instanceof Envoy && escort.isAlive())
+                    g.drawLine((int) (escort.getX() * size), (int) (escort.getY() * size), x, y);
         }
     }
 
@@ -113,7 +161,7 @@ final class BattlePainter {
         towerMenu.draw(g, pointer);
     }
 
-    private void drawStateOverlay(Graphics2D g, JPanel panel) {
+    void drawStateOverlay(Graphics2D g, JPanel panel) {
         GameState state = world.getState();
         if (state == GameState.BUILD || state == GameState.WAVE) {
             return;

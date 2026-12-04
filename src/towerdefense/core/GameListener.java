@@ -27,6 +27,9 @@ public interface GameListener {
     default void onEnemyDamaged(Enemy enemy, Tower source, double hpLost) {
     }
 
+    /** Reports a tower sale after crediting the wallet. */
+    default void onTowerSold(Tower tower, int refund) { }
+
     /** Called when a shell explodes at the given map position. */
     void onBlast(double x, double y);
 
@@ -35,6 +38,12 @@ public interface GameListener {
 
     /** Called after the enemy reaches the base and costs lives. */
     void onEnemyEscaped(Enemy enemy);
+
+    /** Reports that the sealed Warden broke the summit's outer wall; costs no lives. */
+    default void onWallBroken(Enemy warden) { }
+
+    /** Reports that the sealed Warden is shattering every tower near the outer gate, just before their refund. */
+    default void onTowersShattered(Enemy warden) { }
 
     /** Called after the wave rewards have been paid. */
     void onWaveCleared(int wave);

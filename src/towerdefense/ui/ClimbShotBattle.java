@@ -118,7 +118,7 @@ final class ClimbShotBattle {
     }
 
     private void click(Point tile) {
-        int size = GameConfig.TILE_SIZE;
+        double size = original.getMap().tilePixels();
         Point pixel = new Point((int) ((tile.x + 0.5) * size), (int) ((tile.y + 0.5) * size));
         panel.pointer(pixel);
         panel.handlePress(new MouseEvent(panel, MouseEvent.MOUSE_PRESSED, 0L, 0, pixel.x, pixel.y,

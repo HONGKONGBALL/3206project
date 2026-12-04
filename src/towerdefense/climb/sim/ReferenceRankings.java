@@ -22,7 +22,8 @@ final class ReferenceRankings {
     /** Writes both groups of measured column contributions and the prescribed fixture checks. */
     public static void main(String[] args) throws Exception {
         RoadFootprints road = new RoadFootprints(MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt")));
-        int footprint = road.count(4 * RoadFootprints.COLS + 8, -1, 0, TowerType.BALLISTA.stats().range(3));
+        // The Ballista east of the south stairway reproduces the 17-cell ranking footprint.
+        int footprint = road.count(9 * road.cols + 16, -1, 0, TowerType.BALLISTA.stats().range(3));
         if (footprint != 17) throw new AssertionError("Unexpected Spire Gate footprint.");
         try (PrintWriter out = new PrintWriter(new File(args[0]), StandardCharsets.UTF_8)) {
             out.println("fixture\twave\tmastery\troadCount\timpGain\timpWeight\twardenGain\twardenWeight\tweightedGain\tgold\tgainPerGold\torder");

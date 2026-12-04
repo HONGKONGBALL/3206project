@@ -7,6 +7,7 @@
  */
 package towerdefense.core;
 
+import towerdefense.climb.enemy.SpireWarden;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -78,6 +79,12 @@ public final class WaveManager {
                 while (spawned[i] < group.getCount() && tick >= dueTicks[i]) {
                     Enemy enemy = factory.create(group, spawned[i]++, groupIndex);
                     if (group.getType() == Form.IMP) scheduledImps.add(enemy);
+                    if (enemy instanceof SpireWarden warden && world.getMap().phaseWave() > 0
+                            && (currentWave == 3 || currentWave == 6)) {
+                        int escorts = getGroups(currentWave).stream().filter(g -> g.getType() == Form.ENVOY)
+                                .mapToInt(SpawnGroup::getCount).sum();
+                        warden.startEncounter(currentWave == 3, escorts);
+                    }
                     world.addEnemy(enemy);
                     if (spawned[i] < group.getCount()) {
                         dueTicks[i] = group.dueTick(spawned[i]);

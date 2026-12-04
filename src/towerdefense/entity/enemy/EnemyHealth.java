@@ -34,9 +34,9 @@ final class EnemyHealth {
         }
     }
 
-    double hit(double amount, DamageKind kind, EnemyStatus status, double executeBelow) {
-        amount *= 1 + status.vulnerability();
-        if (kind != DamageKind.POISON && capacity > 0) {
+    double hit(double amount, DamageKind kind, EnemyStatus status, double executeBelow, double minimumHp) {
+        if (kind != DamageKind.TRAP) amount *= 1 + status.vulnerability();
+        if (kind != DamageKind.POISON && kind != DamageKind.TRAP && capacity > 0) {
             double absorbed = Math.min(shield, amount);
             shield -= absorbed;
             amount -= absorbed;
@@ -49,6 +49,7 @@ final class EnemyHealth {
         if (hp < maximum * executeBelow) {
             hp = 0;
         }
+        hp = Math.max(minimumHp, hp);
         return before - hp;
     }
 

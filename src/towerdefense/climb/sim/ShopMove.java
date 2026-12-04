@@ -16,19 +16,21 @@ final class ShopMove {
     private final TowerType type;
     private final Mastery mastery;
     private final boolean standard;
+    private final int cols;
     private final int site;
     private final int partner;
     private final int cost;
     private final double gain;
     private final int level;
 
-    ShopMove(CommandAction action, TowerType type, Mastery mastery, boolean standard,
+    ShopMove(int cols, CommandAction action, TowerType type, Mastery mastery, boolean standard,
              int site, int partner, int cost, double gain) {
-        this(action, type, mastery, standard, site, partner, cost, gain, 0);
+        this(cols, action, type, mastery, standard, site, partner, cost, gain, 0);
     }
 
-    ShopMove(CommandAction action, TowerType type, Mastery mastery, boolean standard,
+    ShopMove(int cols, CommandAction action, TowerType type, Mastery mastery, boolean standard,
              int site, int partner, int cost, double gain, int level) {
+        this.cols = cols;
         this.level = level;
         this.action = action;
         this.type = type;
@@ -81,19 +83,19 @@ final class ShopMove {
     }
 
     void apply(ShopPolicy.Input input) {
-        String x = Integer.toString(site % RoadFootprints.COLS);
-        String y = Integer.toString(site / RoadFootprints.COLS);
+        String x = Integer.toString(site % cols);
+        String y = Integer.toString(site / cols);
         if (build()) input.apply(action, type.name(), x, y);
         else if (action == CommandAction.MASTER) input.apply(action, x, y, mastery.name());
         else if (action == CommandAction.FUSE) {
-            input.apply(action, x, y, Integer.toString(partner % RoadFootprints.COLS),
-                    Integer.toString(partner / RoadFootprints.COLS));
+            input.apply(action, x, y, Integer.toString(partner % cols),
+                    Integer.toString(partner / cols));
         } else input.apply(action, x, y);
     }
 
     String identity() {
-        String pair = partner < 0 ? "" : " partner=" + partner % RoadFootprints.COLS + "," + partner / RoadFootprints.COLS;
-        return action.name() + " " + holdKey() + " at=" + site % RoadFootprints.COLS + "," + site / RoadFootprints.COLS
+        String pair = partner < 0 ? "" : " partner=" + partner % cols + "," + partner / cols;
+        return action.name() + " " + holdKey() + " at=" + site % cols + "," + site / cols
                 + pair;
     }
     String description() { return identity() + " gold=" + cost; }

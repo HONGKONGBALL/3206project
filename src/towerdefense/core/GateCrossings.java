@@ -7,6 +7,7 @@
  */
 package towerdefense.core;
 
+import towerdefense.climb.enemy.SpireWarden;
 import java.util.ArrayList;
 import java.util.List;
 import towerdefense.entity.enemy.Enemy;
@@ -20,6 +21,7 @@ final class GateCrossings {
     private final List<Enemy> crossing = new ArrayList<>();
     private boolean collecting;
     private boolean bossEscaped;
+    private boolean wallFallen;
 
     GateCrossings(World world, List<GameListener> listeners) {
         this.world = world;
@@ -55,6 +57,12 @@ final class GateCrossings {
         Player player = world.getPlayer();
         enemy.markDead();
         world.addEffect(Burst.baseHit(enemy.getX(), enemy.getY()));
+        if (enemy instanceof SpireWarden warden && warden.breaksWall()) {
+            world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, 5, "The Warden smashes the wall!"));
+            wallFallen = true;
+            for (GameListener listener : listeners) listener.onWallBroken(enemy);
+            return;
+        }
         if (endsRun(enemy)) {
             int remaining = player.getLives();
             player.loseLives(remaining);
@@ -73,7 +81,15 @@ final class GateCrossings {
 
     /** A boss at the gate ends the climb outright: all lives go and Second Wind cannot save the run. */
     private boolean endsRun(Enemy enemy) {
-        return world.isClimbBattle() && (enemy.isBoss() || enemy.endsRunAtGate());
+        return !(enemy instanceof SpireWarden warden && warden.breaksWall())
+                && world.isClimbBattle() && (enemy.isBoss() || enemy.endsRunAtGate());
+    }
+
+    /** Reports, once, that the sealed Warden broke the outer wall during the last step. */
+    boolean takeWallFall() {
+        boolean fallen = wallFallen;
+        wallFallen = false;
+        return fallen;
     }
 
     boolean wardenEscaped() {

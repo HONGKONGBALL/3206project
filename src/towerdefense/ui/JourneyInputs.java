@@ -21,7 +21,6 @@ import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import towerdefense.climb.run.CommandRecord;
 import towerdefense.climb.tower.Mastery;
-import towerdefense.core.GameConfig;
 import towerdefense.core.World;
 import towerdefense.entity.tower.TowerType;
 
@@ -82,10 +81,10 @@ final class JourneyInputs {
         }
     }
 
-    private static void tile(GamePanel map, List<String> args, int field) {
-        int size = GameConfig.TILE_SIZE;
-        int x = Integer.parseInt(args.get(field)) * size + size / 2;
-        int y = Integer.parseInt(args.get(field + 1)) * size + size / 2;
+    private static void tile(GamePanel map, World world, List<String> args, int field) {
+        double size = world.getMap().tilePixels();
+        int x = (int) ((Integer.parseInt(args.get(field)) + 0.5) * size);
+        int y = (int) ((Integer.parseInt(args.get(field + 1)) + 0.5) * size);
         click(map, x, y, MouseEvent.BUTTON1);
     }
 
@@ -95,22 +94,22 @@ final class JourneyInputs {
         click(map, 0, 0, MouseEvent.BUTTON3);
         switch (command.getAction()) {
             case BUILD -> {
-                tile(map, args, 1);
+                tile(map, world, args, 1);
                 int slot = world.getBuildTypes().indexOf(TowerType.valueOf(args.get(0)));
                 if (slot < 0) throw new IllegalStateException("Tower blueprint unavailable.");
                 key(map, KeyEvent.VK_1 + slot);
             }
-            case UPGRADE -> { tile(map, args, 0); key(map, KeyEvent.VK_U); }
+            case UPGRADE -> { tile(map, world, args, 0); key(map, KeyEvent.VK_U); }
             case MASTER -> {
-                tile(map, args, 0);
+                tile(map, world, args, 0);
                 int slot = world.getTowerActions().masteryChoices(map.getSelectedTower()).indexOf(Mastery.valueOf(args.get(2)));
                 if (slot < 0) throw new IllegalStateException("Mastery unavailable.");
                 key(map, slot == 0 ? KeyEvent.VK_Q : KeyEvent.VK_E);
             }
             case FUSE -> {
-                tile(map, args, 0);
+                tile(map, world, args, 0);
                 key(map, KeyEvent.VK_M);
-                tile(map, args, 2);
+                tile(map, world, args, 2);
                 key(map, KeyEvent.VK_ENTER);
             }
             case CALL -> key(map, KeyEvent.VK_SPACE);

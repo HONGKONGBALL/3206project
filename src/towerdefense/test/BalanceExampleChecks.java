@@ -105,8 +105,8 @@ final class BalanceExampleChecks {
     }
 
     private static void summitGold() {
-        int[][] counts = {{20, 30}, {16, 5}, {6, 16}, {9, 11}, {6, 9, 8}, {90, 1}};
-        int[] bounties = {120, 141, 180, 218, 246, 180};
+        int[][] counts = {{20, 30}, {16, 5}, {6, 16, 1}, {9, 11}, {6, 9, 8}, {90, 7, 1}};
+        int[] bounties = {120, 141, 180, 218, 246, 390};
         List<SpawnGroup> groups = WaveGenerator.generate(10, 6, Act.SUMMIT, 1, false, new Random(0));
         int total = 0, clear = 0;
         for (int wave = 1; wave <= 6; wave++) {
@@ -140,21 +140,22 @@ final class BalanceExampleChecks {
         int funds = 1615 - world.getPlayer().getGold();
         if (funds >= 0) world.getPlayer().earn(funds);
         else world.getPlayer().spend(-funds);
-        for (int column : List.of(8, 10)) {
-            Tower a = max(world, BALLISTA, column, 4);
-            Tower b = max(world, TESLA_COIL, 9, 4);
+        // Both rails cover the inner junction. The other three towers have distinct ledger columns.
+        for (int column : List.of(11, 14)) {
+            Tower a = max(world, BALLISTA, column, 9);
+            Tower b = column == 11 ? max(world, TESLA_COIL, 11, 10) : max(world, TESLA_COIL, 15, 9);
             Tower rail = world.fuseTowers(a, b);
             assert world.getTowerActions().getPaid(rail) == 465;
         }
-        Tower beacon = max(world, CHILL_BEACON, 7, 4);
+        Tower beacon = max(world, CHILL_BEACON, 16, 9);
         world.masterTower(beacon, Mastery.BRITTLE);
         int beaconInvestment = CHILL_BEACON.getCost() + CHILL_BEACON.stats().upgrade(1)
                 + CHILL_BEACON.stats().upgrade(2) + Mastery.BRITTLE.getCost();
         assert world.getTowerActions().getPaid(beacon) == beaconInvestment;
-        Tower venom = max(world, VENOM_SPIRE, 11, 4);
+        Tower venom = max(world, VENOM_SPIRE, 9, 8);
         int venomInvestment = VENOM_SPIRE.getCost() + VENOM_SPIRE.stats().upgrade(1) + VENOM_SPIRE.stats().upgrade(2);
         assert world.getTowerActions().getPaid(venom) == venomInvestment;
-        world.placeTower(BALLISTA, 12, 3);
+        world.placeTower(BALLISTA, 13, 14);
         assert world.getPlayer().getGold() == 1615 - 930 - beaconInvestment - venomInvestment - 60;
         return world;
     }

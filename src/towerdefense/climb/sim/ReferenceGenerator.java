@@ -26,7 +26,7 @@ public final class ReferenceGenerator {
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalArgumentException("Cannot create output directory.");
         List<Form> columns = new ArrayList<>();
         for (boolean boss : new boolean[]{false, true}) {
-            for (Form f : Form.values()) if (f != Form.BLOBLING && f.isBoss() == boss) columns.add(f);
+            for (Form f : Form.values()) if (f != Form.BLOBLING && f != Form.ENVOY && f.isBoss() == boss) columns.add(f);
         }
         try (PrintWriter tsv = writer(dir, "reference.tsv");
              PrintWriter java = writer(dir, "FrozenTable.java");

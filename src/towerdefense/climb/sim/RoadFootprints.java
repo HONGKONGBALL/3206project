@@ -13,20 +13,25 @@ import towerdefense.climb.tower.ClimbTowerConfig;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import towerdefense.core.GameConfig;
 import towerdefense.map.GameMap;
 import towerdefense.map.PathRoute;
 
 final class RoadFootprints {
-    static final int COLS = GameConfig.MAP_COLS;
-    static final int ROWS = GameConfig.MAP_ROWS;
+    final PathRoute route;
+    final int cols;
+    final int rows;
     private final double[][][] distances;
-    private final int[][] roadOrder = new int[ROWS * COLS][];
-    private final int[][] neighbours = new int[ROWS * COLS][];
+    private final int[][] roadOrder;
+    private final int[][] neighbours;
 
     RoadFootprints(GameMap map) {
+        route = map.getRoute();
+        cols = map.cols();
+        rows = map.rows();
+        roadOrder = new int[rows * cols][];
+        neighbours = new int[rows * cols][];
         int lanes = map.getLanes().size();
-        distances = new double[lanes + 1][ROWS * COLS][];
+        distances = new double[lanes + 1][rows * cols][];
         Set<Point> all = new HashSet<>();
         for (int i = 0; i < lanes; i++) {
             Set<Point> centres = new HashSet<>();
@@ -39,15 +44,15 @@ final class RoadFootprints {
         for (int site = 0; site < roadOrder.length; site++) {
             final int from = site;
             roadOrder[site] = all.stream().sorted(java.util.Comparator.comparingDouble(
-                    p -> Math.hypot(p.x - from % COLS, p.y - from / COLS)))
-                    .mapToInt(p -> p.y * COLS + p.x).toArray();
+                    p -> Math.hypot(p.x - from % cols, p.y - from / cols)))
+                    .mapToInt(p -> p.y * cols + p.x).toArray();
         }
         for (int site = 0; site < neighbours.length; site++) {
             int[] adjacent = new int[8];
             int size = 0;
-            for (int y = Math.max(0, site / COLS - 1); y <= Math.min(ROWS - 1, site / COLS + 1); y++) {
-                for (int x = Math.max(0, site % COLS - 1); x <= Math.min(COLS - 1, site % COLS + 1); x++) {
-                    int other = y * COLS + x;
+            for (int y = Math.max(0, site / cols - 1); y <= Math.min(rows - 1, site / cols + 1); y++) {
+                for (int x = Math.max(0, site % cols - 1); x <= Math.min(cols - 1, site % cols + 1); x++) {
+                    int other = y * cols + x;
                     if (site != other) adjacent[size++] = other;
                 }
             }
@@ -59,7 +64,7 @@ final class RoadFootprints {
         for (int site = 0; site < result.length; site++) {
             double[] gaps = new double[centres.size()];
             int i = 0;
-            for (Point p : centres) gaps[i++] = Math.hypot(p.x - site % COLS, p.y - site / COLS);
+            for (Point p : centres) gaps[i++] = Math.hypot(p.x - site % cols, p.y - site / cols);
             Arrays.sort(gaps);
             result[site] = gaps;
         }
@@ -68,16 +73,16 @@ final class RoadFootprints {
     double railgunCount(int site, int acquired) {
         if (acquired == 0) return 0;
         int[] order = roadOrder[site];
-        double x = site % COLS + .5;
-        double y = site / COLS + .5;
+        double x = site % cols + .5;
+        double y = site / cols + .5;
         int hits = 0;
         for (int i = 0; i < acquired; i++) {
-            int dx = order[i] % COLS - site % COLS;
-            int dy = order[i] / COLS - site / COLS;
-            double atEdge = Math.min(edge(x, dx, COLS), edge(y, dy, ROWS));
+            int dx = order[i] % cols - site % cols;
+            int dy = order[i] / cols - site / cols;
+            double atEdge = Math.min(edge(x, dx, cols), edge(y, dy, rows));
             for (int j = acquired; j < order.length; j++) {
                 double gap = Line2D.ptSegDist(x, y, x + atEdge * dx, y + atEdge * dy,
-                        order[j] % COLS + .5, order[j] / COLS + .5);
+                        order[j] % cols + .5, order[j] / cols + .5);
                 if (gap <= ClimbTowerConfig.RAIL_WIDTH + 1e-10) hits++;
             }
         }

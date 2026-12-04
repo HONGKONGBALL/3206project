@@ -40,6 +40,7 @@ public final class GamePanel extends JPanel {
     private final BattleOrders orders;
     private final MapCursor cursor;
     private int lastWave;
+    private boolean citadel;
     private Point pointer;
     private final BattlePainter painter;
 
@@ -49,7 +50,7 @@ public final class GamePanel extends JPanel {
 
     GamePanel(World world, SidePanel sidePanel, ClimbRun run, LongSupplier animationNanos) {
         orders = new BattleOrders(world, run, sidePanel::showMessage);
-        cursor = new MapCursor(world.getMap().getRoute().getTile(0));
+        cursor = new MapCursor(world.getMap());
         this.world = world;
         this.sidePanel = sidePanel;
         menu = new BuildMenu(world, animationNanos);
@@ -64,10 +65,21 @@ public final class GamePanel extends JPanel {
         new MapInput(this);
     }
 
+    /** Lets battle cut-ins hold the game loop. */
+    void holdWith(java.util.function.LongConsumer hold) {
+        painter.holdWith(hold);
+    }
+
+    WallBreach breach() {
+        return painter.breach();
+    }
+
     void pointer(Point pixel) {
         synchronized (world) {
-            pointer = pixel;
-            options.describe(pixel);
+            double scale = world.getMap().scale();
+            pointer = pixel == null ? null : new Point((int) Math.floor(pixel.x / scale),
+                    (int) Math.floor(pixel.y / scale));
+            options.describe(pointer);
         }
     }
 
@@ -155,7 +167,9 @@ public final class GamePanel extends JPanel {
     }
 
     private void checkWaveStart() {
-        if (lastWave != world.getCurrentWave()) {
+        boolean inner = !world.getMap().traps().isEmpty();
+        if (lastWave != world.getCurrentWave() || inner != citadel) {
+            citadel = inner;
             closeMenus();
             lastWave = world.getCurrentWave();
         }
@@ -177,6 +191,11 @@ public final class GamePanel extends JPanel {
 
     private void selectTile(Point tile) {
         cursor.select(tile);
+        if (world.getMap().traps().stream().anyMatch(trap -> trap.contains(tile))) {
+            orders.send(CommandAction.TRAP, "Trap triggered.", tile.x, tile.y);
+            closeMenus();
+            return;
+        }
         Tower tower = world.getTowerAt(tile.x, tile.y);
         if (tower == null) {
             openBuildMenu(tile);
@@ -240,15 +259,25 @@ public final class GamePanel extends JPanel {
         super.paintComponent(graphics);
         synchronized (world) {
             checkWaveStart();
-            painter.draw((Graphics2D) graphics, this, pointer);
+            Graphics2D field = (Graphics2D) graphics.create();
+            java.awt.geom.AffineTransform screen = field.getTransform();
+            field.scale(world.getMap().scale(), world.getMap().scale());
+            painter.draw(field, this, pointer);
+            if (!buildingAllowed()) {
+                java.awt.geom.AffineTransform terrain = field.getTransform();
+                field.setTransform(screen);
+                painter.drawStateOverlay(field, this);
+                field.setTransform(terrain);
+            }
             if (buildingAllowed()) {
-                if (!fusion.active()) cursor.draw((Graphics2D) graphics);
-                fusion.draw((Graphics2D) graphics);
+                if (!fusion.active()) cursor.draw(field);
+                fusion.draw(field);
             }
             else {
                 fusion.cancel();
-                if (paused()) cursor.draw((Graphics2D) graphics);
+                if (paused()) cursor.draw(field);
             }
+            field.dispose();
         }
     }
 }

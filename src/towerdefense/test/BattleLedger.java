@@ -31,6 +31,16 @@ public final class BattleLedger implements GameListener {
     private int waveIncome;
     private boolean mainWarden;
 
+    private int refunds;
+
+    int refunds() { return refunds; }
+
+    /** Records the sale receipt and credited wallet. */
+    @Override public void onTowerSold(Tower tower, int refund) {
+        refunds += refund;
+        event("sale", source(tower) + " refund=" + refund);
+    }
+
     int killIncome() { return killIncome; }
     int waveIncome() { return waveIncome; }
     boolean wardenDiedOnMainRoute() { return mainWarden; }

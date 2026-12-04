@@ -72,7 +72,7 @@ public final class ClimbShotWorld {
 
     /** Finds the free build tile closest to the lower-right corner. */
     public static Point corner(World world) {
-        return site(world, GameConfig.MAP_COLS - 1, GameConfig.MAP_ROWS - 1, false);
+        return site(world, world.getMap().cols() - 1, world.getMap().rows() - 1, false);
     }
 
     /** Populates a running wave with paid-for towers, active enemies and a flying projectile. */
@@ -132,8 +132,8 @@ public final class ClimbShotWorld {
     static Point site(World world, int x, int y, boolean pair) {
         Point best = null;
         double bestDistance = Double.POSITIVE_INFINITY;
-        for (int row = 0; row < GameConfig.MAP_ROWS; row++) {
-            for (int col = 0; col < GameConfig.MAP_COLS; col++) {
+        for (int row = 0; row < world.getMap().rows(); row++) {
+            for (int col = 0; col < world.getMap().cols(); col++) {
                 Point p = new Point(col, row);
                 double distance = p.distanceSq(x, y);
                 if (distance < bestDistance && world.canPlace(col, row) && (!pair || neighbour(world, p) != null)) {

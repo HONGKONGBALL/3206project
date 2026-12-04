@@ -35,11 +35,15 @@ final class FloorBoundaryChecks {
 
     private FloorBoundaryChecks() { }
 
+    /** Runs the standalone regression checks. */
+    public static void main(String[] args) throws Exception { run(); }
+
     static void run() throws Exception {
         waveBoundary();
         saleTiming();
         finalLeak();
         summit();
+        SummitEncounterChecks.run();
         simultaneousGate();
     }
 
@@ -154,19 +158,36 @@ final class FloorBoundaryChecks {
         List<SpawnGroup> groups = WaveGenerator.generate(10, 6, Act.SUMMIT, 1, false, new Random(0));
         World world = World.climb(map, groups, Modifier.NONE, 10, 20, false,
                 List.of(BALLISTA, TESLA_COIL, CHILL_BEACON, BOMBARD, VENOM_SPIRE, WAR_BANNER));
+        GameMap active = world.getMap();
+        assert active.cols() == 30 && active.rows() == 18 && active.phaseWave() == 4;
+        // The outer west entrance has a build site that becomes citadel wall.
+        Tower survivor = world.placeTower(BALLISTA, 4, 9);
+        var opening = active.getLanes();
         for (int wave = 1; wave <= 6; wave++) {
             world.startNextWave();
             while (world.getState() == GameState.WAVE) {
+                assert (active.getLanes() == opening) == (wave <= 3);
                 world.update(GameConfig.STEP);
                 for (Enemy enemy : List.copyOf(world.getEnemies())) {
-                    if (wave < 6 || enemy.endsRunAtGate()) world.damageEnemy(enemy, 10000);
+                    if (!enemy.isSummoned()) {
+                        int lane = enemy.isBoss() || enemy instanceof towerdefense.climb.enemy.Envoy ? 0 : (wave - 1) % active.getLanes().size();
+                        assert enemy.getRoute() == active.getLanes().get(lane);
+                    }
+                    if (wave < 6 || enemy.endsRunAtGate() || enemy instanceof towerdefense.climb.enemy.Envoy) world.damageEnemy(enemy, 10000);
                 }
+            }
+            assert (active.getLanes() == opening) == (wave < 3);
+            if (wave == 3) {
+                assert world.getState() == GameState.BUILD && world.getEnemies().isEmpty();
+                assert active.getLanes().stream().map(route -> (int) route.getLength()).toList().equals(List.of(36, 30, 18));
+                assert world.getTowers().isEmpty() && !survivor.isAlive() && world.getPlayer().getLives() == 20;
+                assert active.getTile(4, 9) == towerdefense.map.TileType.BLOCKED;
             }
             assert world.getStats().getWavesCleared() == wave;
         }
         assert world.getStats().wasBossKilled() && world.getState() == GameState.VICTORY;
         assert world.getEnemies().isEmpty() && world.isSpawningFinished();
-        assert world.getStats().getEligibleGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 9 * towerdefense.climb.ClimbConfig.FLOOR_GOLD + 905 + 200 + 5 * 15;
+        assert world.getStats().getEligibleGold() == towerdefense.climb.ClimbConfig.BASE_GOLD + 9 * towerdefense.climb.ClimbConfig.FLOOR_GOLD + 905 + 200 + 5 * 15 - BALLISTA.getCost() + 7 * 30;
         int score = world.getPlayer().getScore();
         int gold = world.getPlayer().getGold();
         world.update(30);
@@ -178,6 +199,7 @@ final class FloorBoundaryChecks {
 
     private static void simultaneousGate() throws Exception {
         GameMap map = MapLoader.loadClimb(new File("data/maps/climb/spire_gate.txt"));
+        map.switchPhase();
         SpawnGroup pending = new SpawnGroup(1, Form.IMP, 2, 1, 200, 10, false);
         for (boolean kill : List.of(false, true)) {
             Modifier secondWind = new Modifier() {
