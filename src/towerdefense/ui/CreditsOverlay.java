@@ -19,7 +19,7 @@ import javax.swing.JComponent;
 /** A translucent team card that intercepts mouse input across the title screen. */
 final class CreditsOverlay extends JComponent {
     private static final long serialVersionUID = 1L;
-    private static final String[] AUTHORS = {"A", "B", "C", "D", "E"};
+    private static final String[] AUTHORS = {"Liu Zhenhua", "Xie Jiachen", "Keung Chi Ho", "Zhang Yau Hoi", "Sze Chun Yik"};
     private static final Color VEIL = new Color(20, 10, 24, 150);
     private static final Color FACE = new Color(84, 44, 74, 232);
     private static final int CELL = 3;

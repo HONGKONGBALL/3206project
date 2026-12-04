@@ -6,6 +6,7 @@ The game is a ten-floor **Tower Climb**: 45 waves across three acts and a two-ph
 
 - Play in the browser: <https://hongkongball.github.io/3206project/>
 - Source: <https://github.com/HONGKONGBALL/3206project>
+- Developers: Liu Zhenhua (leader), Xie Jiachen, Keung Chi Ho, Zhang Yau Hoi, Sze Chun Yik
 
 This README follows the project's deliverables: [usage of the program](#1-usage-of-the-program), [OOD design (UML)](#2-ood-design-uml), [OO principles adopted](#3-oo-principles-adopted), [major functions and use-case workflows](#4-major-functions-and-use-case-workflows), [workload allocation](#5-workload-allocation), and [source code and runnable JAR](#6-source-code-and-runnable-jar).
 
@@ -231,11 +232,11 @@ Group of five. Each member owns a module and can explain every class in it.
 
 | Member | Student ID | Role | Module | Main classes | Share |
 | --- | --- | --- | --- | --- | --- |
-| LIU ZHENHUA | 59304468 | Leader | Core simulation, threading, integration | `World`, `GameLoop`, `WaveSession`, `WorldCombat`, `Player`, `GameConfig` | TODO |
-| XIE JIACHEN | 59294342 | Member | Enemies and effects | `Enemy` hierarchy, `climb.enemy`, `StatusEffect`, `entity.fx` | TODO |
-| KEUNG CHI HO | 59291561 | Member | Towers and projectiles | `Tower`, `ClimbTower`, `ClimbWeapons`, `Projectile`, `TargetingStrategy` | TODO |
-| ZHANG YAU HOI | 59289866 | Member | User interface | `GameFrame`, `GamePanel`, `BattlePainter`, `SidePanel`, menus, `WallBreach` | TODO |
-| SZE CHUN YIK | 58612850 | Member | Run, I/O, exceptions, tests | `ClimbRun`, relics, `MapLoader`, `ClimbHighScoreStore`, exceptions, `test` | TODO |
+| LIU ZHENHUA | 59304468 | Leader | Core simulation, threading, integration | `World`, `GameLoop`, `WaveSession`, `WorldCombat`, `Player`, `GameConfig` | 30% |
+| XIE JIACHEN | 59294342 | Member | Enemies and effects | `Enemy` hierarchy, `climb.enemy`, `StatusEffect`, `entity.fx` | 17.5% |
+| KEUNG CHI HO | 59291561 | Member | Towers and projectiles | `Tower`, `ClimbTower`, `ClimbWeapons`, `Projectile`, `TargetingStrategy` | 17.5% |
+| ZHANG YAU HOI | 59289866 | Member | User interface | `GameFrame`, `GamePanel`, `BattlePainter`, `SidePanel`, menus, `WallBreach` | 17.5% |
+| SZE CHUN YIK | 58612850 | Member | Run, I/O, exceptions, tests | `ClimbRun`, relics, `MapLoader`, `ClimbHighScoreStore`, exceptions, `test` | 17.5% |
 
 ---
 
