@@ -1,27 +1,247 @@
-# EE3206 Tower Defense
+# EE3206 Tower Defense — Tower Climb
 
-EE3206 Tower Defense is a university course project. It is a tower-defense game written in Java with Swing. It uses only the JDK standard library and needs Java 21 or later.
+EE3206 (Object-Oriented Programming) group project. A single-player 2D tower-defense game written in Java with Swing, using only the JDK standard library (Java 21 or later).
 
-The only game mode is Tower Climb. It is a ten-floor run of 45 waves across three acts and a summit. Between floors the player picks doors, collects spoils, and spends shards at camp.
+The game is a ten-floor **Tower Climb**: 45 waves across three acts and a two-phase summit. Between floors the player chooses doors, collects spoils and spends shards at camp. On the summit the Spire Warden shatters the player's towers, cleaves the outer gate and is finally executed in the inner citadel.
 
-## Quick start
+- Play in the browser: <https://hongkongball.github.io/3206project/>
+- Source: <https://github.com/HONGKONGBALL/3206project>
 
-On macOS or Linux, run these commands from the project root. The project root is the folder that contains `src/`, `data/` and `assets/`.
+This README follows the project's deliverables: [usage of the program](#1-usage-of-the-program), [OOD design (UML)](#2-ood-design-uml), [OO principles adopted](#3-oo-principles-adopted), [major functions and use-case workflows](#4-major-functions-and-use-case-workflows), [workload allocation](#5-workload-allocation), and [source code and runnable JAR](#6-source-code-and-runnable-jar).
+
+## Contents
+
+1. [Usage of the program](#1-usage-of-the-program)
+2. [OOD design (UML)](#2-ood-design-uml)
+3. [OO principles adopted](#3-oo-principles-adopted)
+4. [Major functions and use-case workflows](#4-major-functions-and-use-case-workflows)
+5. [Workload allocation](#5-workload-allocation)
+6. [Source code and runnable JAR](#6-source-code-and-runnable-jar)
+7. [Tests](#7-tests)
+8. [Project layout](#8-project-layout)
+9. [Further documents, art and credits](#9-further-documents-art-and-credits)
+
+---
+
+## 1. Usage of the program
+
+### Quick start
+
+A JDK 21 or later is the only requirement (`java -version` to check). From the project root — the folder that contains `src/`, `data/` and `assets/` — run:
 
 ```sh
 javac -d bin $(find src -name "*.java")
 java -cp bin towerdefense.Main
 ```
 
-Windows users: see [Build and run](#build-and-run).
+Or run the JAR (see [section 6](#6-source-code-and-runnable-jar)):
 
-On the title screen, click **Start Game** or press **Enter**.
+```sh
+java -jar TowerDefense.jar
+```
 
-## Requirements
+The game reads `data/` and `assets/` relative to the current directory, so start it from the project root, or pass that folder as the first argument: `java -cp bin towerdefense.Main <resource-folder>`. On the title screen click **Start Game** or press **Enter**.
 
-A JDK, version 21 or later, is the only requirement. Check your version with `java -version`.
+### How a run works
 
-## Build and run
+The run loop is Difficulty → Doors → Battle → Spoils → Camp → Doors → … Floor 10 goes straight to the result screen.
+
+| Floors | Act | Boss (last wave of the act) |
+| --- | --- | --- |
+| 1–3 | I Greenwood | Elder Treant |
+| 4–6 | II Frostpass | Frost Giant |
+| 7–9 | III Cinderlands | Magma Colossus |
+| 10 | Summit: Spire Gate | Spire Warden |
+
+| Difficulty | Starting lives | Modifiers |
+| --- | --- | --- |
+| Squire | 25 | Enemy HP and shields ×0.88, score ×0.8 |
+| Knight | 20 | Enemy HP and shields ×1.0, score ×1.0 |
+| Warlord | 15 | Enemy HP and shields ×1.25, shard gain ×1.25, score ×1.3 |
+
+- **Winning and losing.** An enemy that reaches the castle gate costs lives; zero lives ends the run. Any boss that reaches the gate ends the run at once. Killing the Spire Warden wins.
+- **What carries over.** Lives, relics, blueprints and shards carry over between floors; towers and gold do not.
+- **Towers.** Six base towers (Ballista, Tesla Coil and Chill Beacon at the start; Bombard, Venom Spire and War Banner from blueprints). Towers level up, then master in one of two directions, and five pairs fuse into Railgun, Siege Engine, Arc Blight, Cryo Mortar and Frostbite Spire. Each tower's targeting mode (First, Last, Strongest, Nearest) can be changed.
+- **Doors, spoils, camp, relics.** Each door is a map with an omen that changes its rules. Spoils reward a cleared floor; camp sells healing and other upgrades for shards. There are 24 relics; press **I** in battle to see them.
+- **The summit (floor 10).** Waves 1–3 are fought on the outer siege field in front of a shut gate. In wave 3 the sealed Spire Warden walks to the gate; near it, it shatters every tower (refunded in full), then cleaves the gate in a short cut-in and the map changes to the inner citadel. Waves 4–6 add three player-fired traps (portcullis, rune, oil) and seven envoys who seal the Warden; the execution circle finishes it at 10 % HP.
+
+### Controls
+
+| Input | Action |
+| --- | --- |
+| Click on grass | Open the build menu (shows each tower's range) |
+| Click on a tower | Open the tower menu |
+| Arrow keys / Enter | Move the map cursor / select |
+| 1–6 | Choose a tower in the build menu |
+| U / T / S / M | Upgrade / change targeting / sell / fuse (tower menu) |
+| Q / E | Pick the first / second mastery (tower menu) |
+| Click a trap, or Enter on it | Fire a summit trap during combat |
+| Space | Call the first wave; call later waves early for bonus gold |
+| Esc | Close a map menu, or pause the battle |
+| F | Change game speed (1× / 2×) |
+| I | Run inventory |
+| B | Toggle music (desktop only) |
+
+A qualifying run can enter a name on the result screen. Desktop rankings are stored in `data/climb-scores.txt`. To replay a seeded run: `java -cp bin towerdefense.Main --climb-seed 37`.
+
+### Browser version
+
+`sh build-web.sh` builds `web/game.jar` with CheerpJ and copies the data and assets next to `web/index.html`. Serve `web/` over HTTP with a server that supports Range requests (opening the file from disk does not work). The live copy is linked at the top of this file. In the browser, scores are kept in the site's storage and the **Music** button under the game replaces the **B** key.
+
+---
+
+## 2. OOD design (UML)
+
+The game itself has about 160 classes in 17 packages, not counting tests, check programs and balance simulations. The full set of Mermaid class diagrams is in [docs/class-diagram.md](docs/class-diagram.md). The core of the design:
+
+```mermaid
+classDiagram
+    direction LR
+    class Renderable {
+        <<interface>>
+        +render(g)
+    }
+    class GameObject {
+        <<abstract>>
+        -boolean alive
+        +update(dt, world)*
+        +markDead()
+    }
+    Renderable <|.. GameObject
+    Renderable <|.. GameMap
+    GameObject <|-- WalkingEnemy
+    WalkingEnemy <|-- Enemy
+    Enemy <|-- ClimbEnemy
+    ClimbEnemy <|-- Goblin
+    ClimbEnemy <|-- MagmaBlob
+    ClimbEnemy <|-- PeriodicEnemy
+    PeriodicEnemy <|-- SpireWarden
+    GameObject <|-- Tower
+    Tower <|-- ClimbTower
+    GameObject <|-- Projectile
+    Projectile <|-- Arrow
+    Projectile <|-- Bolt
+    Projectile <|-- MortarShell
+    GameObject <|-- VisualEffect
+    VisualEffect <|-- Burst
+    VisualEffect <|-- FloatingText
+
+    class TargetingStrategy {
+        <<interface>>
+        +select(inRange, tower) Optional~Enemy~
+    }
+    TargetingStrategy <|.. Targeting
+    Tower --> TargetingStrategy : aims with
+
+    class GameListener {
+        <<interface>>
+        +onEnemyKilled(enemy)
+        +onWaveCleared(wave)
+        +onWallBroken(warden)
+    }
+    GameListener <|.. GameStats
+    GameListener <|.. SidePanel
+    GameListener <|.. WallBreach
+
+    class Modifier {
+        +sellPercent(rate) int
+        +waveBonus(bonus, gold) int
+    }
+    Modifier <|-- ClimbModifierChain
+    ClimbModifierChain <|-- ModifierSet
+    ModifierSet o-- Modifier : relics
+
+    class World {
+        +placeTower(type, col, row) Tower
+        +upgradeTower(tower)
+        +update(dt)
+    }
+    World *-- Player
+    World *-- GameMap
+    World *-- WaveSession
+    WaveSession --> WaveManager
+    WaveSession --> WorldCombat
+    WorldCombat --> GateCrossings
+    World o-- "*" GameListener
+    World --> Modifier
+    GameLoop --> World : steps
+    ClimbRun --> World : builds each floor
+```
+
+Reading the diagram:
+
+- **One base for everything on the map.** `GameObject` is the abstract base of enemies, towers, projectiles and visual effects. `GameObjectManager<T extends GameObject>` updates and draws each group through the base type.
+- **Enemy forms are subclasses.** `ClimbEnemy` has 15 concrete forms (Goblin, Raider, Wraith, Magma Blob, the four bosses and others) in `climb.enemy`; each overrides only what differs (armour, death action, periodic ability).
+- **`World` is the facade.** The UI and the run call `World`; it delegates to `TowerActions` (shop), `WaveSession` (wave clock and transitions), `WorldCombat` (hits, deaths, births) and `GateCrossings` (escapes and the summit wall).
+- **Rules are pluggable.** Relics, omens and difficulty are `Modifier` subclasses composed by `ModifierSet`; game code asks the modifier and never checks which relic is owned.
+- **Events go out through `GameListener`.** Statistics, the side panel, screen shake and the wall-breach cut-in all listen to the same simulation events.
+
+---
+
+## 3. OO principles adopted
+
+A table of every course concept with file and method links and code excerpts is in [docs/oop-mapping.md](docs/oop-mapping.md). In short:
+
+| Principle | Where it is used |
+| --- | --- |
+| **Encapsulation** | `Player` keeps gold and lives private; `spend` checks the balance and throws `InsufficientGoldException`, `loseLives` keeps lives at or above zero. Towers change level only through `TowerActions`. |
+| **Inheritance** | `GameObject → WalkingEnemy → Enemy → ClimbEnemy → Goblin…`; `Projectile → Arrow / Bolt / MortarShell`; `StatusEffect → SlowEffect`; `GameException → InvalidActionException…`. |
+| **Abstract classes** | `GameObject.update`, `Projectile.onImpact`, `Tower.upgradeCostAt` and `StatusEffect` are abstract; subclasses supply the behaviour. |
+| **Interfaces** | `Renderable` (everything drawn), `TargetingStrategy` (implemented by the `Targeting` enum), `GameListener` (observer of simulation events). |
+| **Polymorphism** | `GameObjectManager.updateAll` calls `update` on each object's runtime class; `WorldCombat` calls `Enemy.onDeath`, so a Magma Blob splits into Bloblings; a tower calls `TargetingStrategy.select` without knowing the mode; each relic overrides a `Modifier` hook. |
+| **Composition and delegation** | `World` owns `Player`, `GameMap`, `WaveSession`; `ClimbTower` delegates firing to `ClimbWeapons`; `ModifierSet` combines several modifiers into one. |
+| **Generics** | `GameObjectManager<T extends GameObject>` keeps enemies, towers, projectiles and effects with one implementation. |
+| **Exceptions** | `GameException` and its subclasses for rejected actions; `ConfigFormatException` names the file and line of a bad map. |
+| **Multithreading** | `GameLoop` runs the fixed-step simulation on its own thread; the Swing thread paints. Both synchronise on the `World`. |
+| **File I/O** | `MapLoader` reads the text maps in `data/maps/climb/`; `ClimbHighScoreStore` reads and writes the rankings. |
+| **Swing GUI and events** | `GameFrame`, `GamePanel`, `SidePanel`, `TitlePanel`, menus, mouse and keyboard input. |
+
+---
+
+## 4. Major functions and use-case workflows
+
+### Major functions
+
+1. **Tower Climb run** — difficulty, door choices with omens, spoils, camp shop, relics and blueprints carried across ten floors (`climb.run`).
+2. **Tower building and management** — place, upgrade, master, fuse, sell and retarget towers with range previews and price checks (`core.TowerActions`, `climb.tower`).
+3. **Waves and enemies** — generated wave schedules, 15 enemy forms with armour, shields, splitting, phasing and summoning, and four bosses (`climb.WaveGenerator`, `climb.enemy`).
+4. **Real-time combat** — projectiles, area blasts, slows, poison, fire, chain effects and knockback on a fixed 60 Hz step, pause and 2× speed (`core.WorldCombat`, `core.GameLoop`).
+5. **Two-phase summit encounter** — tower shatter, the wall-breach cut-in, the map change to the inner citadel, player-fired traps, envoys and the execution circle (`core.WaveSession`, `core.GateCrossings`, `map.Trap`, `ui.WallBreach`).
+6. **Scores and persistence** — run score, name entry and a top-ten ranking saved to a file (`io.ClimbHighScoreStore`).
+
+### Use-case workflows
+
+**1. Build a tower and kill an enemy.**
+The player clicks a grass tile → `GamePanel` opens `BuildMenu` → choosing a tower calls `World.placeTower` → `TowerActions` checks the tile and calls `Player.spend` (which may throw `InsufficientGoldException`) and adds a `ClimbTower`. On each step `ClimbTower.update` asks its `TargetingStrategy` for an enemy and fires through `ClimbWeapons`, which launches a `Projectile`. On impact `Enemy.takeDamage` lowers HP; at zero `WorldCombat` pays the bounty to `Player` and notifies every `GameListener` (`GameStats` counts the kill, `ScreenFeedback` shakes the screen, `SidePanel` refreshes).
+
+**2. Play a wave and finish a floor.**
+**Space** calls `World.startNextWave` → `WaveSession` starts the clock and `WaveManager` admits enemies from the schedule. `GameLoop` advances the world in fixed steps; enemies move along their `PathRoute`, and `GateCrossings` charges lives for escapes. When the schedule is empty and the board is clear, `WaveSession.clearWave` pays the wave bonus and notifies listeners. After the last wave, `ClimbRun`'s listener settles shards and the run moves on to spoils, camp and the next set of doors, where `ClimbRun.enterDoor` loads the next map with `MapLoader`.
+
+**3. The Warden breaks the outer wall (summit, wave 3).**
+The sealed `SpireWarden` walks the outer route. When it comes within two tiles of the gate, `WaveSession.shatterTowers` refunds every tower through `TowerActions` and calls `GameListener.onTowersShattered`, and `WallBreach` draws bolts and wreckage. When it reaches the gate, `GateCrossings` reports `onWallBroken`: `WallBreach` captures the outer wall and asks `GameLoop.holdFor` to pause simulation steps while the cut-in plays. In the same step `WaveSession` buries the remaining enemies (`WorldCombat.collapseBoard`), clears the wave and calls `GameMap.switchPhase`, which brings in the inner citadel and its traps.
+
+**4. Save a high score.**
+After the Warden dies (or the run is lost) `ClimbRun` calculates the run score → `RunResultPanel` asks `ClimbHighScoreStore` whether it qualifies → the player types a name → the store inserts the `ClimbScore`, keeps the top ten and writes `data/climb-scores.txt`.
+
+---
+
+## 5. Workload allocation
+
+Group of five. Each member owns a module and can explain every class in it.
+
+| Member | Student ID | Role | Module | Main classes | Share |
+| --- | --- | --- | --- | --- | --- |
+| LIU ZHENHUA | 59304468 | Leader | Core simulation, threading, integration | `World`, `GameLoop`, `WaveSession`, `WorldCombat`, `Player`, `GameConfig` | TODO |
+| XIE JIACHEN | 59294342 | Member | Enemies and effects | `Enemy` hierarchy, `climb.enemy`, `StatusEffect`, `entity.fx` | TODO |
+| KEUNG CHI HO | 59291561 | Member | Towers and projectiles | `Tower`, `ClimbTower`, `ClimbWeapons`, `Projectile`, `TargetingStrategy` | TODO |
+| ZHANG YAU HOI | 59289866 | Member | User interface | `GameFrame`, `GamePanel`, `BattlePainter`, `SidePanel`, menus, `WallBreach` | TODO |
+| SZE CHUN YIK | 58612850 | Member | Run, I/O, exceptions, tests | `ClimbRun`, relics, `MapLoader`, `ClimbHighScoreStore`, exceptions, `test` | TODO |
+
+---
+
+## 6. Source code and runnable JAR
+
+### Compile and run from source
 
 **macOS / Linux**
 
@@ -30,9 +250,7 @@ javac -d bin $(find src -name "*.java")
 java -cp bin towerdefense.Main
 ```
 
-**Windows Command Prompt (cmd)**
-
-Use a project path without spaces for this block. The `dir` command writes unquoted full paths to the source list.
+**Windows Command Prompt** (use a project path without spaces)
 
 ```bat
 dir /s /b src\*.java > sources.txt
@@ -40,165 +258,72 @@ javac -d bin @sources.txt
 java -cp bin towerdefense.Main
 ```
 
-Notes:
+### Build the runnable JAR
 
-- Start the game from the project root. It reads `data/` and `assets/` relative to the current directory.
-- Alternatively, pass the folder that holds `data/` and `assets/` as the first argument: `java -cp bin towerdefense.Main <resource-folder>`.
-- If a map or image cannot be loaded, an error dialog names the file. Check the working directory and that file.
-- To replay a seed: `java -cp bin towerdefense.Main --climb-seed 37`.
+After compiling, from the project root:
 
-## Play in the browser
+```sh
+jar --create --file TowerDefense.jar --main-class towerdefense.Main -C bin towerdefense
+java -jar TowerDefense.jar
+```
 
-The browser build uses CheerpJ.
+The JAR holds the classes only. Keep it in the project root next to `data/` and `assets/`, or pass that folder as an argument: `java -jar TowerDefense.jar <resource-folder>`.
 
-1. Run `sh build-web.sh` from the project root. It builds `web/game.jar` and copies the game data and assets next to `web/index.html`.
-2. Serve the `web/` folder over HTTP with a server that supports Range requests.
-3. Open the page.
+---
 
-Opening the HTML file from disk does not start the game. CheerpJ downloads the Java runtime on first launch.
+## 7. Tests
 
-In the browser, scores are kept in the browser's storage for the site. Music is switched with the **Music** button below the game. Music starts off. The in-game **B** key and note button have no effect there.
-
-## How to play
-
-### Run structure
-
-| Floors | Act | Boss |
-| --- | --- | --- |
-| 1–3 | I Greenwood | Elder Treant, last wave of floor 3 |
-| 4–6 | II Frostpass | Frost Giant, last wave of floor 6 |
-| 7–9 | III Cinderlands | Magma Colossus, last wave of floor 9 |
-| 10 | Summit: Spire Gate | Spire Warden, last wave of floor 10 |
-
-The run follows this loop: Difficulty → Doors → Battle → Spoils → Camp → Doors → …
-
-Floor 10 has no spoils or camp. The run then goes straight to the result screen.
-
-### Difficulty
-
-| Difficulty | Starting lives | Modifiers |
-| --- | --- | --- |
-| Squire | 25 | Enemy HP and shields ×0.88, score ×0.8 |
-| Knight | 20 | Enemy HP and shields ×1.0, score ×1.0 |
-| Warlord | 15 | Enemy HP and shields ×1.25, shard gain ×1.25, score ×1.3 |
-
-### Winning and losing
-
-- Enemies that reach the gate cost lives. Reaching zero lives ends the run.
-- Any boss that reaches the gate ends the run at once. All remaining lives are lost, and the Second Wind relic cannot save it.
-- Killing the Spire Warden on floor 10 wins the run.
-- Lives carry over between floors. They are restored only by Mend (bought at camp, +4 lives) and by relics.
-- Towers and gold do not carry over. Relics, blueprints and shards do.
-- Before wave 1 of a floor there is unlimited preparation time. Calling a later wave early earns bonus gold.
-
-### Towers
-
-- There are six base towers. A run starts with Ballista, Tesla Coil and Chill Beacon.
-- Bombard, Venom Spire and War Banner are unlocked by blueprints.
-- Towers level up. Each base tower can then be mastered in one of two directions. For example, Ballista masters to Siege Bolt or Repeater. Chill Beacon masters to Deep Freeze or Brittle.
-- Each tower has a targeting mode that can be changed.
-- Five pairs of base towers can be fused into a fusion tower. The tower menu shows a tower's fusion partners.
-
-| Fusion tower | Made from |
-| --- | --- |
-| Railgun | Ballista + Tesla Coil |
-| Siege Engine | Ballista + Bombard |
-| Arc Blight | Tesla Coil + Venom Spire |
-| Cryo Mortar | Chill Beacon + Bombard |
-| Frostbite Spire | Chill Beacon + Venom Spire |
-
-### Between floors
-
-- Each door leads to a different destination with its own battle rules.
-- Spoils give rewards after each cleared floor.
-- At camp, shards buy things such as Mend.
-- There are 24 relics. Press **I** in battle to see the run inventory.
-
-## Controls
-
-| Input | Action |
-| --- | --- |
-| Click on grass | Open the build menu. It shows each tower's range. |
-| Click on a tower | Open the tower menu |
-| Arrow keys | Move the map cursor |
-| Enter | Select |
-| 1–6 | Choose a blueprint in the build menu |
-| U | Upgrade (tower menu) |
-| T | Change targeting (tower menu) |
-| S | Sell (tower menu) |
-| M | Fuse (tower menu) |
-| Q / E | Pick the first / second mastery (tower menu) |
-| Space | Call the first wave. Call later waves early for bonus gold. |
-| Esc | Close a map menu, or pause the battle |
-| F | Change game speed |
-| I | Run inventory |
-| B | Toggle music (desktop only) |
-
-On the title screen, the **Start Game** button or **Enter** starts the game. The **Developers** button shows the team.
-
-## Scores
-
-On the result screen, a qualifying run can enter a name. Desktop rankings are stored in `data/climb-scores.txt`.
-
-## Tests
-
-After compiling, run these commands from the project root:
+The tests are plain Java programs (no framework). After compiling, from the project root:
 
 ```sh
 java -ea -cp bin towerdefense.test.ClimbSimulation
-java -ea -Djava.awt.headless=true -cp bin towerdefense.test.ClimbUiChecks
+java -ea -Djava.awt.headless=true -cp bin towerdefense.ui.ClimbUiChecks
 java -ea -Djava.awt.headless=true -cp bin towerdefense.test.ClimbJourney
 ```
 
-Report screenshots (32 images) can be rendered off-screen with:
+`ClimbSimulation` runs the rule and balance checks (C1–C111, including the summit encounter), `ClimbUiChecks` drives the real panels off-screen, and `ClimbJourney` plays a whole run from floor 1 to 10. Report screenshots can be rendered off-screen with `java -Djava.awt.headless=true -cp bin towerdefense.test.ClimbShots <output-dir>`.
 
-```sh
-java -Djava.awt.headless=true -cp bin towerdefense.test.ClimbShots <output-dir>
-```
+---
 
-## Project layout
+## 8. Project layout
 
 Package names are relative to `src/towerdefense/`.
 
 | Path | Contents |
 | --- | --- |
-| (root package) | `Main` loads the sprites and opens the game window. |
-| `audio` | Desktop music playback and mute state. |
-| `climb` | Climb configuration and wave generation. |
-| `climb.enemy` | The climb's enemy forms and bosses. |
-| `climb.run` | Run state, difficulty, doors, omens, spoils, camp, relics and launch options. |
-| `climb.tower` | Climb towers, weapons, masteries and fusion recipes. |
-| `climb.sim` | Balance simulations and reference players used by the balance report. |
-| `core` | Rule modifiers, game settings, world, player, wave scheduling, game loop and event listeners. |
-| `effect` | Status effects that change enemy movement. |
-| `entity` | Shared game objects, object managers, rendering interface and sprites. |
-| `entity.enemy` | Enemy movement and construction. |
-| `entity.fx` | Visual effects: particles, damage numbers and explosions. |
-| `entity.projectile` | Projectile flight and impact. |
-| `entity.tower` | Tower types, levels and targeting strategies. |
-| `exception` | Configuration errors and rejected player actions. |
-| `io` | Climb map loading and run rankings. |
-| `map` | Terrain, map drawing and route geometry. |
-| `test` | Climb simulations, regression checks and the screenshot tool. |
-| `ui` | Swing window, title screen, choice screens, map controls, menus and side panel. |
-| `data/` | Climb maps (`data/maps/climb/`) and local run rankings. |
-| `assets/` | Sprites, map paintings, screen art, music and credits. |
-| `docs/` | `climb-design.md` (design specification), `climb-balance-report.md`, `class-diagram.md`, `oop-mapping.md`, `deviations.md`, `demo-script.md`, `handback.md`, `screenshots/`. |
-| `web/` and `build-web.sh` | The browser build. |
+| (root package) | `Main` loads the sprites and opens the game window |
+| `audio` | Desktop music playback |
+| `climb` | Climb configuration and wave generation |
+| `climb.enemy` | The 15 enemy forms and four bosses |
+| `climb.run` | Run state, difficulty, doors, omens, spoils, camp, relics, launch options |
+| `climb.tower` | Climb towers, weapons, masteries and fusion recipes |
+| `climb.sim` | Balance simulations and reference players for the balance report |
+| `core` | World, player, rule modifiers, wave session, combat, gate crossings, game loop, listeners |
+| `effect` | Status effects that change enemy movement |
+| `entity` | Game object base class, object manager, rendering interface, sprites |
+| `entity.enemy`, `entity.tower`, `entity.projectile`, `entity.fx` | Shared enemy, tower, projectile and visual-effect behaviour |
+| `exception` | Configuration errors and rejected player actions |
+| `io` | Map loading and run rankings |
+| `map` | Terrain, routes, traps and map drawing |
+| `ui` | Swing window, screens, battle painter, menus, side panel, cut-ins |
+| `test` | Simulations, regression checks and the screenshot tool |
+| `data/maps/climb/` | Seven text maps: a character grid followed by `route:` lines (`size:`, `phase:` and `trap:` lines on the two-phase Spire Gate) |
+| `assets/` | Sprites, map paintings, screen art, music and credits |
+| `docs/` | Design and report material (see below) |
+| `web/`, `build-web.sh` | Browser build |
 
-## Changing a map
+---
 
-Each file in `data/maps/climb/` holds a character grid followed by its `route:` declarations.
+## 9. Further documents, art and credits
 
-- Every map uses 20 columns × 12 rows.
-- Each lane starts at an `S` and ends at the base `B` inside the castle gate.
-- Waypoints follow the road in horizontal or vertical segments.
-- The map's painting is `assets/backgrounds/<map name>.png`. For example, `mill_stream.txt` uses `backgrounds/mill_stream.png`.
+| Document | Contents |
+| --- | --- |
+| [docs/class-diagram.md](docs/class-diagram.md) | Full UML class diagrams |
+| [docs/oop-mapping.md](docs/oop-mapping.md) | Course concepts mapped to files and methods, with excerpts |
+| [docs/climb-design.md](docs/climb-design.md) | Game design specification |
+| [docs/climb-balance-report.md](docs/climb-balance-report.md) | Balance analysis |
+| [docs/demo-script.md](docs/demo-script.md) | Three-minute demo script |
+| [docs/deviations.md](docs/deviations.md) | Changes from the original PRD and why |
+| [docs/screenshots/](docs/screenshots/) | Report screenshots |
 
-The seven maps are `caldera_fork`, `frozen_lake`, `lava_switchback`, `mill_stream`, `old_crossroads`, `spire_gate` and `twin_passes`.
-
-## Art, music and credits
-
-The pixel-art sprites, map paintings and screen art were generated with AI image tools. The fallback terrain tiles come from Kenney's CC0 *Tower Defense (top-down)* pack.
-
-Full sources for art and music: [assets/CREDITS.txt](assets/CREDITS.txt).
+The pixel-art sprites, map paintings and screen art were generated with AI image tools and edited by hand; cut-in effects are drawn in code. The fallback terrain tiles come from Kenney's CC0 *Tower Defense (top-down)* pack. Full sources for art and music: [assets/CREDITS.txt](assets/CREDITS.txt).
