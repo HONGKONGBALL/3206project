@@ -228,15 +228,15 @@ After the Warden dies (or the run is lost) `ClimbRun` calculates the run score â
 
 ## 5. Workload allocation
 
-Group of five. Each member owns a module and can explain every class in it.
+Group of five. The leader designed the architecture and integrated the modules; each member owns the packages listed and can explain every class in them. Package names are relative to `src/towerdefense/`.
 
-| Member | Student ID | Role | Module | Main classes | Share |
-| --- | --- | --- | --- | --- | --- |
-| LIU ZHENHUA | 59304468 | Leader | Core simulation, threading, integration | `World`, `GameLoop`, `WaveSession`, `WorldCombat`, `Player`, `GameConfig` | 30% |
-| XIE JIACHEN | 59294342 | Member | Enemies and effects | `Enemy` hierarchy, `climb.enemy`, `StatusEffect`, `entity.fx` | 17.5% |
-| KEUNG CHI HO | 59291561 | Member | Towers and projectiles | `Tower`, `ClimbTower`, `ClimbWeapons`, `Projectile`, `TargetingStrategy` | 17.5% |
-| ZHANG YAU HOI | 59289866 | Member | User interface | `GameFrame`, `GamePanel`, `BattlePainter`, `SidePanel`, menus, `WallBreach` | 17.5% |
-| SZE CHUN YIK | 58612850 | Member | Run, I/O, exceptions, tests | `ClimbRun`, relics, `MapLoader`, `ClimbHighScoreStore`, exceptions, `test` | 17.5% |
+| Member | Student ID | Role | Module | Packages | Main classes | Share |
+| --- | --- | --- | --- | --- | --- | --- |
+| LIU ZHENHUA | 59304468 | Leader | Core architecture, simulation, threading, wave generation, balance, integration | (root), `core`, `entity`, `climb`, `climb.sim` | `Main`, `World`, `WorldCombat`, `WaveSession`, `GameLoop`, `GameListener`, `Player`, `Modifier`, `GameObject`, `GameObjectManager`, `WaveGenerator` | 30% |
+| XIE JIACHEN | 59294342 | Member | Enemies, bosses and effects | `entity.enemy`, `climb.enemy`, `effect`, `entity.fx` | `Enemy`, `WalkingEnemy`, `ClimbEnemy`, `SpireWarden`, `StatusEffect`, `SlowEffect`, `VisualEffect` | 17.5% |
+| KEUNG CHI HO | 59291561 | Member | Towers, targeting and projectiles | `entity.tower`, `climb.tower`, `entity.projectile` | `Tower`, `ClimbTower`, `ClimbWeapons`, `TargetingStrategy`, `Targeting`, `FusionRecipe`, `Projectile` | 17.5% |
+| ZHANG YAU HOI | 59289866 | Member | User interface and audio | `ui`, `audio` | `GameFrame`, `GamePanel`, `BattlePainter`, `SidePanel`, `TitlePanel`, `WallBreach`, `MusicPlayer` | 17.5% |
+| SZE CHUN YIK | 58612850 | Member | Run flow, relics, maps, file I/O, exceptions and testing | `climb.run`, `map`, `io`, `exception`, `test` | `ClimbRun`, `Relic`, `GameMap`, `Trap`, `MapLoader`, `ClimbHighScoreStore`, `GameException`, `ClimbSimulation` | 17.5% |
 
 ---
 
