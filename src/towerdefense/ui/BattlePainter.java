@@ -161,20 +161,21 @@ final class BattlePainter {
         towerMenu.draw(g, pointer);
     }
 
-    void drawStateOverlay(Graphics2D g, JPanel panel) {
+    /** Veils the board outside play; mouse is in panel pixels (or null) and lights the pause controls. */
+    void drawStateOverlay(Graphics2D g, JPanel panel, Point mouse) {
         GameState state = world.getState();
         if (state == GameState.BUILD || state == GameState.WAVE) {
             return;
         }
         g.setColor(new Color(0, 0, 0, 175));
         g.fillRect(0, 0, panel.getWidth(), panel.getHeight());
-        g.setColor(Color.WHITE);
-        g.setFont(panel.getFont().deriveFont(Font.BOLD, 32f));
-        int middle = panel.getHeight() / 2;
         if (state == GameState.PAUSED) {
-            PauseMenu.draw(g, panel);
+            PauseMenu.draw(g, panel, mouse);
             return;
         }
-        HudStyle.centered(g, state == GameState.VICTORY ? "FLOOR CLEARED" : "DEFEATED", panel.getWidth(), middle);
+        g.setColor(Color.WHITE);
+        g.setFont(panel.getFont().deriveFont(Font.BOLD, 32f));
+        HudStyle.centered(g, state == GameState.VICTORY ? "FLOOR CLEARED" : "DEFEATED", panel.getWidth(),
+                panel.getHeight() / 2);
     }
 }

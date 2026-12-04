@@ -99,9 +99,10 @@ final class PurchaseOrderChecks {
         int wallet = board.getPlayer().getGold();
         board.startNextWave();
         assert board.getPlayer().getGold() == wallet + 15;
-        int ordinary = 35 * 15;
+        // 45 waves less the ten floor openings and the summit's untimed citadel opening leave 34 countdowns.
+        int ordinary = 34 * 15;
         int floorOne = 3 * 15;
-        assert ordinary == 525 && floorOne + 2 * (ordinary - floorOne) == 1005;
+        assert ordinary == 510 && floorOne + 2 * (ordinary - floorOne) == 975;
     }
 
     private static void callAfter(CommandAction action) throws Exception {

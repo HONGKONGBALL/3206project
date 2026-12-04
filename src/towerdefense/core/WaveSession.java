@@ -19,6 +19,8 @@ final class WaveSession {
     private double accumulated;
     private GameState beforePause = GameState.BUILD;
     private boolean autoStart;
+    /** True while the floor opening or the summit's second phase waits, untimed, for the player's call. */
+    private boolean awaitingCall = true;
     private double secondsToNextWave;
     private GameState state = GameState.BUILD;
     private final World world;
@@ -38,17 +40,17 @@ final class WaveSession {
         autoStart = true;
     }
 
-    /** Returns simulation seconds until auto-start, positive infinity while awaiting the first call, or zero with auto-start off. */
+    /** Returns simulation seconds until auto-start, positive infinity while awaiting an untimed call, or zero with auto-start off. */
     double getSecondsToNextWave() {
         if (!autoStart) return 0;
-        if (waves.getCurrentWave() == 0 && (state == GameState.BUILD
+        if (awaitingCall && (state == GameState.BUILD
                 || (state == GameState.PAUSED && beforePause == GameState.BUILD))) return Double.POSITIVE_INFINITY;
         return secondsToNextWave;
     }
 
     /** Returns the gold a manual call would award at this instant. */
     int callBonus() {
-        if (state != GameState.BUILD || !world.isClimbBattle() || waves.getCurrentWave() == 0) return 0;
+        if (state != GameState.BUILD || !world.isClimbBattle() || awaitingCall) return 0;
         double half = GameConfig.NEXT_WAVE_DELAY / 2;
         if (secondsToNextWave + GameConfig.TIME_EPSILON < half) return 0;
         return world.getModifier().earlyCallBonus(ClimbConfig.LATER_CALL);
@@ -60,6 +62,7 @@ final class WaveSession {
             world.getPlayer().earn(callBonus());
             waves.startNextWave();
             secondsToNextWave = 0;
+            awaitingCall = false;
             state = GameState.WAVE;
             world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, world.getMap().rows() / 2.0,
                     "Wave " + waves.getCurrentWave()));
@@ -94,7 +97,7 @@ final class WaveSession {
     }
 
     private void updateStep(double dt) {
-        if (state == GameState.BUILD && autoStart && waves.getCurrentWave() > 0) {
+        if (state == GameState.BUILD && autoStart && !awaitingCall) {
             secondsToNextWave -= dt;
             if (secondsToNextWave <= GameConfig.TIME_EPSILON) {
                 startNextWave();
@@ -161,6 +164,8 @@ final class WaveSession {
                 world.getMap().switchPhase();
                 world.addEffect(FloatingText.banner(world.getMap().cols() / 2.0, world.getMap().rows() / 2.0,
                         "Into the citadel — your towers are refunded."));
+                // Like the floor opening, the citadel waits for the player to rebuild and call the wave.
+                awaitingCall = true;
             }
             state = GameState.BUILD;
             secondsToNextWave = GameConfig.NEXT_WAVE_DELAY;

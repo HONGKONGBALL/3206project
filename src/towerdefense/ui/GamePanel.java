@@ -42,6 +42,8 @@ public final class GamePanel extends JPanel {
     private int lastWave;
     private boolean citadel;
     private Point pointer;
+    /** The mouse in panel pixels, before the map scale; the pause overlay is laid out in these. */
+    private Point mouse;
     private final BattlePainter painter;
 
     GamePanel(World world, SidePanel sidePanel, ClimbRun run) {
@@ -77,9 +79,13 @@ public final class GamePanel extends JPanel {
     void pointer(Point pixel) {
         synchronized (world) {
             double scale = world.getMap().scale();
+            mouse = pixel == null ? null : new Point(pixel);
             pointer = pixel == null ? null : new Point((int) Math.floor(pixel.x / scale),
                     (int) Math.floor(pixel.y / scale));
             options.describe(pointer);
+            boolean overResume = paused() && mouse != null && PauseMenu.RESUME.bounds(this).contains(mouse);
+            int cursorType = overResume ? java.awt.Cursor.HAND_CURSOR : java.awt.Cursor.DEFAULT_CURSOR;
+            if (getCursor().getType() != cursorType) setCursor(java.awt.Cursor.getPredefinedCursor(cursorType));
         }
     }
 
@@ -250,6 +256,7 @@ public final class GamePanel extends JPanel {
         synchronized (world) {
             orders.submit(CommandAction.PAUSE, sidePanel::showBuildHint);
             closeMenus();
+            setCursor(java.awt.Cursor.getDefaultCursor());
         }
     }
 
@@ -266,7 +273,7 @@ public final class GamePanel extends JPanel {
             if (!buildingAllowed()) {
                 java.awt.geom.AffineTransform terrain = field.getTransform();
                 field.setTransform(screen);
-                painter.drawStateOverlay(field, this);
+                painter.drawStateOverlay(field, this, mouse);
                 field.setTransform(terrain);
             }
             if (buildingAllowed()) {

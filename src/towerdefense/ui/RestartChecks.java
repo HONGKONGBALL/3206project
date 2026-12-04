@@ -64,7 +64,10 @@ final class RestartChecks {
         ClimbUiChecks.press(map, VK_ESCAPE);
         game.stepBattle();
         ClimbUiChecks.press(map, VK_R);
-        Rectangle restart = PauseMenu.RESTART.bounds(map);
+        // Beside the centred Resume plaque, where a Restart button once sat, a click only inspects the tile.
+        Rectangle resume = PauseMenu.RESUME.bounds(map);
+        Rectangle restart = new Rectangle(resume.x + resume.width + GameConfig.TILE_SIZE, resume.y,
+                resume.width / 2, resume.height);
         Point tile = GamePanel.tileAt(new Point((int) restart.getCenterX(), (int) restart.getCenterY()));
         assert !tile.equals(map.cursorTile());
         click(map, restart);
