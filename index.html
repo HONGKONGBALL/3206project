@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EE3206 Tower Defense</title>
+  <style>
+    body { background: #19221e; color: #eef1ed; font: 1rem/1.5 system-ui, sans-serif; margin: 0; }
+    main { max-width: 1016px; margin: auto; padding: 1rem; }
+    h1, h2 { line-height: 1.2; }
+    #display { overflow-x: auto; }
+    #game { width: 1016px; height: 540px; background: #121914; }
+    #music { margin-top: .5rem; padding: .25rem .75rem; font: inherit; color: inherit;
+      background: #121914; border: 1px solid #64766b; cursor: pointer; }
+    #status { overflow-wrap: anywhere; }
+    li { margin: .4rem 0; }
+  </style>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body>
+  <main>
+    <h1>EE3206 Tower Defense</h1>
+    <div id="display"><div id="game"></div></div>
+    <audio id="bgm" loop preload="none" src="assets/music/battle.wav"></audio>
+    <button id="music" type="button" aria-pressed="false">Music: off</button>
+    <p id="status" role="status">The first start takes a while because the Java runtime is downloaded.</p>
+    <h2>Controls</h2>
+    <ul>
+      <li><b>Title</b> · Click Start Game or press Enter. Click Developers to see the team.</li>
+      <li><b>Battle</b> · Space calls a wave, Esc pauses and opens the pause menu, and F changes speed. In a climb map menu, Esc closes it first. Click a tile to build or inspect. U upgrades, T changes targeting, S sells and M fuses.</li>
+      <li><b>Climb map</b> · Arrows move, Enter selects or confirms, 1–6 build, and Q / E choose a mastery. Esc pauses the battle. Resume (Esc) continues the current run. I opens inventory. Tab / Shift-Tab browse the wave preview.</li>
+      <li><b>Climb choices</b> · 1–4 choose a card, S skips and Enter continues. R rerolls the camp offers. At the result, Enter records your name, then Enter returns to title.</li>
+      <li>In the browser, switch music on or off with the Music button below the game. The in-game <b>B</b> key and note button have no effect here.</li>
+    </ul>
+  </main>
+  <script type="module">
+    import { packPixels } from "./unpack.js";
+
+    const bgm = document.getElementById("bgm");
+    const music = document.getElementById("music");
+    const tracks = new Set(["battle", "greenwood", "frostpass", "cinder", "boss", "camp"]);
+    let wanted = "battle";
+    let source = "battle";
+    let enabled = false;
+    bgm.volume = 0.4;
+
+    function setEnabled(on) {
+      enabled = on;
+      music.textContent = on ? "Music: on" : "Music: off";
+      music.setAttribute("aria-pressed", String(on));
+      if (on) {
+        bgm.play().catch(error => {
+          if (error.name === "NotAllowedError") setEnabled(false);
+        });
+      } else {
+        bgm.pause();
+      }
+    }
+
+    function selectSource(track) {
+      if (source === track) return;
+      source = track;
+      bgm.src = "assets/music/" + track + ".wav";
+      if (enabled) setEnabled(true);
+    }
+
+    bgm.addEventListener("error", () => {
+      if (source !== "battle") selectSource("battle");
+      else setEnabled(false);
+    });
+    music.addEventListener("click", () => setEnabled(!enabled));
+
+    async function pollMusic() {
+      try {
+        const blob = await cjFileBlob("/files/music-state.txt");
+        const state = /^(\w+) (true|false)\n$/.exec(await blob.text());
+        if (state && tracks.has(state[1]) && state[1] !== wanted) {
+          wanted = state[1];
+          selectSource(wanted);
+        }
+      } catch {
+        // The title screen creates the file on its first music cue.
+      }
+      if (running) setTimeout(pollMusic, 500);
+    }
+
+    // Java runtime pieces the game uses up to its first battle, recorded with cjGetRuntimeResources().
+    // CheerpJ downloads them in parallel at start instead of one round trip at a time.
+    const RUNTIME = {"/lt/21/lib/modules":[0,131072,1572864,5767168,5898240,7208960,7733248,7864320,8126464,8650752,8781824,9043968,9175040,9568256,10223616,10747904,11927552,12320768,12451840,12713984,23592960,23724032,24248320,25165824,25690112,28442624,28573696,28966912,29229056,29884416,30146560,30539776,31195136,31850496,31981568,32768000,32899072,33161216,53477376,53608448,54132736,54263808],"/lt/etc/users":[0,131072],"/lt/etc/localtime":[],"/lt/21/jre/lib/cheerpj-handlers.jar":[0,131072],"/lt/21/jre/lib/cheerpj-awt.jar":[0,131072],"/lt/21/jre/lib/cheerpj-jsobject.jar":[0,131072],"/lt/21/conf/security/java.security":[0,131072],"/lt/21/conf/accessibility.properties":[],"/lt/21/conf/swing.properties":[],"/lt/21/lib/fonts/badfonts.txt":[],"/lt/21/lib/fonts":[],"/lt/21/lib/fonts/fallback":[],"/lt/fc/fonts/fonts.conf":[0,131072],"/lt/fc/ttf":[],"/lt/fc/cache/e21edda6a7db77f35ca341e0c3cb2a22-le32d8.cache-7":[0,131072],"/lt/fc/ttf/LiberationSans-Bold.ttf":[0,131072,262144,393216],"/lt/fc/ttf/LiberationSans-Regular.ttf":[0,393216]};
+
+    // The game's code and its art/maps bundle (built by build-web.sh) download in parallel with the
+    // runtime, then go to Java through CheerpJ's in-memory /str/ filesystem: no round trips at start-up.
+    // The browser also decodes the bundle's PNGs (unpack.js), which Java would do far more slowly.
+    async function fetchGameFiles() {
+      const [jar, zip] = await Promise.all(["game.jar", "files.zip"].map(async name => {
+        const response = await fetch(name);
+        if (!response.ok) throw new Error(name + ": HTTP " + response.status);
+        return new Uint8Array(await response.arrayBuffer());
+      }));
+      const files = [["/str/game.jar", jar], ["/str/files.zip", zip]];
+      try {
+        files.push(["/str/files.zip.pixels", await packPixels(zip)]);
+      } catch (error) {
+        console.warn("The game will decode its images itself:", error);
+      }
+      return files;
+    }
+
+    let running = false;
+    const status = document.getElementById("status");
+    try {
+      const gameFiles = fetchGameFiles();
+      gameFiles.catch(() => { });
+      await cheerpjInit({ version: 21, preloadResources: RUNTIME });
+      cheerpjCreateDisplay(1016, 540, document.getElementById("game"));
+      for (const [path, data] of await gameFiles) cheerpOSAddStringFile(path, data);
+      const jar = "/str/game.jar";
+      const args = ["/str/files.zip"];
+      const seed = new URLSearchParams(location.search).get("seed");
+      if (seed !== null && /^[+-]?[0-9]+$/.test(seed)) {
+        const value = BigInt(seed);
+        if (value >= -(1n << 63n) && value < (1n << 63n)) {
+          args.push("--climb-seed", value.toString());
+        }
+      }
+      running = true;
+      pollMusic();
+      await cheerpjRunJar(jar, ...args);
+      status.textContent = "The game was closed. Reload the page to play again.";
+    } catch (error) {
+      status.textContent = String(error);
+    } finally {
+      running = false;
+      setEnabled(false);
+    }
+  </script>
+</body>
+</html>
